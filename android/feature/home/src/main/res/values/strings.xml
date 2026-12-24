@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_loading">Загружаем район…</string>
+    <string name="home_error_title">Не удалось открыть район</string>
+    <string name="home_retry">Повторить</string>
+    <string name="home_greeting">Ассалям, %1$s</string>
+    <string name="home_neighbor_fallback">сосед</string>
+    <string name="home_refresh">Обновить</string>
+    <string name="home_offline">Показаны сохранённые данные. Обновите, когда появится сеть.</string>
+    <string name="home_pending">Ждут отправки на сервер: %1$d</string>
+    <string name="home_district_level">Уровень района %1$d</string>
+    <string name="home_xp_progress">%1$d / %2$d XP</string>
+    <string name="home_stat_members">Жителей</string>
+    <string name="home_stat_active">Активны сегодня</string>
+    <string name="home_stat_tasks">Заданий доступно</string>
+    <string name="home_voting_active">Идёт голосование: выберите, кто вылупится</string>
+    <string name="home_voting_ends">До конца голосования: %1$s</string>
+    <string name="home_vote_button">Голосовать</string>
+    <string name="home_quick_tasks">Выполнить задания</string>
+    <string name="home_quick_events">События</string>
+    <string name="home_quick_shop">Магазин</string>
+    <string name="home_diary_eyebrow">Дневник зверя</string>
+    <string name="home_diary_title">Последние события</string>
+    <string name="home_diary_empty_title">История только начинается</string>
+    <string name="home_diary_empty_message">Как только зверь появится, его важные моменты окажутся здесь.</string>
+    <string name="home_contributors_eyebrow">Вклад сегодня</string>
+    <string name="home_contributors_title">Активные соседи</string>
+    <string name="home_contributors_xp">%1$d XP</string>
+    <string name="home_goal_eyebrow">Текущая цель</string>
+    <string name="home_goal_title">Общая цель района</string>
+    <string name="home_goal_progress">%1$d из %2$d</string>
+    <string name="home_reward_xp">+%1$d XP</string>
+    <string name="home_reward_coins">+%1$d монет</string>
+    <string name="home_goal_button">К заданиям</string>
+    <string name="home_beast_level">Уровень %1$d</string>
+    <string name="home_beast_name_fallback">Зверь района</string>
+    <string name="home_beast_xp_progress">%1$d / %2$d XP до нового уровня</string>
+    <string name="home_egg_badge">Яйцо района</string>
+    <string name="home_egg_title">Яйцо района</string>
+    <string name="home_egg_progress">%1$d из %2$d жителей</string>
+    <string name="home_egg_hint">Жители собираются, чтобы разбудить зверя. Пригласите соседей — яйцо откроется при %1$d участниках.</string>
+    <string name="home_mood_sleepy">Спит</string>
+    <string name="home_mood_calm">Спокоен</string>
+    <string name="home_mood_happy">Рад</string>
+    <string name="home_mood_excited">В восторге</string>
+    <string name="home_mood_proud">Горд</string>
+</resources>

@@ -1,0 +1,18 @@
+# Copy this file to android/local.properties and fill real values.
+# android/local.properties is gitignored — never commit real keys.
+
+# Android SDK location (example for Windows; on macOS/Linux use /path/to/Android/Sdk)
+sdk.dir=D\:\\toolchains\\android-sdk
+
+# Supabase project (Project Settings -> API Keys: use the legacy "anon" key with supabase-kt 2.1.3)
+SUPABASE_URL=https://<project-ref>.supabase.co
+SUPABASE_ANON_KEY=<legacy-anon-key>
+
+# Google OAuth Web Client ID (Google Cloud Console, used for ID token sign-in)
+GOOGLE_WEB_CLIENT_ID=<web-client-id>.apps.googleusercontent.com
+
+# Optional release signing (without these keys assembleRelease builds an unsigned APK)
+# RELEASE_STORE_FILE=D\:\\keys\\mahalla-beast.jks
+# RELEASE_STORE_PASSWORD=
+# RELEASE_KEY_ALIAS=
+# RELEASE_KEY_PASSWORD=

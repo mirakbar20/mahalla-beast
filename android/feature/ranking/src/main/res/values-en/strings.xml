@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ranking_eyebrow">Neighbours and districts</string>
+    <string name="ranking_title">Ranking</string>
+    <string name="ranking_refresh">Refresh</string>
+    <string name="ranking_scope_districts">Districts</string>
+    <string name="ranking_scope_users">Neighbours</string>
+    <string name="ranking_period_daily">Today</string>
+    <string name="ranking_period_weekly">Week</string>
+    <string name="ranking_period_seasonal">Season</string>
+    <string name="ranking_period_all_time">All time</string>
+    <string name="ranking_loading">Calculating ranking…</string>
+    <string name="ranking_error_title">Could not load the ranking</string>
+    <string name="ranking_retry">Retry</string>
+    <string name="ranking_empty_title">The ranking is empty for now</string>
+    <string name="ranking_empty_message">Once residents start completing tasks, the first results will appear here.</string>
+    <string name="ranking_score_xp">%1$d XP</string>
+    <string name="ranking_your_position">Your position</string>
+    <string name="ranking_privacy_note">Only public profiles appear in the ranking. It exists to motivate, never to pressure neighbours.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Asosiy</string>
+    <string name="nav_beast">Maxluq</string>
+    <string name="nav_tasks">Vazifalar</string>
+    <string name="nav_ranking">Reyting</string>
+    <string name="nav_profile">Profil</string>
+</resources>

@@ -1,0 +1,79 @@
+package uz.mahalla.beast.data.repository
+
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import uz.mahalla.beast.core.common.AppError
+import uz.mahalla.beast.core.common.AppErrorKey
+import uz.mahalla.beast.core.network.SupabaseGateway
+import uz.mahalla.beast.core.network.dto.CityDto
+import uz.mahalla.beast.core.network.dto.CountryDto
+import uz.mahalla.beast.core.network.dto.DistrictDto
+import uz.mahalla.beast.core.network.safeSupabaseCall
+import uz.mahalla.beast.data.mapper.toDomain
+import uz.mahalla.beast.domain.model.City
+import uz.mahalla.beast.domain.model.Country
+import uz.mahalla.beast.domain.model.District
+import uz.mahalla.beast.domain.repository.GeographyRepository
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class GeographyRepositoryImpl @Inject constructor(
+    private val gateway: SupabaseGateway,
+    private val json: Json,
+) : GeographyRepository {
+
+    override suspend fun getCountries(): Result<List<Country>> = safeSupabaseCall {
+        val raw = gateway.tableSelectRaw("countries") {
+            filter { eq("is_active", true) }
+        }
+        json.decodeFromString<List<CountryDto>>(raw)
+            .map { it.toDomain() }
+            .sortedBy { it.names.ru }
+    }
+
+    override suspend fun getCities(countryId: String): Result<List<City>> = safeSupabaseCall {
+        val raw = gateway.tableSelectRaw("cities") {
+            filter {
+                eq("country_id", countryId)
+                eq("is_active", true)
+            }
+        }
+        json.decodeFromString<List<CityDto>>(raw)
+            .map { it.toDomain() }
+            .sortedBy { it.names.ru }
+    }
+
+    override suspend fun getDistricts(cityId: String): Result<List<District>> = safeSupabaseCall {
+        val raw = gateway.tableSelectRaw("districts") {
+            filter {
+                eq("city_id", cityId)
+                eq("is_active", true)
+            }
+        }
+        json.decodeFromString<List<DistrictDto>>(raw)
+            .map { it.toDomain() }
+            .sortedBy { it.names.ru }
+    }
+
+    override suspend fun searchDistricts(query: String): Result<List<District>> = safeSupabaseCall {
+        val trimmed = query.trim()
+        if (trimmed.length < 2) return@safeSupabaseCall emptyList()
+        val raw = gateway.rpcRaw(
+            "search_districts",
+            buildJsonObject { put("p_query", trimmed) },
+        )
+        json.decodeFromString<List<DistrictDto>>(raw).map { it.toDomain() }
+    }
+
+    override suspend fun getDistrict(districtId: String): Result<District> = safeSupabaseCall {
+        val raw = gateway.tableSelectRaw("districts") {
+            filter { eq("id", districtId) }
+            limit(1)
+        }
+        json.decodeFromString<List<DistrictDto>>(raw).firstOrNull()?.toDomain()
+            ?: throw AppError(AppErrorKey.NOT_FOUND)
+    }
+}

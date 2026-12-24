@@ -1,0 +1,29 @@
+# Android
+android/.gradle/
+android/build/
+android/**/build/
+android/local.properties
+android/app/google-services.json
+android/hs_err_pid*.log
+android/.kotlin/
+
+# Signing keys and secrets
+*.jks
+*.keystore
+*.p12
+.env
+.env.local
+
+# Admin panel
+admin/node_modules/
+admin/dist/
+admin/.env
+admin/.env.local
+
+# Test harness dependencies
+scripts/sql/node_modules/
+
+# Misc
+.DS_Store
+Thumbs.db
+*.log

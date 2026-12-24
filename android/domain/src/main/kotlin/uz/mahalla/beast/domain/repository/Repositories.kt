@@ -1,0 +1,120 @@
+package uz.mahalla.beast.domain.repository
+
+import kotlinx.coroutines.flow.Flow
+import uz.mahalla.beast.domain.model.CachedValue
+import uz.mahalla.beast.domain.model.BeastDetail
+import uz.mahalla.beast.domain.model.BeastDiaryEntry
+import uz.mahalla.beast.domain.model.BeastReaction
+import uz.mahalla.beast.domain.model.City
+import uz.mahalla.beast.domain.model.Country
+import uz.mahalla.beast.domain.model.DiaryPage
+import uz.mahalla.beast.domain.model.District
+import uz.mahalla.beast.domain.model.EventItem
+import uz.mahalla.beast.domain.model.HomeDashboard
+import uz.mahalla.beast.domain.model.InventoryItem
+import uz.mahalla.beast.domain.model.JoinDistrictResult
+import uz.mahalla.beast.domain.model.MyContext
+import uz.mahalla.beast.domain.model.PendingSubmission
+import uz.mahalla.beast.domain.model.ProfileStats
+import uz.mahalla.beast.domain.model.PurchaseResult
+import uz.mahalla.beast.domain.model.RankingBoard
+import uz.mahalla.beast.domain.model.RankingPeriod
+import uz.mahalla.beast.domain.model.RankingScope
+import uz.mahalla.beast.domain.model.ShopData
+import uz.mahalla.beast.domain.model.GraphicsMode
+import uz.mahalla.beast.domain.model.Language
+import uz.mahalla.beast.domain.model.Task
+import uz.mahalla.beast.domain.model.TaskFeed
+import uz.mahalla.beast.domain.model.TaskSubmission
+import uz.mahalla.beast.domain.model.TaskSubmitResult
+import uz.mahalla.beast.domain.model.ThemeMode
+import uz.mahalla.beast.domain.model.UserProfile
+import uz.mahalla.beast.domain.model.UserSettings
+import uz.mahalla.beast.domain.model.VotingState
+
+interface UserRepository {
+    suspend fun getMyContext(): Result<MyContext>
+    suspend fun updateProfile(
+        username: String? = null,
+        displayName: String? = null,
+        avatarUrl: String? = null,
+        isProfilePublic: Boolean? = null,
+    ): Result<UserProfile>
+
+    suspend fun updateSettings(settings: UserSettings): Result<UserSettings>
+    suspend fun getProfileStats(): Result<ProfileStats>
+}
+
+interface GeographyRepository {
+    suspend fun getCountries(): Result<List<Country>>
+    suspend fun getCities(countryId: String): Result<List<City>>
+    suspend fun getDistricts(cityId: String): Result<List<District>>
+    suspend fun searchDistricts(query: String): Result<List<District>>
+    suspend fun getDistrict(districtId: String): Result<District>
+}
+
+interface DistrictRepository {
+    suspend fun joinDistrict(districtId: String): Result<JoinDistrictResult>
+    suspend fun getHomeDashboard(districtId: String, forceRefresh: Boolean = false): Result<CachedValue<HomeDashboard>>
+    fun observeCachedDashboard(districtId: String): Flow<HomeDashboard?>
+}
+
+interface BeastRepository {
+    suspend fun getBeast(districtId: String): Result<BeastDetail?>
+    suspend fun interact(beastId: String, action: String): Result<BeastReaction>
+    suspend fun getVoting(districtId: String): Result<VotingState>
+    suspend fun ensureVotingSession(districtId: String): Result<VotingState>
+    suspend fun castVote(sessionId: String, speciesId: String): Result<VotingState>
+    suspend fun getDiary(beastId: String, limit: Int = 30, offset: Int = 0): Result<DiaryPage>
+}
+
+interface TaskRepository {
+    suspend fun getFeed(districtId: String, forceRefresh: Boolean = false): Result<TaskFeed>
+    suspend fun submitTask(
+        taskId: String,
+        proofUrl: String? = null,
+        metadata: Map<String, String> = emptyMap(),
+        idempotencyKey: String? = null,
+    ): Result<TaskSubmitResult>
+
+    suspend fun getMySubmissions(limit: Int = 30, offset: Int = 0): Result<List<TaskSubmission>>
+    fun observePendingCount(): Flow<Int>
+    suspend fun pendingSubmissions(): List<PendingSubmission>
+    suspend fun syncPending(): Int
+}
+
+interface RankingRepository {
+    suspend fun getRankings(
+        scope: RankingScope,
+        period: RankingPeriod,
+        limit: Int = 50,
+        offset: Int = 0,
+        districtId: String? = null,
+    ): Result<RankingBoard>
+}
+
+interface EventRepository {
+    suspend fun getEvents(districtId: String): Result<List<EventItem>>
+    suspend fun joinEvent(eventId: String): Result<EventItem>
+    suspend fun claimReward(eventId: String): Result<EventItem>
+}
+
+interface InventoryRepository {
+    suspend fun getShop(): Result<ShopData>
+    suspend fun buyItem(itemId: String, idempotencyKey: String): Result<PurchaseResult>
+    suspend fun equipItem(inventoryId: String, slot: String? = null): Result<List<InventoryItem>>
+    suspend fun unequipItem(inventoryId: String): Result<List<InventoryItem>>
+}
+
+interface PreferencesRepository {
+    val language: Flow<Language>
+    val themeMode: Flow<ThemeMode>
+    val graphicsMode: Flow<GraphicsMode>
+    val onboardingCompleted: Flow<Boolean>
+    val lastDistrictId: Flow<String?>
+    suspend fun setLanguage(language: Language)
+    suspend fun setThemeMode(mode: ThemeMode)
+    suspend fun setGraphicsMode(mode: GraphicsMode)
+    suspend fun setOnboardingCompleted(completed: Boolean)
+    suspend fun setLastDistrictId(districtId: String?)
+}

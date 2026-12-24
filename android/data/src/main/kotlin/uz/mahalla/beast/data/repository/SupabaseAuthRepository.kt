@@ -1,0 +1,131 @@
+package uz.mahalla.beast.data.repository
+
+import io.github.jan.supabase.gotrue.OtpType
+import io.github.jan.supabase.gotrue.SessionStatus
+import io.github.jan.supabase.gotrue.auth
+import io.github.jan.supabase.gotrue.providers.Google
+import io.github.jan.supabase.gotrue.providers.builtin.Email
+import io.github.jan.supabase.gotrue.providers.builtin.IDToken
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import uz.mahalla.beast.core.analytics.AnalyticsEvents
+import uz.mahalla.beast.core.analytics.AnalyticsTracker
+import uz.mahalla.beast.core.common.AppDispatchers
+import uz.mahalla.beast.core.network.SupabaseGateway
+import uz.mahalla.beast.core.network.safeSupabaseCall
+import uz.mahalla.beast.domain.model.AuthSessionState
+import uz.mahalla.beast.domain.model.SignUpOutcome
+import uz.mahalla.beast.domain.repository.AuthRepository
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class SupabaseAuthRepository @Inject constructor(
+    private val gateway: SupabaseGateway,
+    private val analytics: AnalyticsTracker,
+) : AuthRepository {
+
+    override val sessionState: Flow<AuthSessionState> = flow {
+        val client = gateway.clientOrNull
+        if (client == null) {
+            emit(AuthSessionState.Unauthenticated)
+            return@flow
+        }
+        emitAll(
+            client.auth.sessionStatus.map { status ->
+                when (status) {
+                    is SessionStatus.LoadingFromStorage -> AuthSessionState.Loading
+                    is SessionStatus.Authenticated -> AuthSessionState.Authenticated(
+                        userId = status.session.user?.id,
+                        email = status.session.user?.email,
+                    )
+
+                    is SessionStatus.NotAuthenticated -> AuthSessionState.Unauthenticated
+                    is SessionStatus.NetworkError -> {
+                        val session = client.auth.currentSessionOrNull()
+                        if (session?.user != null) {
+                            AuthSessionState.Authenticated(session.user?.id, session.user?.email)
+                        } else {
+                            AuthSessionState.Unauthenticated
+                        }
+                    }
+                }
+            },
+        )
+    }.flowOn(AppDispatchers.io)
+
+    override fun isConfigured(): Boolean = gateway.isConfigured
+
+    override fun isGoogleSignInConfigured(): Boolean = gateway.config.isGoogleSignInConfigured
+
+    override fun googleServerClientId(): String = gateway.config.googleWebClientId
+
+    override suspend fun signUp(email: String, password: String): Result<SignUpOutcome> = safeSupabaseCall {
+        val client = gateway.requireClient()
+        val result = client.auth.signUpWith(Email, redirectUrl = gateway.config.redirectUrl) {
+            this.email = email.trim()
+            this.password = password
+            this.data = buildJsonObject {
+                put("display_name", JsonPrimitive(email.substringBefore("@").take(24)))
+            }
+        }
+        if (result == null) SignUpOutcome.SIGNED_IN else SignUpOutcome.NEEDS_EMAIL_CONFIRMATION
+    }.onSuccess {
+        analytics.track(AnalyticsEvents.SIGN_UP_COMPLETED)
+    }
+
+    override suspend fun signIn(email: String, password: String): Result<Unit> = safeSupabaseCall {
+        val client = gateway.requireClient()
+        client.auth.signInWith(Email) {
+            this.email = email.trim()
+            this.password = password
+        }
+        Unit
+    }.onSuccess {
+        analytics.track(AnalyticsEvents.SIGN_IN_COMPLETED)
+    }
+
+    override suspend fun signInWithGoogleIdToken(idToken: String): Result<Unit> = safeSupabaseCall {
+        val client = gateway.requireClient()
+        client.auth.signInWith(IDToken) {
+            this.idToken = idToken
+            provider = Google
+        }
+        Unit
+    }.onSuccess {
+        analytics.track(AnalyticsEvents.GOOGLE_SIGN_IN_COMPLETED)
+    }
+
+    override suspend fun resetPassword(email: String): Result<Unit> = safeSupabaseCall {
+        val client = gateway.requireClient()
+        client.auth.resetPasswordForEmail(email.trim(), redirectUrl = gateway.config.redirectUrl)
+    }
+
+    override suspend fun updatePassword(newPassword: String): Result<Unit> = safeSupabaseCall {
+        val client = gateway.requireClient()
+        client.auth.modifyUser { password = newPassword }
+        Unit
+    }
+
+    override suspend fun resendConfirmation(email: String): Result<Unit> = safeSupabaseCall {
+        val client = gateway.requireClient()
+        client.auth.resendEmail(OtpType.Email.EMAIL, email.trim())
+    }
+
+    override suspend fun signOut(): Result<Unit> = safeSupabaseCall {
+        gateway.requireClient().auth.signOut()
+        analytics.track(AnalyticsEvents.SIGNED_OUT)
+        analytics.reset()
+    }
+
+    override suspend fun refreshSession(): Result<Unit> = safeSupabaseCall {
+        gateway.requireClient().auth.refreshCurrentSession()
+    }
+
+    override fun authCallbackUrl(type: String): String = gateway.config.redirectUrl
+}

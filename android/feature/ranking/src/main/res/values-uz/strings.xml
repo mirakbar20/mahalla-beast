@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ranking_eyebrow">Qo‘shnilar va tumanlar</string>
+    <string name="ranking_title">Reyting</string>
+    <string name="ranking_refresh">Yangilash</string>
+    <string name="ranking_scope_districts">Tumanlar</string>
+    <string name="ranking_scope_users">Qo‘shnilar</string>
+    <string name="ranking_period_daily">Bugun</string>
+    <string name="ranking_period_weekly">Hafta</string>
+    <string name="ranking_period_seasonal">Mavsum</string>
+    <string name="ranking_period_all_time">Butun davr</string>
+    <string name="ranking_loading">Reyting hisoblanmoqda…</string>
+    <string name="ranking_error_title">Reytingni yuklab bo‘lmadi</string>
+    <string name="ranking_retry">Qayta urinish</string>
+    <string name="ranking_empty_title">Reyting hozircha bo‘sh</string>
+    <string name="ranking_empty_message">Aholi vazifalarni bajara boshlagach, birinchi natijalar shu yerda paydo bo‘ladi.</string>
+    <string name="ranking_score_xp">%1$d XP</string>
+    <string name="ranking_your_position">Sizning o‘rningiz</string>
+    <string name="ranking_privacy_note">Reytingda faqat ommaviy profillar qatnashadi. U motivatsiya uchun yaratilgan, qo‘shnilarga bosim o‘tkazish uchun emas.</string>
+</resources>

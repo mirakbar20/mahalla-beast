@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="events_title">События</string>
+    <string name="events_subtitle">Общие вызовы для района</string>
+    <string name="events_refresh">Обновить</string>
+    <string name="events_loading">Загружаем события…</string>
+    <string name="events_error_title">Не удалось загрузить события</string>
+    <string name="events_retry">Повторить</string>
+    <string name="events_empty_title">Событий пока нет</string>
+    <string name="events_empty_message">Как только район объявит новый вызов, он появится здесь.</string>
+    <string name="events_type_daily">День</string>
+    <string name="events_type_weekly">Неделя</string>
+    <string name="events_type_monthly">Месяц</string>
+    <string name="events_type_seasonal">Сезон</string>
+    <string name="events_type_special">Особое</string>
+    <string name="events_ended">Завершено</string>
+    <string name="events_join">Участвовать</string>
+    <string name="events_joined">Вы участвуете</string>
+    <string name="events_joined_toast">Вы присоединились к событию</string>
+    <string name="events_claim">Забрать награду</string>
+    <string name="events_reward_claimed">Награда зачислена</string>
+    <string name="events_reward_received">Награда получена</string>
+    <string name="events_progress">%1$d / %2$d XP</string>
+    <string name="events_reward_xp">+%1$d XP</string>
+    <string name="events_reward_coins">+%1$d монет</string>
+    <string name="events_dates">%1$s — %2$s</string>
+    <string name="events_goal">Цель: %1$d XP</string>
+    <string name="events_dismiss">Скрыть</string>
+</resources>

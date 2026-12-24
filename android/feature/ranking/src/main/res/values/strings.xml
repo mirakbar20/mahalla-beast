@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ranking_eyebrow">Соседи и районы</string>
+    <string name="ranking_title">Рейтинг</string>
+    <string name="ranking_refresh">Обновить</string>
+    <string name="ranking_scope_districts">Районы</string>
+    <string name="ranking_scope_users">Соседи</string>
+    <string name="ranking_period_daily">Сегодня</string>
+    <string name="ranking_period_weekly">Неделя</string>
+    <string name="ranking_period_seasonal">Сезон</string>
+    <string name="ranking_period_all_time">Всё время</string>
+    <string name="ranking_loading">Считаем рейтинг…</string>
+    <string name="ranking_error_title">Не удалось загрузить рейтинг</string>
+    <string name="ranking_retry">Повторить</string>
+    <string name="ranking_empty_title">Рейтинг пока пуст</string>
+    <string name="ranking_empty_message">Как только жители начнут выполнять задания, здесь появятся первые результаты.</string>
+    <string name="ranking_score_xp">%1$d XP</string>
+    <string name="ranking_your_position">Ваша позиция</string>
+    <string name="ranking_privacy_note">В рейтинге участвуют только публичные профили. Он создан для мотивации, а не для давления на соседей.</string>
+</resources>

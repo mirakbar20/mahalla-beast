@@ -1,0 +1,11 @@
+{
+  "name": "mahalla-beast-sql-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node sqlcheck.mjs && node smoke.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17"
+  }
+}

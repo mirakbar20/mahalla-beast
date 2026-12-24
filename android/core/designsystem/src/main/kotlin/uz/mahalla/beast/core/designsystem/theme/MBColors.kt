@@ -1,0 +1,88 @@
+package uz.mahalla.beast.core.designsystem.theme
+
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+data class MBExtendedColors(
+    val heroStart: Color,
+    val heroEnd: Color,
+    val gold: Color,
+    val goldSoft: Color,
+    val clay: Color,
+    val jade: Color,
+    val sky: Color,
+    val glow: Color,
+    val backdropFar: Color,
+    val backdropMid: Color,
+    val backdropNear: Color,
+    val rarityCommon: Color,
+    val rarityRare: Color,
+    val rarityEpic: Color,
+    val rarityLegendary: Color,
+    val categoryPhysical: Color,
+    val categoryIntellectual: Color,
+    val categoryCreative: Color,
+    val categorySocial: Color,
+    val categoryCollective: Color,
+    val scrim: Color,
+    val success: Color,
+    val warning: Color,
+    val isDark: Boolean,
+)
+
+val LightExtendedColors = MBExtendedColors(
+    heroStart = Color(0xFFF3E9D2),
+    heroEnd = Color(0xFFD9EBE2),
+    gold = Color(0xFFD89B2E),
+    goldSoft = Color(0xFFF6E3BC),
+    clay = Color(0xFFB65A3C),
+    jade = Color(0xFF3F7D5B),
+    sky = Color(0xFF3E8FA3),
+    glow = Color(0xFF7CC9B4),
+    backdropFar = Color(0xFFE8E0CE),
+    backdropMid = Color(0xFFD5E3D7),
+    backdropNear = Color(0xFFC7D9CB),
+    rarityCommon = Color(0xFF8C9A8F),
+    rarityRare = Color(0xFF3E8FA3),
+    rarityEpic = Color(0xFF7C5BB8),
+    rarityLegendary = Color(0xFFD89B2E),
+    categoryPhysical = Color(0xFFC2452D),
+    categoryIntellectual = Color(0xFF3E6FA3),
+    categoryCreative = Color(0xFF9A5AA8),
+    categorySocial = Color(0xFF3F7D5B),
+    categoryCollective = Color(0xFFD89B2E),
+    scrim = Color(0x661C1B18),
+    success = Color(0xFF3F7D5B),
+    warning = Color(0xFFC98A1B),
+    isDark = false,
+)
+
+val DarkExtendedColors = MBExtendedColors(
+    heroStart = Color(0xFF1B2A23),
+    heroEnd = Color(0xFF122226),
+    gold = Color(0xFFF2C14E),
+    goldSoft = Color(0xFF3E3317),
+    clay = Color(0xFFFF8E6E),
+    jade = Color(0xFF6DC79A),
+    sky = Color(0xFF7BC4D6),
+    glow = Color(0xFF63D2C4),
+    backdropFar = Color(0xFF14201C),
+    backdropMid = Color(0xFF1A2B26),
+    backdropNear = Color(0xFF20362F),
+    rarityCommon = Color(0xFF9AA8A0),
+    rarityRare = Color(0xFF7BC4D6),
+    rarityEpic = Color(0xFFB99AE8),
+    rarityLegendary = Color(0xFFF2C14E),
+    categoryPhysical = Color(0xFFFF8E6E),
+    categoryIntellectual = Color(0xFF8FB8E8),
+    categoryCreative = Color(0xFFC99AD8),
+    categorySocial = Color(0xFF6DC79A),
+    categoryCollective = Color(0xFFF2C14E),
+    scrim = Color(0x99000000),
+    success = Color(0xFF6DC79A),
+    warning = Color(0xFFF2C14E),
+    isDark = true,
+)
+
+val LocalMBExtendedColors = staticCompositionLocalOf { LightExtendedColors }
+val LocalReduceMotion = staticCompositionLocalOf { false }

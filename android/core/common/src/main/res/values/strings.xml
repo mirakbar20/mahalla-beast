@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_error_not_configured">Приложение ещё не подключено к Supabase. Добавьте SUPABASE_URL и SUPABASE_ANON_KEY в local.properties и пересоберите проект.</string>
+    <string name="core_error_network">Нет соединения с сетью. Проверьте интернет и попробуйте снова.</string>
+    <string name="core_error_timeout">Сервер отвечает слишком долго. Попробуйте ещё раз.</string>
+    <string name="core_error_unauthorized">Сессия истекла. Войдите в аккаунт заново.</string>
+    <string name="core_error_email_not_confirmed">Подтвердите email по ссылке из письма.</string>
+    <string name="core_error_invalid_credentials">Неверный email или пароль.</string>
+    <string name="core_error_user_exists">Аккаунт с таким email уже существует.</string>
+    <string name="core_error_weak_password">Пароль слишком простой. Нужно минимум 8 символов, буквы и цифры.</string>
+    <string name="core_error_validation">Проверьте введённые данные.</string>
+    <string name="core_error_rate_limited">Слишком много действий подряд. Немного подождите.</string>
+    <string name="core_error_cooldown">Сменить район можно раз в 30 дней.</string>
+    <string name="core_error_not_member">Вы не состоите в этом районе.</string>
+    <string name="core_error_already_completed">Задание уже выполнено.</string>
+    <string name="core_error_insufficient_funds">Недостаточно средств.</string>
+    <string name="core_error_payment_failed">Не удалось подтвердить покупку. Если деньги списались, кристаллы придут после подтверждения Google Play.</string>
+    <string name="core_error_not_found">Ничего не найдено.</string>
+    <string name="core_error_conflict">Действие уже выполнено или устарело.</string>
+    <string name="core_error_server">Ошибка сервера. Попробуйте позже.</string>
+    <string name="core_error_unknown">Что-то пошло не так. Попробуйте ещё раз.</string>
+</resources>

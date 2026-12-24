@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guest_title_fallback">Tuman</string>
+    <string name="guest_refresh">Yangilash</string>
+    <string name="guest_loading">Tuman ochilmoqda…</string>
+    <string name="guest_error_title">Tumanni ochib bo‘lmadi</string>
+    <string name="guest_retry">Qayta urinish</string>
+    <string name="guest_banner_guest">Siz tumanga mehmon sifatida qarayapsiz. Aholining shaxsiy ma’lumotlari yashirilgan — faqat maxluq, yutuqlar va umumiy tarix ko‘rinadi.</string>
+    <string name="guest_stat_members">Aholi</string>
+    <string name="guest_stat_level">Daraja</string>
+    <string name="guest_stat_xp">Tuman tajribasi</string>
+    <string name="guest_beast_level">%1$d-daraja</string>
+    <string name="guest_beast_fallback">Tuman maxluqi</string>
+    <string name="guest_beast_xp">%3$d-darajagacha %1$d / %2$d XP</string>
+    <string name="guest_egg_title">Tuman tuxumi</string>
+    <string name="guest_egg_progress">%2$d aholidan %1$d-si</string>
+    <string name="guest_achievements_eyebrow">Yutuqlar</string>
+    <string name="guest_achievements_title">Tuman to‘plami</string>
+    <string name="guest_achievements_empty">Tuman hali birorta yutuqni ochmagan.</string>
+    <string name="guest_achievement_unlocked">Olindi</string>
+    <string name="guest_achievement_locked">Yopiq</string>
+    <string name="guest_events_eyebrow">Mehmonlar</string>
+    <string name="guest_events_title">Mehmon voqealari</string>
+    <string name="guest_events_empty">Hozircha mehmonlar uchun ochiq voqealar yo‘q.</string>
+    <string name="guest_event_tag">Mehmonlarga ochiq</string>
+    <string name="guest_event_goal">Maqsad: %1$d XP</string>
+    <string name="guest_event_reward_xp">+%1$d XP</string>
+    <string name="guest_event_reward_coins">+%1$d tanga</string>
+    <string name="guest_event_progress">%1$d / %2$d XP</string>
+    <string name="guest_event_join">Qatnashish</string>
+    <string name="guest_event_joined">Siz qatnashmoqdasiz</string>
+    <string name="guest_event_joined_toast">Mehmon voqeasiga qo‘shildingiz</string>
+    <string name="guest_event_claim">Mukofotni olish</string>
+    <string name="guest_event_reward_claimed">Mukofot qo‘shildi</string>
+    <string name="guest_event_reward_received">Mukofot olindi</string>
+    <string name="guest_event_ended">Tugadi</string>
+    <string name="guest_diary_eyebrow">Tarix</string>
+    <string name="guest_diary_title">Maxluq kundaligi</string>
+    <string name="guest_diary_empty">Maxluq hali hech narsa aytib ulgurmadi.</string>
+    <string name="guest_mood_sleepy">Uxlayapti</string>
+    <string name="guest_mood_calm">Xotirjam</string>
+    <string name="guest_mood_happy">Xursand</string>
+    <string name="guest_mood_excited">Hayajonda</string>
+    <string name="guest_mood_proud">Faxrlanmoqda</string>
+    <string name="guest_dismiss">Yashirish</string>
+</resources>
