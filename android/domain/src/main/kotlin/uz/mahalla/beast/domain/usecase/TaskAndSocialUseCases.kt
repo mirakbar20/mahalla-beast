@@ -1,6 +1,7 @@
 package uz.mahalla.beast.domain.usecase
 
 import kotlinx.coroutines.flow.Flow
+import uz.mahalla.beast.domain.model.PendingSyncResult
 import uz.mahalla.beast.domain.model.ProfileStats
 import uz.mahalla.beast.domain.model.RankingBoard
 import uz.mahalla.beast.domain.model.RankingPeriod
@@ -36,7 +37,23 @@ class ObservePendingSubmissionsUseCase @Inject constructor(private val repositor
 }
 
 class SyncPendingSubmissionsUseCase @Inject constructor(private val repository: TaskRepository) {
-    suspend operator fun invoke(): Int = repository.syncPending()
+    suspend operator fun invoke(): PendingSyncResult = repository.syncPending()
+}
+
+class SubmitTaskWithPhotoUseCase @Inject constructor(private val repository: TaskRepository) {
+    suspend operator fun invoke(
+        taskId: String,
+        jpegBytes: ByteArray,
+        idempotencyKey: String,
+    ): Result<TaskSubmitResult> = repository.submitTaskWithPhoto(taskId, jpegBytes, idempotencyKey)
+}
+
+class ObserveRejectedSubmissionsUseCase @Inject constructor(private val repository: TaskRepository) {
+    operator fun invoke(): Flow<Int> = repository.observeRejectedCount()
+}
+
+class DismissRejectedSubmissionsUseCase @Inject constructor(private val repository: TaskRepository) {
+    suspend operator fun invoke() = repository.dismissRejected()
 }
 
 class GetRankingsUseCase @Inject constructor(private val repository: RankingRepository) {

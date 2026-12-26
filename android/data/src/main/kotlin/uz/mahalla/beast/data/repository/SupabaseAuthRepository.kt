@@ -1,7 +1,6 @@
 package uz.mahalla.beast.data.repository
 
 import io.github.jan.supabase.gotrue.OtpType
-import io.github.jan.supabase.gotrue.SessionStatus
 import io.github.jan.supabase.gotrue.auth
 import io.github.jan.supabase.gotrue.providers.Google
 import io.github.jan.supabase.gotrue.providers.builtin.Email
@@ -10,7 +9,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import uz.mahalla.beast.core.analytics.AnalyticsEvents
@@ -18,6 +16,8 @@ import uz.mahalla.beast.core.analytics.AnalyticsTracker
 import uz.mahalla.beast.core.common.AppDispatchers
 import uz.mahalla.beast.core.network.SupabaseGateway
 import uz.mahalla.beast.core.network.safeSupabaseCall
+import uz.mahalla.beast.data.session.AccountCache
+import uz.mahalla.beast.data.session.toAuthSessionStates
 import uz.mahalla.beast.domain.model.AuthSessionState
 import uz.mahalla.beast.domain.model.SignUpOutcome
 import uz.mahalla.beast.domain.repository.AuthRepository
@@ -28,6 +28,7 @@ import javax.inject.Singleton
 class SupabaseAuthRepository @Inject constructor(
     private val gateway: SupabaseGateway,
     private val analytics: AnalyticsTracker,
+    private val accountCache: AccountCache,
 ) : AuthRepository {
 
     override val sessionState: Flow<AuthSessionState> = flow {
@@ -37,25 +38,10 @@ class SupabaseAuthRepository @Inject constructor(
             return@flow
         }
         emitAll(
-            client.auth.sessionStatus.map { status ->
-                when (status) {
-                    is SessionStatus.LoadingFromStorage -> AuthSessionState.Loading
-                    is SessionStatus.Authenticated -> AuthSessionState.Authenticated(
-                        userId = status.session.user?.id,
-                        email = status.session.user?.email,
-                    )
-
-                    is SessionStatus.NotAuthenticated -> AuthSessionState.Unauthenticated
-                    is SessionStatus.NetworkError -> {
-                        val session = client.auth.currentSessionOrNull()
-                        if (session?.user != null) {
-                            AuthSessionState.Authenticated(session.user?.id, session.user?.email)
-                        } else {
-                            AuthSessionState.Unauthenticated
-                        }
-                    }
-                }
-            },
+            client.auth.sessionStatus.toAuthSessionStates(
+                loadStoredUser = { client.auth.sessionManager.loadSession()?.user },
+                onSignedOut = { accountCache.clear() },
+            ),
         )
     }.flowOn(AppDispatchers.io)
 

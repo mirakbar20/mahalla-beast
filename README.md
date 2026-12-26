@@ -71,7 +71,7 @@ Android-приложение (Kotlin, Jetpack Compose, Clean Architecture) + Sup
 │       └── guest/                   # Гостевой визит в другой район: зверь, достижения, дневник, гостевые события
 ├── supabase/
 │   ├── config.toml
-│   ├── migrations/                  # 8 SQL-миграций (схема, RLS, RPC, админка, storage/валидация, push, гости)
+│   ├── migrations/                  # 9 SQL-миграций (схема, RLS, RPC, админка, storage/валидация, push, гости)
 │   ├── seed.sql                     # Узбекистан, 8 городов, 14 районов, 6 видов, 21 задание, 3 события, 12 предметов, 8 достижений
 │   └── functions/                   # finalize-voting, process-events, verify-play-purchase, send-push-notifications (Deno TS)
 ├── admin/                           # Админ-панель (React 18 + Vite 6 + TypeScript + Supabase JS)
@@ -189,10 +189,10 @@ npm run build          # tsc --noEmit && vite build → dist/
 | `gradlew --no-daemon :app:assembleDebug` | BUILD SUCCESSFUL, APK 27.1 МБ |
 | `gradlew --no-daemon :domain:test :core:common:testDebugUnitTest :data:testDebugUnitTest` | BUILD SUCCESSFUL, 27 тестов, 0 падений (13 domain + 5 core:common + 9 data-мапперы) |
 | `gradlew --no-daemon :app:assembleRelease` | BUILD SUCCESSFUL (R8 + shrinkResources + lintVitalRelease), `app-release-unsigned.apk` 4.7 МБ, `mapping.txt` создан |
-| PGlite: миграции + seed | все 8 миграций и seed применились, 48 public-функций |
+| PGlite: миграции + seed | все 9 миграций и seed применились, 48 public-функций |
 | PGlite: `smoke.mjs` | 75+ проверок: signup trigger, onboarding, join/voting/hatch, задачи/награды/идемпотентность, Health Connect (source/value/цель), фото-заявка + проверка пути и наличия объекта в Storage, модерация, рейтинги, события, магазин, экипировка, админка, покупка кристаллов, push-токены, гостевой доступ (anon, отсутствие PII, скрытие не-гостевых событий, вступление гостя из другого района в гостевой ивент) |
 | `admin: npm run build` | `tsc --noEmit` + `vite build` успешно (dist: JS ~439 КБ / 120 КБ gzip, CSS ~13.2 КБ) |
-| `scripts/sql: npm test` | PGlite: все 8 миграций + seed, 48 public-функций, `SMOKE TEST PASSED` |
+| `scripts/sql: npm test` | PGlite: все 9 миграций + seed, 48 public-функций, `SMOKE TEST PASSED` |
 | `scripts/live-acceptance.mjs` | готов; запускается после деплоя с `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY` и удаляет тестовые данные |
 
 ## Ближайшие шаги

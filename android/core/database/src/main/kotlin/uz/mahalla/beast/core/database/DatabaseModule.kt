@@ -17,7 +17,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): MahallaBeastDatabase =
         Room.databaseBuilder(context, MahallaBeastDatabase::class.java, "mahalla_beast.db")
-            .fallbackToDestructiveMigration()
+            .addMigrations(MIGRATION_1_2)
             .build()
 
     @Provides

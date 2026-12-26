@@ -17,7 +17,7 @@ jobs:
       - name: Install test dependencies
         working-directory: scripts/sql
         run: npm ci --no-audit --no-fund
-      - name: Run migrations, seed and functional smoke test
+      - name: Run migrations, seed, functional smoke and purchase settlement tests
         working-directory: scripts/sql
         run: npm test
 
@@ -59,7 +59,7 @@ jobs:
         run: chmod +x android/gradlew
       - name: Unit tests and debug build
         working-directory: android
-        run: ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=2g" :domain:test :core:common:testDebugUnitTest :data:testDebugUnitTest :app:assembleDebug
+        run: ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=2g" :domain:test :core:common:testDebugUnitTest :core:network:testDebugUnitTest :data:testDebugUnitTest :app:assembleDebug
       - name: Release build (R8)
         working-directory: android
         run: ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=2g" :app:assembleRelease

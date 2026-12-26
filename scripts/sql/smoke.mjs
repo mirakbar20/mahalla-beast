@@ -13,6 +13,7 @@ const files = [
   "migrations/20261224000100_proof_storage_and_validation.sql",
   "migrations/20261224000200_push_notifications.sql",
   "migrations/20261224000300_guest_mode.sql",
+  "migrations/20261226000100_lock_internal_functions.sql",
   "seed.sql",
 ];
 const db = new PGlite();
@@ -20,7 +21,10 @@ await db.exec(`
   create schema if not exists auth;
   create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}'::jsonb);
   create or replace function auth.uid() returns uuid language sql stable as $$
-    select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+    select coalesce(
+      nullif(current_setting('request.jwt.claim.sub', true), ''),
+      nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
+    )::uuid
   $$;
   create schema if not exists storage;
   create table storage.buckets (
@@ -40,7 +44,9 @@ await db.exec(`
 for (const role of ["anon", "authenticated", "service_role"]) {
   await db.exec(`create role ${role} nologin;`);
 }
-await db.exec(`grant usage on schema public to anon, authenticated, service_role;`);
+await db.exec(`grant usage on schema public, auth to anon, authenticated, service_role;`);
+// Hosted Supabase grants every new function in public to the API roles directly, not through PUBLIC.
+await db.exec(`alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`);
 for (const f of files) await db.exec(fs.readFileSync(path.join(root, f), "utf8"));
 
 const USER_ID = "aaaaaaaa-0000-4000-8000-000000000001";
@@ -214,14 +220,43 @@ r = await db.query(`select unregister_push_token('fcm-test-token-123456') as j`)
 pushRow = (await db.query(`select count(*)::int as c from push_tokens where token='fcm-test-token-123456'`)).rows[0];
 check(r.rows[0].j.ok === true && pushRow.c === 0, "unregister_push_token removes token");
 
-await db.exec(`select set_config('request.jwt.claim.sub', '', false); select set_config('request.jwt.claim.role', 'service_role', false);`);
-r = await db.query(`select _credit_purchase('${USER_ID}', 'crystals_50', 50, 'gp-token-1', 'order-1', '{}'::jsonb) as j`);
-check(r.rows[0].j.status === "verified" && r.rows[0].j.wallet.crystals === 50, "credit purchase credits crystals");
-r = await db.query(`select _credit_purchase('${USER_ID}', 'crystals_50', 50, 'gp-token-1', 'order-1', '{}'::jsonb) as j`);
-check(r.rows[0].j.status === "already_verified" && r.rows[0].j.wallet.crystals === 50, "credit purchase idempotent");
+// --- Internal functions are closed to API clients ----------------------------
+const exposed = (await db.query(`
+  select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and (p.proname like '\\_%' or p.proname = 'handle_new_user')
+    and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute'))
+`)).rows.map((row) => row.proname);
+check(exposed.length === 0, `internal functions are not callable by clients ${exposed.join(", ")}`);
+
+// The way PostgREST calls the database: claims as one JSON setting plus a role switch.
+async function asClient(role, sub, sql) {
+  await db.exec(`select set_config('request.jwt.claim.sub', '', false);`);
+  await db.query(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ role, sub })]);
+  await db.exec(`set role ${role};`);
+  try {
+    return { rows: (await db.query(sql)).rows };
+  } catch (error) {
+    return { error: String(error.message) };
+  } finally {
+    await db.exec(`reset role; select set_config('request.jwt.claims', '', false);`);
+  }
+}
+let attempt = await asClient("authenticated", USER_ID, `select _add_wallet('${USER_ID}', 'crystals', 1000, 'cheat')`);
+check(/permission denied/.test(attempt.error ?? ""), "user cannot credit own wallet");
+attempt = await asClient("authenticated", USER_ID, `select _credit_purchase('${USER_ID}', 'crystals_50', 50, 'fake-token')`);
+check(/permission denied/.test(attempt.error ?? ""), "user cannot credit a purchase");
+attempt = await asClient("authenticated", USER_ID, `select get_my_context() as j`);
+check(attempt.rows?.[0].j.profile.id === USER_ID, "client RPCs still work for a signed-in user");
+
+const credit = (user, token) => asClient("service_role", undefined,
+  `select _credit_purchase('${user}', 'crystals_50', 50, '${token}', 'order-1', '{}'::jsonb) as j`);
+r = await credit(USER_ID, "gp-token-1");
+check(r.rows?.[0].j.status === "verified" && r.rows[0].j.wallet.crystals === 50, "credit purchase credits crystals");
+r = await credit(USER_ID, "gp-token-1");
+check(r.rows?.[0].j.status === "already_verified" && r.rows[0].j.wallet.crystals === 50, "credit purchase idempotent");
 
 // --- Guest mode -------------------------------------------------------------
-await db.exec(`select set_config('request.jwt.claim.role', '', false); select set_config('request.jwt.claim.sub', '', false);`);
+await db.exec(`select set_config('request.jwt.claim.sub', '', false);`);
 r = await db.query(`select get_guest_district('${DISTRICT_ID}') as j`);
 const anonGuest = r.rows[0].j;
 check(anonGuest.district.id === DISTRICT_ID && anonGuest.beast !== null, "anon guest sees district and beast");
@@ -249,6 +284,9 @@ const joinedGuest = r.rows[0].j.guest_events.find((e) => e.code === "spring_navr
 check(joinedGuest.joined === true, "guest event joined state visible in guest profile");
 const otherGuest = (await db.query(`select get_guest_district('${OTHER_DISTRICT}') as j`)).rows[0].j;
 check(otherGuest.viewer_is_member === true, "own district still marked as member");
+
+r = await credit(GUEST_ID, "gp-token-1");
+check(/already used/.test(r.error ?? ""), "purchase token cannot be credited to another account");
 
 console.log("\nSMOKE TEST PASSED");
 process.exit(0);

@@ -22,7 +22,7 @@
 ```bash
 supabase login
 supabase link --project-ref <project-ref>
-supabase db push                                   # 8 миграций из supabase/migrations
+supabase db push                                   # 9 миграций из supabase/migrations
 psql "$DATABASE_URL" -f supabase/seed.sql          # или SQL Editor: содержимое seed.sql
 supabase functions deploy finalize-voting --no-verify-jwt
 supabase functions deploy process-events --no-verify-jwt
@@ -85,7 +85,7 @@ update public.profiles set role = 'admin' where id = '<user-uuid>';
 2. Play Console → API-доступ: создать сервисный аккаунт, выдать права на Android Publisher API (и Firebase Messaging, если один ключ на всё), скачать JSON-ключ.
 3. Значения ключа положить в секреты Edge Functions (см. таблицу выше).
 4. Покупка проходит только на подписанной сборке, загруженной в Play Console (Internal testing), установленной из Google Play на устройстве с аккаунтом тестировщика.
-5. Поток: `BillingManager` → `verify-play-purchase` → проверка `purchaseState == 0` → consume → `_credit_purchase` (идемпотентно по токену) → обновление кошелька в UI.
+5. Поток: `BillingManager` → `verify-play-purchase` → проверка `purchaseState == 0` → `_credit_purchase` (идемпотентно по токену) → consume → обновление кошелька в UI.
 
 ## 4. Android: ключ, сборка, внутреннее тестирование
 
@@ -146,7 +146,7 @@ node scripts/live-acceptance.mjs
 Локальные проверки без Supabase:
 
 ```bash
-cd scripts/sql && npm install && npm test     # 8 миграций + seed + 75+ проверок в PGlite
+cd scripts/sql && npm install && npm test     # 9 миграций + seed + 75+ проверок в PGlite
 cd admin && npm run build                     # tsc + vite
 cd android && ./gradlew --no-daemon :domain:test :core:common:testDebugUnitTest :data:testDebugUnitTest :app:assembleDebug :app:assembleRelease
 ```

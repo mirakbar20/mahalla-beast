@@ -13,6 +13,7 @@ const files = [
   "migrations/20261224000100_proof_storage_and_validation.sql",
   "migrations/20261224000200_push_notifications.sql",
   "migrations/20261224000300_guest_mode.sql",
+  "migrations/20261226000100_lock_internal_functions.sql",
   "seed.sql",
 ];
 

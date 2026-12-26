@@ -31,6 +31,7 @@
     <string name="tasks_status_approved">Bajarildi</string>
     <string name="tasks_action_do">Bajarish</string>
     <string name="tasks_action_retry">Qayta bajarish</string>
+    <string name="tasks_rejected_offline">Server tarmoqsiz bajarilgan vazifalarni qabul qilmadi: %1$d. Ular uchun mukofot berilmaydi.</string>
     <string name="tasks_result_queued_title">Saqlandi, keyin yuboramiz</string>
     <string name="tasks_result_queued_message">Tarmoq yo‘q. Vazifa internet paydo bo‘lganda avtomatik yuboriladi, mukofotlarni server tekshiruvdan so‘ng beradi.</string>
     <string name="tasks_result_done_title">Vazifa bajarildi!</string>

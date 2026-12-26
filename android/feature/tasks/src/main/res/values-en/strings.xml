@@ -31,6 +31,7 @@
     <string name="tasks_status_approved">Done</string>
     <string name="tasks_action_do">Do it</string>
     <string name="tasks_action_retry">Try again</string>
+    <string name="tasks_rejected_offline">Tasks done offline that the server did not accept: %1$d. They bring no rewards.</string>
     <string name="tasks_result_queued_title">Saved and will be sent later</string>
     <string name="tasks_result_queued_message">No network. The task will be sent automatically when you are back online, and rewards are credited by the server after verification.</string>
     <string name="tasks_result_done_title">Task completed!</string>

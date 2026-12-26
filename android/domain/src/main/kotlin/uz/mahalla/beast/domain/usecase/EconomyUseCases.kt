@@ -10,14 +10,7 @@ import uz.mahalla.beast.domain.repository.BillingRepository
 import uz.mahalla.beast.domain.repository.EventRepository
 import uz.mahalla.beast.domain.repository.GuestRepository
 import uz.mahalla.beast.domain.repository.InventoryRepository
-import uz.mahalla.beast.domain.repository.ProofUploadRepository
 import javax.inject.Inject
-
-class UploadTaskProofUseCase @Inject constructor(
-    private val repository: ProofUploadRepository,
-) {
-    suspend operator fun invoke(jpegBytes: ByteArray): Result<String> = repository.uploadTaskProof(jpegBytes)
-}
 
 class GetEventsUseCase @Inject constructor(private val repository: EventRepository) {
     suspend operator fun invoke(districtId: String): Result<List<EventItem>> = repository.getEvents(districtId)

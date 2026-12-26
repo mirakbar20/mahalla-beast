@@ -27,3 +27,6 @@ scripts/sql/node_modules/
 .DS_Store
 Thumbs.db
 *.log
+
+# Supabase CLI state (link to a concrete project)
+supabase/.temp/

@@ -71,7 +71,7 @@ class HomeViewModel @Inject constructor(
                     notConfigured = false,
                 )
             }
-            val pendingSynced = runCatching { syncPending() }.getOrDefault(0)
+            val pendingSynced = syncPending().sent
 
             val contextResult = getMyContext()
             val context = contextResult.getOrNull()
@@ -134,7 +134,7 @@ class HomeViewModel @Inject constructor(
         if (_state.value.refreshing) return
         viewModelScope.launch {
             _state.update { it.copy(refreshing = true, error = null) }
-            runCatching { syncPending() }
+            syncPending()
             fetchFresh(districtId)
         }
     }

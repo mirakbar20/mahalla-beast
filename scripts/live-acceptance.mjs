@@ -226,6 +226,14 @@ try {
   const unregistered = await rpc("unregister_push_token", { p_token: pushToken }, memberToken);
   check(unregistered.ok === true, "unregister_push_token");
 
+  const selfCredit = await request("/rest/v1/rpc/_add_wallet", {
+    method: "POST",
+    token: memberToken,
+    key: ANON_KEY,
+    body: { p_user: memberId, p_currency: "crystals", p_amount: 1, p_reason: "acceptance" },
+  });
+  check(selfCredit.status === 403, "internal functions are closed to signed-in users");
+
   const overview = await rpc("get_admin_overview", {}, adminToken);
   check(overview.counts.profiles >= 2 && overview.counts.districts >= 1, "get_admin_overview");
 

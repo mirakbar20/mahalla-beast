@@ -136,6 +136,15 @@ fun TasksScreen(
                     TaskResultPanel(result = result, onDismiss = viewModel::dismissResult)
                     Spacer(Modifier.height(10.dp))
                 }
+                if (state.rejectedCount > 0) {
+                    InfoPanel(
+                        text = stringResource(R.string.tasks_rejected_offline, state.rejectedCount),
+                        container = colors.errorContainer,
+                        content = colors.onErrorContainer,
+                        onDismiss = viewModel::dismissRejected,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
                 val infoText = state.infoText
                 if (infoText != null) {
                     InfoPanel(

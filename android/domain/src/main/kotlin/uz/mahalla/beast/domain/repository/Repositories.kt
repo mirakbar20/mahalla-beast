@@ -14,7 +14,7 @@ import uz.mahalla.beast.domain.model.HomeDashboard
 import uz.mahalla.beast.domain.model.InventoryItem
 import uz.mahalla.beast.domain.model.JoinDistrictResult
 import uz.mahalla.beast.domain.model.MyContext
-import uz.mahalla.beast.domain.model.PendingSubmission
+import uz.mahalla.beast.domain.model.PendingSyncResult
 import uz.mahalla.beast.domain.model.ProfileStats
 import uz.mahalla.beast.domain.model.PurchaseResult
 import uz.mahalla.beast.domain.model.RankingBoard
@@ -77,10 +77,18 @@ interface TaskRepository {
         idempotencyKey: String? = null,
     ): Result<TaskSubmitResult>
 
+    /** Uploads the photo and submits the task; without a connection both are queued. */
+    suspend fun submitTaskWithPhoto(
+        taskId: String,
+        jpegBytes: ByteArray,
+        idempotencyKey: String,
+    ): Result<TaskSubmitResult>
+
     suspend fun getMySubmissions(limit: Int = 30, offset: Int = 0): Result<List<TaskSubmission>>
     fun observePendingCount(): Flow<Int>
-    suspend fun pendingSubmissions(): List<PendingSubmission>
-    suspend fun syncPending(): Int
+    fun observeRejectedCount(): Flow<Int>
+    suspend fun dismissRejected()
+    suspend fun syncPending(): PendingSyncResult
 }
 
 interface RankingRepository {
