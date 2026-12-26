@@ -9,7 +9,7 @@ enum class MainTab(
     val picture: MBIllustration,
 ) {
     HOME(Routes.HOME, R.string.nav_home, MBIllustration.HOUSE),
-    BEAST(Routes.BEAST, R.string.nav_beast, MBIllustration.PAWS),
+    BEAST(Routes.BEAST, R.string.nav_beast, MBIllustration.FOX),
     TASKS(Routes.TASKS, R.string.nav_tasks, MBIllustration.CLIPBOARD),
     RANKING(Routes.RANKING, R.string.nav_ranking, MBIllustration.TROPHY),
     PROFILE(Routes.PROFILE, R.string.nav_profile, MBIllustration.SMILE);

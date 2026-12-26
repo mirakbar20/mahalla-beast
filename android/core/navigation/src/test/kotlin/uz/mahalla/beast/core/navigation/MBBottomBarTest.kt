@@ -14,7 +14,7 @@ class MBBottomBarTest : ScreenTest() {
     @Test
     fun `tabs have names for screen readers and open on tap`() {
         val opened = mutableListOf<MainTab>()
-        show("bottom-bar") { MBBottomBar(selected = MainTab.HOME, onSelect = { opened += it }) }
+        show("bottom-bar", dark = true) { MBBottomBar(selected = MainTab.HOME, onSelect = { opened += it }) }
         compose.onNodeWithContentDescription("Главная").assertIsSelected()
         compose.onNodeWithContentDescription("Рейтинг").performClick()
         assertEquals(listOf(MainTab.RANKING), opened)

@@ -15,7 +15,7 @@ enum class MBIllustration(@DrawableRes internal val res: Int) {
     HOUSE(R.drawable.illo_house),
     TREE(R.drawable.illo_tree),
     CLIPBOARD(R.drawable.illo_clipboard),
-    PAWS(R.drawable.illo_paws),
+    FOX(R.drawable.illo_fox),
     TROPHY(R.drawable.illo_trophy),
     SMILE(R.drawable.illo_smile),
     HANDSHAKE(R.drawable.illo_handshake),
