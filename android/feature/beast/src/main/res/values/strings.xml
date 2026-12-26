@@ -1,27 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="beast_eyebrow">Зверь района</string>
     <string name="beast_loading">Знакомимся со зверем…</string>
     <string name="beast_error_title">Не удалось открыть зверя</string>
     <string name="beast_retry">Повторить</string>
     <string name="beast_refresh">Обновить</string>
-    <string name="beast_egg_title">Яйцо района</string>
+    <string name="beast_egg_title">Яйцо махалли</string>
     <string name="beast_egg_progress">%1$d из %2$d жителей</string>
-    <string name="beast_egg_hint">Яйцо откроется, когда в районе наберётся %1$d жителей. Голосование начнётся автоматически.</string>
-    <string name="beast_voting_eyebrow">Голосование</string>
+    <string name="beast_egg_hint">Яйцо откроется, когда в махалле наберётся %1$d жителей. Голосование начнётся автоматически.</string>
     <string name="beast_voting_title">Кто вылупится?</string>
     <string name="beast_voting_subtitle">Выберите вид зверя. Голос можно изменить до конца голосования.</string>
     <string name="beast_voting_ends">До конца: %1$s</string>
-    <string name="beast_voting_total">Всего голосов: %1$d</string>
     <string name="beast_voting_no_session">Голосование ещё не началось</string>
     <string name="beast_voting_no_session_desc">Оно стартует, как только яйцо наберёт достаточно силы.</string>
     <string name="beast_vote_button">Голосовать</string>
     <string name="beast_voted_button">Ваш голос</string>
     <string name="beast_vote_cast">Голос учтён</string>
-    <string name="beast_votes_count">%1$d голосов</string>
-    <string name="beast_name_fallback">Зверь района</string>
+    <string name="beast_name_fallback">Зверь махалли</string>
     <string name="beast_level">Уровень %1$d</string>
-    <string name="beast_stage_label">Стадия: %1$s</string>
     <string name="beast_stage_egg">Яйцо</string>
     <string name="beast_stage_baby">Малыш</string>
     <string name="beast_stage_young">Юный зверь</string>
@@ -64,7 +59,6 @@
     <string name="beast_trait_playful">игривый</string>
     <string name="beast_trait_brave">смелый</string>
     <string name="beast_trait_wise">мудрый</string>
-    <string name="beast_diary_eyebrow">История</string>
     <string name="beast_diary_title">Дневник зверя</string>
     <string name="beast_diary_empty">Зверь пока не успел ничего рассказать. Загляните позже.</string>
     <string name="beast_diary_more">Показать ещё</string>
@@ -73,4 +67,11 @@
     <string name="beast_mood_happy">Рад</string>
     <string name="beast_mood_excited">В восторге</string>
     <string name="beast_mood_proud">Горд</string>
+    <plurals name="beast_votes_count">
+        <item quantity="one">%1$d голос</item>
+        <item quantity="few">%1$d голоса</item>
+        <item quantity="many">%1$d голосов</item>
+        <item quantity="other">%1$d голоса</item>
+    </plurals>
+    <string name="beast_from_cache">Нет связи. Показаны последние сохранённые данные.</string>
 </resources>

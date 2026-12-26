@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tasks_eyebrow">Tuman ishlari</string>
     <string name="tasks_title">Vazifalar</string>
     <string name="tasks_refresh">Yangilash</string>
     <string name="tasks_loading">Vazifalar yuklanmoqda…</string>
@@ -20,31 +19,29 @@
     <string name="tasks_scope_seasonal">Mavsumiy</string>
     <string name="tasks_scope_group">Umumiy</string>
     <string name="tasks_scope_event">Voqea</string>
-    <string name="tasks_verify_auto">Avto</string>
-    <string name="tasks_verify_photo">Foto</string>
-    <string name="tasks_verify_moderation">Tekshiruv</string>
-    <string name="tasks_verify_health">Health Connect</string>
-    <string name="tasks_reward_xp">+%1$d XP</string>
-    <string name="tasks_reward_coins">+%1$d tanga</string>
+    <string name="tasks_verify_photo">foto bilan</string>
+    <string name="tasks_verify_moderation">tekshiruv bilan</string>
+    <string name="tasks_verify_health">qadamlar bo‘yicha</string>
     <string name="tasks_collective_progress">Umumiy maqsad: %2$d dan %1$d</string>
     <string name="tasks_status_pending">Tekshiruvda</string>
     <string name="tasks_status_approved">Bajarildi</string>
     <string name="tasks_action_do">Bajarish</string>
     <string name="tasks_action_retry">Qayta bajarish</string>
+    <string name="tasks_rejected_offline">Server tarmoqsiz bajarilgan vazifalarni qabul qilmadi: %1$d. Ular uchun mukofot berilmaydi.</string>
     <string name="tasks_result_queued_title">Saqlandi, keyin yuboramiz</string>
     <string name="tasks_result_queued_message">Tarmoq yo‘q. Vazifa internet paydo bo‘lganda avtomatik yuboriladi, mukofotlarni server tekshiruvdan so‘ng beradi.</string>
     <string name="tasks_result_done_title">Vazifa bajarildi!</string>
-    <string name="tasks_result_done_message">Mukofotlar maxluq va tumanga allaqachon qo‘shildi.</string>
+    <string name="tasks_result_done_message">Mukofotlar maxluq va mahallaga allaqachon qo‘shildi.</string>
     <string name="tasks_result_review_title">Tekshiruvga yuborildi</string>
     <string name="tasks_result_review_message">Mukofotlar tasdiqlangach keladi.</string>
     <string name="tasks_result_level_up">Maxluq %1$d-darajaga chiqdi!</string>
     <string name="tasks_result_stage_up">Maxluq rivojlanishning yangi bosqichiga o‘tdi!</string>
-    <string name="tasks_result_collective_done">Tumanning umumiy maqsadi bajarildi!</string>
+    <string name="tasks_result_collective_done">Mahallaning umumiy maqsadi bajarildi!</string>
     <string name="tasks_result_dismiss">Tushunarli</string>
-    <string name="tasks_photo_notice">Foto-tasdiqni biriktiring: ilova suratni metama’lumotlarsiz siqib, tekshiruvga yuboradi.</string>
     <string name="tasks_health_unavailable">Bu qurilmada Health Connect mavjud emas. Health Connect ilovasini Play Market’dan o‘rnating.</string>
     <string name="tasks_health_update_required">Qadam vazifalarini yuborish uchun Health Connect’ni yangilang.</string>
     <string name="tasks_health_permission_denied">Qadamlarga ruxsat bo‘lmasa, vazifani tasdiqlab bo‘lmaydi. Health Connect’da qadamlarni o‘qishga ruxsat bering.</string>
     <string name="tasks_health_not_enough">Hozircha qadamlar yetarli emas: %2$d dan %1$d. Yana biroz yurib, qayta urinib ko‘ring.</string>
-    <string name="tasks_health_read_failed">Health Connect’dan qadamlarni o‘qib bo‘lmadi. Qayta urinib ko‘ring.</string>
+    <string name="tasks_kind">%1$s, %2$s</string>
+    <string name="tasks_from_cache">Aloqa yo‘q. Oxirgi saqlangan vazifalar ko‘rsatilmoqda.</string>
 </resources>

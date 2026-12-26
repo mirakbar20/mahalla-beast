@@ -1,27 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="beast_eyebrow">Tuman maxluqi</string>
     <string name="beast_loading">Maxluq bilan tanishamiz…</string>
     <string name="beast_error_title">Maxluqni ochib bo‘lmadi</string>
     <string name="beast_retry">Qayta urinish</string>
     <string name="beast_refresh">Yangilash</string>
-    <string name="beast_egg_title">Tuman tuxumi</string>
+    <string name="beast_egg_title">Mahalla tuxumi</string>
     <string name="beast_egg_progress">%2$d aholidan %1$d-si</string>
-    <string name="beast_egg_hint">Tumanda %1$d aholi yig‘ilganda tuxum ochiladi. Ovoz berish avtomatik boshlanadi.</string>
-    <string name="beast_voting_eyebrow">Ovoz berish</string>
+    <string name="beast_egg_hint">Mahallada %1$d aholi yig‘ilganda tuxum ochiladi. Ovoz berish avtomatik boshlanadi.</string>
     <string name="beast_voting_title">Kim tug‘iladi?</string>
     <string name="beast_voting_subtitle">Maxluq turini tanlang. Ovozni ovoz berish tugaguncha o‘zgartirish mumkin.</string>
     <string name="beast_voting_ends">Tugashiga: %1$s</string>
-    <string name="beast_voting_total">Jami ovozlar: %1$d</string>
     <string name="beast_voting_no_session">Ovoz berish hali boshlanmadi</string>
     <string name="beast_voting_no_session_desc">Tuxum yetarli kuch to‘plashi bilan boshlanadi.</string>
     <string name="beast_vote_button">Ovoz berish</string>
     <string name="beast_voted_button">Sizning ovozingiz</string>
     <string name="beast_vote_cast">Ovoz hisobga olindi</string>
-    <string name="beast_votes_count">%1$d ovoz</string>
-    <string name="beast_name_fallback">Tuman maxluqi</string>
+    <string name="beast_name_fallback">Mahalla maxluqi</string>
     <string name="beast_level">%1$d-daraja</string>
-    <string name="beast_stage_label">Bosqich: %1$s</string>
     <string name="beast_stage_egg">Tuxum</string>
     <string name="beast_stage_baby">Chaqaloq</string>
     <string name="beast_stage_young">Yosh maxluq</string>
@@ -64,7 +59,6 @@
     <string name="beast_trait_playful">o‘yinchi</string>
     <string name="beast_trait_brave">jasur</string>
     <string name="beast_trait_wise">dono</string>
-    <string name="beast_diary_eyebrow">Tarix</string>
     <string name="beast_diary_title">Maxluq kundaligi</string>
     <string name="beast_diary_empty">Maxluq hali hech narsa aytib ulgurmadi. Keyinroq kiring.</string>
     <string name="beast_diary_more">Ko‘proq ko‘rsatish</string>
@@ -73,4 +67,8 @@
     <string name="beast_mood_happy">Xursand</string>
     <string name="beast_mood_excited">Hayajonda</string>
     <string name="beast_mood_proud">Faxrlanmoqda</string>
+    <plurals name="beast_votes_count">
+        <item quantity="other">%1$d ovoz</item>
+    </plurals>
+    <string name="beast_from_cache">Aloqa yo‘q. Oxirgi saqlangan ma’lumotlar ko‘rsatilmoqda.</string>
 </resources>

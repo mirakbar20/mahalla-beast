@@ -1,7 +1,6 @@
 package uz.mahalla.beast.data.repository
 
 import io.github.jan.supabase.gotrue.OtpType
-import io.github.jan.supabase.gotrue.SessionStatus
 import io.github.jan.supabase.gotrue.auth
 import io.github.jan.supabase.gotrue.providers.Google
 import io.github.jan.supabase.gotrue.providers.builtin.Email
@@ -10,17 +9,24 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import uz.mahalla.beast.core.analytics.AnalyticsEvents
 import uz.mahalla.beast.core.analytics.AnalyticsTracker
 import uz.mahalla.beast.core.common.AppDispatchers
+import uz.mahalla.beast.core.common.AppError
+import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.core.network.SupabaseGateway
 import uz.mahalla.beast.core.network.safeSupabaseCall
+import uz.mahalla.beast.core.network.toAppError
+import uz.mahalla.beast.data.session.AccountCache
+import uz.mahalla.beast.data.session.CONNECTION_ERRORS
+import uz.mahalla.beast.data.session.isConfirmed
+import uz.mahalla.beast.data.session.toAuthSessionStates
 import uz.mahalla.beast.domain.model.AuthSessionState
 import uz.mahalla.beast.domain.model.SignUpOutcome
 import uz.mahalla.beast.domain.repository.AuthRepository
+import uz.mahalla.beast.domain.repository.PushRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -28,6 +34,8 @@ import javax.inject.Singleton
 class SupabaseAuthRepository @Inject constructor(
     private val gateway: SupabaseGateway,
     private val analytics: AnalyticsTracker,
+    private val accountCache: AccountCache,
+    private val pushRepository: PushRepository,
 ) : AuthRepository {
 
     override val sessionState: Flow<AuthSessionState> = flow {
@@ -37,25 +45,10 @@ class SupabaseAuthRepository @Inject constructor(
             return@flow
         }
         emitAll(
-            client.auth.sessionStatus.map { status ->
-                when (status) {
-                    is SessionStatus.LoadingFromStorage -> AuthSessionState.Loading
-                    is SessionStatus.Authenticated -> AuthSessionState.Authenticated(
-                        userId = status.session.user?.id,
-                        email = status.session.user?.email,
-                    )
-
-                    is SessionStatus.NotAuthenticated -> AuthSessionState.Unauthenticated
-                    is SessionStatus.NetworkError -> {
-                        val session = client.auth.currentSessionOrNull()
-                        if (session?.user != null) {
-                            AuthSessionState.Authenticated(session.user?.id, session.user?.email)
-                        } else {
-                            AuthSessionState.Unauthenticated
-                        }
-                    }
-                }
-            },
+            client.auth.sessionStatus.toAuthSessionStates(
+                loadStoredUser = { client.auth.sessionManager.loadSession()?.user },
+                onSignedOut = { accountCache.clear() },
+            ),
         )
     }.flowOn(AppDispatchers.io)
 
@@ -74,7 +67,8 @@ class SupabaseAuthRepository @Inject constructor(
                 put("display_name", JsonPrimitive(email.substringBefore("@").take(24)))
             }
         }
-        if (result == null) SignUpOutcome.SIGNED_IN else SignUpOutcome.NEEDS_EMAIL_CONFIRMATION
+        // Without a result the server has signed the person in at once.
+        if (result == null && !dropUnconfirmedSession()) SignUpOutcome.SIGNED_IN else SignUpOutcome.NEEDS_EMAIL_CONFIRMATION
     }.onSuccess {
         analytics.track(AnalyticsEvents.SIGN_UP_COMPLETED)
     }
@@ -85,9 +79,18 @@ class SupabaseAuthRepository @Inject constructor(
             this.email = email.trim()
             this.password = password
         }
-        Unit
+        if (dropUnconfirmedSession()) throw AppError(AppErrorKey.EMAIL_NOT_CONFIRMED)
     }.onSuccess {
         analytics.track(AnalyticsEvents.SIGN_IN_COMPLETED)
+    }
+
+    /** True when the server has let in somebody whose email is not confirmed; that session is thrown away. */
+    private suspend fun dropUnconfirmedSession(): Boolean {
+        val auth = gateway.requireClient().auth
+        val user = auth.currentUserOrNull() ?: return false
+        if (user.isConfirmed) return false
+        auth.clearSession()
+        return true
     }
 
     override suspend fun signInWithGoogleIdToken(idToken: String): Result<Unit> = safeSupabaseCall {
@@ -118,7 +121,14 @@ class SupabaseAuthRepository @Inject constructor(
     }
 
     override suspend fun signOut(): Result<Unit> = safeSupabaseCall {
-        gateway.requireClient().auth.signOut()
+        val auth = gateway.requireClient().auth
+        // While the session is still valid: afterwards the server would keep sending pushes to this phone.
+        pushRepository.unregisterCurrentToken()
+        safeSupabaseCall { auth.signOut() }.onFailure { error ->
+            // The server could not be told, but leaving the account on this phone must work without a connection.
+            if (error.toAppError().key !in CONNECTION_ERRORS) throw error
+            auth.clearSession()
+        }
         analytics.track(AnalyticsEvents.SIGNED_OUT)
         analytics.reset()
     }

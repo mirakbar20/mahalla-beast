@@ -14,12 +14,13 @@ import uz.mahalla.beast.domain.model.HomeDashboard
 import uz.mahalla.beast.domain.model.InventoryItem
 import uz.mahalla.beast.domain.model.JoinDistrictResult
 import uz.mahalla.beast.domain.model.MyContext
-import uz.mahalla.beast.domain.model.PendingSubmission
+import uz.mahalla.beast.domain.model.PendingSyncResult
 import uz.mahalla.beast.domain.model.ProfileStats
 import uz.mahalla.beast.domain.model.PurchaseResult
 import uz.mahalla.beast.domain.model.RankingBoard
 import uz.mahalla.beast.domain.model.RankingPeriod
 import uz.mahalla.beast.domain.model.RankingScope
+import uz.mahalla.beast.domain.model.Region
 import uz.mahalla.beast.domain.model.ShopData
 import uz.mahalla.beast.domain.model.GraphicsMode
 import uz.mahalla.beast.domain.model.Language
@@ -33,7 +34,9 @@ import uz.mahalla.beast.domain.model.UserSettings
 import uz.mahalla.beast.domain.model.VotingState
 
 interface UserRepository {
+    /** Without a connection this is the last known context of the signed-in account. */
     suspend fun getMyContext(): Result<MyContext>
+    suspend fun getCachedContext(): MyContext?
     suspend fun updateProfile(
         username: String? = null,
         displayName: String? = null,
@@ -47,9 +50,14 @@ interface UserRepository {
 
 interface GeographyRepository {
     suspend fun getCountries(): Result<List<Country>>
-    suspend fun getCities(countryId: String): Result<List<City>>
+    /** Empty for a country that is not divided into regions; its cities are then listed at once. */
+    suspend fun getRegions(countryId: String): Result<List<Region>>
+    suspend fun getCities(countryId: String, regionId: String? = null): Result<List<City>>
     suspend fun getDistricts(cityId: String): Result<List<District>>
     suspend fun searchDistricts(query: String): Result<List<District>>
+
+    /** Adds a mahalla that is missing from the list, or returns the one that already has this name in the city. */
+    suspend fun addMahalla(cityId: String, name: String): Result<District>
     suspend fun getDistrict(districtId: String): Result<District>
 }
 
@@ -69,7 +77,7 @@ interface BeastRepository {
 }
 
 interface TaskRepository {
-    suspend fun getFeed(districtId: String, forceRefresh: Boolean = false): Result<TaskFeed>
+    suspend fun getFeed(districtId: String, forceRefresh: Boolean = false): Result<CachedValue<TaskFeed>>
     suspend fun submitTask(
         taskId: String,
         proofUrl: String? = null,
@@ -77,10 +85,18 @@ interface TaskRepository {
         idempotencyKey: String? = null,
     ): Result<TaskSubmitResult>
 
+    /** Uploads the photo and submits the task; without a connection both are queued. */
+    suspend fun submitTaskWithPhoto(
+        taskId: String,
+        jpegBytes: ByteArray,
+        idempotencyKey: String,
+    ): Result<TaskSubmitResult>
+
     suspend fun getMySubmissions(limit: Int = 30, offset: Int = 0): Result<List<TaskSubmission>>
     fun observePendingCount(): Flow<Int>
-    suspend fun pendingSubmissions(): List<PendingSubmission>
-    suspend fun syncPending(): Int
+    fun observeRejectedCount(): Flow<Int>
+    suspend fun dismissRejected()
+    suspend fun syncPending(): PendingSyncResult
 }
 
 interface RankingRepository {
@@ -100,6 +116,8 @@ interface EventRepository {
 }
 
 interface InventoryRepository {
+    /** Codes of the items the user has put on, as far as this phone knows. */
+    val outfit: Flow<Set<String>>
     suspend fun getShop(): Result<ShopData>
     suspend fun buyItem(itemId: String, idempotencyKey: String): Result<PurchaseResult>
     suspend fun equipItem(inventoryId: String, slot: String? = null): Result<List<InventoryItem>>

@@ -1,11 +1,13 @@
 package uz.mahalla.beast.domain.usecase
 
 import kotlinx.coroutines.flow.Flow
+import uz.mahalla.beast.domain.model.PendingSyncResult
 import uz.mahalla.beast.domain.model.ProfileStats
 import uz.mahalla.beast.domain.model.RankingBoard
 import uz.mahalla.beast.domain.model.RankingPeriod
 import uz.mahalla.beast.domain.model.RankingScope
 import uz.mahalla.beast.domain.model.TaskFeed
+import uz.mahalla.beast.domain.model.CachedValue
 import uz.mahalla.beast.domain.model.TaskSubmitResult
 import uz.mahalla.beast.domain.model.UserSettings
 import uz.mahalla.beast.domain.repository.RankingRepository
@@ -18,7 +20,7 @@ class UpdateSettingsUseCase @Inject constructor(private val repository: UserRepo
 }
 
 class GetTasksFeedUseCase @Inject constructor(private val repository: TaskRepository) {
-    suspend operator fun invoke(districtId: String, forceRefresh: Boolean = false): Result<TaskFeed> =
+    suspend operator fun invoke(districtId: String, forceRefresh: Boolean = false): Result<CachedValue<TaskFeed>> =
         repository.getFeed(districtId, forceRefresh)
 }
 
@@ -36,7 +38,23 @@ class ObservePendingSubmissionsUseCase @Inject constructor(private val repositor
 }
 
 class SyncPendingSubmissionsUseCase @Inject constructor(private val repository: TaskRepository) {
-    suspend operator fun invoke(): Int = repository.syncPending()
+    suspend operator fun invoke(): PendingSyncResult = repository.syncPending()
+}
+
+class SubmitTaskWithPhotoUseCase @Inject constructor(private val repository: TaskRepository) {
+    suspend operator fun invoke(
+        taskId: String,
+        jpegBytes: ByteArray,
+        idempotencyKey: String,
+    ): Result<TaskSubmitResult> = repository.submitTaskWithPhoto(taskId, jpegBytes, idempotencyKey)
+}
+
+class ObserveRejectedSubmissionsUseCase @Inject constructor(private val repository: TaskRepository) {
+    operator fun invoke(): Flow<Int> = repository.observeRejectedCount()
+}
+
+class DismissRejectedSubmissionsUseCase @Inject constructor(private val repository: TaskRepository) {
+    suspend operator fun invoke() = repository.dismissRejected()
 }
 
 class GetRankingsUseCase @Inject constructor(private val repository: RankingRepository) {

@@ -1,25 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auth_brand">MAHALLA BEAST</string>
-    <string name="auth_welcome_eyebrow">Your district. Your beast.</string>
-    <string name="auth_welcome_title">One district, one beast</string>
+    <string name="auth_brand">Mahalla Beast</string>
+    <string name="auth_welcome_title">One mahalla, one beast</string>
     <string name="auth_welcome_subtitle">Neighbours raise a shared beast together, complete tasks and turn their mahalla into a place to be proud of.</string>
     <string name="auth_create_account">Create account</string>
     <string name="auth_continue_google">Continue with Google</string>
     <string name="auth_have_account">Already have an account?</string>
     <string name="auth_sign_in">Sign in</string>
-    <string name="auth_welcome_footer">Mahalla Beast — for neighbours who make their district stronger.</string>
-    <string name="auth_login_eyebrow">Sign in</string>
     <string name="auth_login_title">Welcome back</string>
-    <string name="auth_login_subtitle">Sign in to see how your district\'s beast is doing.</string>
+    <string name="auth_login_subtitle">Sign in to see how your mahalla\'s beast is doing.</string>
     <string name="auth_email_label">Email</string>
     <string name="auth_email_placeholder">name@example.com</string>
     <string name="auth_password_label">Password</string>
     <string name="auth_confirm_password_label">Confirm password</string>
     <string name="auth_forgot_password">Forgot password?</string>
     <string name="auth_no_account">No account yet?</string>
-    <string name="auth_signup_eyebrow">New resident</string>
-    <string name="auth_signup_title">Join your district</string>
+    <string name="auth_signup_title">Join your mahalla</string>
     <string name="auth_signup_subtitle">Create an account — the next step lets you pick your mahalla.</string>
     <string name="auth_signup_terms">By creating an account you agree to treat your neighbours with respect and never publish their personal data.</string>
     <string name="auth_password_hint">At least 8 characters, letters and digits</string>
@@ -27,22 +23,19 @@
     <string name="auth_error_password_required">Enter your password</string>
     <string name="auth_error_password_weak">At least 8 characters, letters and digits</string>
     <string name="auth_error_passwords_mismatch">Passwords do not match</string>
-    <string name="auth_forgot_eyebrow">Recovery</string>
     <string name="auth_forgot_title">Forgot your password?</string>
     <string name="auth_forgot_subtitle">Enter your email and we will send a reset link.</string>
     <string name="auth_send_reset_link">Send reset link</string>
     <string name="auth_email_sent_message">If an account with this email exists, the letter is on its way. Check your inbox and spam folder.</string>
     <string name="auth_back_to_sign_in">Back to sign in</string>
-    <string name="auth_reset_eyebrow">New password</string>
     <string name="auth_reset_title">Choose a new password</string>
     <string name="auth_reset_subtitle">Once saved, you can sign in with your new password.</string>
     <string name="auth_new_password_label">New password</string>
     <string name="auth_save_password">Save password</string>
-    <string name="auth_password_updated_message">Password updated. Opening your district…</string>
-    <string name="auth_verify_eyebrow">Almost there</string>
+    <string name="auth_password_updated_message">Password updated. Opening your mahalla…</string>
     <string name="auth_verify_title">Confirm your email</string>
     <string name="auth_verify_subtitle">We sent a letter to %1$s. Open the link in it and come back to the app.</string>
-    <string name="auth_verify_hint">The link opens Mahalla Beast automatically. No letter? Check Spam or resend it.</string>
+    <string name="auth_verify_hint">You can open the letter on another device too, such as a computer. Then come back here and sign in. No letter? Check Spam or send it again.</string>
     <string name="auth_verify_resend">Resend email</string>
     <string name="auth_info_confirmation_resent">Email sent again.</string>
 </resources>

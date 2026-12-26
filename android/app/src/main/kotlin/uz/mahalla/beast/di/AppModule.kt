@@ -1,14 +1,10 @@
 package uz.mahalla.beast.di
 
-import android.content.Context
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import uz.mahalla.beast.BuildConfig
-import uz.mahalla.beast.core.common.AppCompatLanguageManager
-import uz.mahalla.beast.core.common.LanguageManager
 import uz.mahalla.beast.core.network.SupabaseConfig
 import javax.inject.Singleton
 
@@ -25,9 +21,4 @@ object AppModule {
         redirectScheme = BuildConfig.AUTH_REDIRECT_SCHEME,
         redirectHost = BuildConfig.AUTH_REDIRECT_HOST,
     )
-
-    @Provides
-    @Singleton
-    fun provideLanguageManager(@ApplicationContext context: Context): LanguageManager =
-        AppCompatLanguageManager(context)
 }

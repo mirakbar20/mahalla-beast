@@ -16,11 +16,16 @@ supabase/
 │   ├── 20261223000400_admin_functions.sql    # moderation, admin upserts, Google Play credit helper
 │   ├── 20261224000100_proof_storage_and_validation.sql # private task-proofs bucket, RLS, proof/health triggers
 │   ├── 20261224000200_push_notifications.sql # push token RPCs, notifications.push_sent_at queue marker
-│   └── 20261224000300_guest_mode.sql        # events.guest_allowed, public get_guest_district, guest events
+│   ├── 20261224000300_guest_mode.sql        # events.guest_allowed, public get_guest_district, guest events
+│   ├── 20261226000100_lock_internal_functions.sql # internal functions closed to API clients, purchase crediting
+│   ├── 20261226000200_count_open_tasks.sql       # Home counts only the tasks that are still open
+│   ├── 20261227000100_require_confirmed_email.sql # check_request(): no API for an unconfirmed email
+│   ├── 20261227000200_regions.sql                # regions, kinds of cities, search, add_mahalla
+│   └── 20261227000300_places_of_uzbekistan.sql   # 14 regions, 206 cities and districts, 2348 rural mahallas
 └── functions/
     ├── finalize-voting/index.ts              # cron: closes voting sessions, hatches beasts
     ├── process-events/index.ts               # cron: finalizes event results + notifications
-    ├── verify-play-purchase/index.ts         # verifies Google Play purchase, consumes it, credits crystals
+    ├── verify-play-purchase/index.ts         # verifies Google Play purchase, credits crystals, consumes it
     └── send-push-notifications/index.ts      # cron: sends queued notifications via FCM HTTP v1
 ```
 
@@ -43,6 +48,20 @@ Configure cron (Dashboard → Integrations → Cron, or `pg_cron`):
 - `process-events` — every hour
 - `send-push-notifications` — every 5 minutes
 - All three accept `x-cron-secret: <CRON_SECRET>`; set `CRON_SECRET` in function secrets.
+
+### Confirmed email
+
+Two locks, so that one wrong setting does not open the game to addresses nobody owns:
+
+1. Supabase Auth: Authentication → Sign In / Providers → Email: "Confirm email" must be on and "Allow unverified email sign-ins" must be off.
+2. The database: PostgREST calls `check_request()` before every request (`pgrst.db_pre_request` of the role `authenticator`) and refuses an account without a confirmed email. It works whatever the first setting is.
+
+If the setting of the role is ever lost, bring it back with `alter role authenticator set pgrst.db_pre_request = 'public.check_request'; notify pgrst, 'reload config';`.
+
+### Places
+
+Country → region → city or district → mahalla. In the tables a mahalla is a row of `districts` (the old name), and an administrative district is a row of `cities` with `kind = 'district'`.
+Regions, cities, districts and rural mahallas come from open MIT data (`supabase/licenses/open-data.txt`). There is no open list of the mahallas inside cities, so residents add theirs with `add_mahalla`; such rows have `created_by` and are marked in the admin panel. `search_districts` ignores case, apostrophes and hyphens.
 
 ### Function secrets
 
@@ -68,10 +87,11 @@ Configure cron (Dashboard → Integrations → Cron, or `pg_cron`):
 ## Security model
 
 - RLS is enabled on **every** public table. Clients only have `SELECT` on read tables plus a few own-row writes (`user_settings`, `notifications`, `push_tokens`). All game mutations are `SECURITY DEFINER` RPCs with a locked `search_path = public, pg_temp`.
+- Functions named `_*` are internal: `EXECUTE` is revoked from `anon` and `authenticated`. New functions get no client grant by default, so grant each new RPC explicitly.
 - `auth.uid()` is validated in every RPC. `is_admin()` / `is_moderator()` guard admin/moderation RPCs.
 - Client rate limits (DB-side, per user): task submissions 10/hour and 30/day, beast interactions 30/day and 1 per 3 s, content reports 5/hour.
 - Idempotency: `submit_task` (user + idempotency key), `buy_item` (wallet transaction key), `_credit_purchase` (purchase token), `claim_event_reward` (once per participant), `join_event` (unique participant), voting (one vote per session, changeable), task periods (daily/weekly/seasonal/event/group-per-day).
-- Cosmetics only in the shop; no pay-to-win. Premium currency (`crystals`) is credited only by `_credit_purchase` (service role / admin).
+- Cosmetics only in the shop; no pay-to-win. Premium currency (`crystals`) is credited only by `_credit_purchase` (service role only).
 - No punishing mechanics: beast mood/energy never decay into penalties; interacting only adds.
 
 ## RPC contract (jsonb keys match Android DTOs in `core/network/dto`)
@@ -118,7 +138,7 @@ Configure cron (Dashboard → Integrations → Cron, or `pg_cron`):
 
 ## Validation performed
 
-- All 8 migrations + `seed.sql` were executed successfully against PGlite (PostgreSQL WASM) with mocked `auth.users` / `auth.uid()`, mocked `storage` schema (`buckets`, `objects`, `foldername`) and roles `anon`, `authenticated`, `service_role`.
+- All 9 migrations + `seed.sql` were executed successfully against PGlite (PostgreSQL WASM) with mocked `auth.users` / `auth.uid()`, mocked `storage` schema (`buckets`, `objects`, `foldername`) and roles `anon`, `authenticated`, `service_role`.
 - Seed result: 1 country, 8 cities, 14 districts, 6 species, 21 tasks, 3 events (2 guest-allowed), 12 catalog items, 8 achievements; 48 public functions.
 - Functional smoke test passed: signup trigger → profile update → join district → egg progress → auto voting session → cast vote → finalize → hatch (DNA + diary) → home dashboard → beast interaction → tasks feed → auto task submit + idempotent replay + duplicate rejection → group collective progress → Health Connect (missing value rejected, below target rejected, valid 35k steps auto-approved) → photo submission (no proof rejected, foreign path rejected, missing object rejected, pending created) → moderation approve → profile stats (4 tasks, 200 XP) → rankings → events/join → shop purchase + idempotency → equip/unequip → admin overview → report → push token register/upsert/unregister → purchase credit + idempotency → guest mode (anon access, no user PII, non-guest event hidden, cross-district guest joins a guest event and sees joined state).
 - Edge Functions are real implementations against `supabase-js@2` / `jose@5`; they were not deployed or executed against a live Supabase project in this environment.
@@ -130,6 +150,6 @@ Configure cron (Dashboard → Integrations → Cron, or `pg_cron`):
 - Push delivery: `send-push-notifications` polls `notifications where push_sent_at is null`, sends via FCM HTTP v1, deletes UNREGISTERED/INVALID_ARGUMENT tokens, marks successful rows; transient failures stay queued for the next cron run. Requires `FCM_PROJECT_ID` + service account; the Android app registers/refreshes FCM tokens via `register_push_token` and skips silently when Firebase is not configured (`google-services.json` absent).
 - Photo proofs are uploaded to the private `task-proofs` bucket; the Android client re-encodes images (max 1600 px, JPEG 82, EXIF orientation applied and metadata stripped) before upload. Moderators review them through signed URLs (admin panel is a future stage).
 - Health Connect values are client-reported from `HealthConnectClient.aggregate` (steps) and validated for consistency/target server-side; there is no Google Fit server-side verification.
-- Play Billing: the client launches the billing flow for the four crystal packs, then sends `{product_id, purchase_token}` to `verify-play-purchase`; the Edge Function verifies with Android Publisher API, consumes the product, then calls `_credit_purchase` (idempotent by token). If verification fails after Google consume, the purchase is flagged as failed until support/retry resolves it — monitor function logs.
+- Play Billing: the client launches the billing flow for the four crystal packs, then sends `{product_id, purchase_token}` to `verify-play-purchase`; the Edge Function verifies with Android Publisher API, calls `_credit_purchase` (idempotent by token) and only then consumes the product. If the consume fails, the app reports the purchase again later and the function finishes it without crediting twice.
 - Guest mode / travel: `get_guest_district` is public (`anon` + `authenticated`) and returns only district-level aggregates, the public beast, achievements, diary and guest-allowed events — no user ids, names, emails or contributor lists. Events carry `guest_allowed` (admin-editable via `admin_upsert_event(... p_guest_allowed)`); seeded guest events: `spring_navruz`, `mahalla_day`. Any authenticated user can call `join_event` for a guest-allowed event; progress/claim use the user's own approved submissions in the event window.
 - A scheduled `process-events` job needs a unique notification dedupe; it currently inserts once when `event_results` is first created.

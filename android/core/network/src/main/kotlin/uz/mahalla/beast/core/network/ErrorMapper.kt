@@ -1,8 +1,15 @@
 package uz.mahalla.beast.core.network
 
+import io.github.jan.supabase.exceptions.BadRequestRestException
+import io.github.jan.supabase.exceptions.HttpRequestException
+import io.github.jan.supabase.exceptions.NotFoundRestException
+import io.github.jan.supabase.exceptions.RestException
+import io.github.jan.supabase.exceptions.UnauthorizedRestException
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.coroutines.CancellationException
 import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.AppErrorKey
+import java.io.IOException
 
 suspend fun <T> safeSupabaseCall(block: suspend () -> T): Result<T> = try {
     Result.success(block())
@@ -14,9 +21,29 @@ suspend fun <T> safeSupabaseCall(block: suspend () -> T): Result<T> = try {
 
 fun Throwable.toAppError(): AppError {
     if (this is AppError) return this
-    val raw = (message ?: "").lowercase()
-    val className = this::class.qualifiedName.orEmpty().lowercase()
-    val key = when {
+    // Typed failures first. The message of a RestException also contains the request URL and headers (with the
+    // access token), so it must be neither matched against nor kept.
+    return when (this) {
+        is HttpRequestTimeoutException -> AppError(AppErrorKey.TIMEOUT, "request timed out", this)
+        is HttpRequestException, is IOException -> AppError(AppErrorKey.NETWORK, "network request failed", this)
+        is RestException -> {
+            val text = listOfNotNull(error, description).joinToString(" ")
+            val fallback = when (this) {
+                is UnauthorizedRestException -> AppErrorKey.UNAUTHORIZED
+                is NotFoundRestException -> AppErrorKey.NOT_FOUND
+                is BadRequestRestException -> AppErrorKey.VALIDATION
+                else -> AppErrorKey.SERVER
+            }
+            AppError(classifyErrorText(text) ?: fallback, detail = text)
+        }
+
+        else -> AppError(classifyErrorText(message.orEmpty()) ?: AppErrorKey.UNKNOWN, detail = message, cause = this)
+    }
+}
+
+internal fun classifyErrorText(text: String): AppErrorKey? {
+    val raw = text.lowercase()
+    return when {
         raw.contains("purchase_not_completed") || raw.contains("purchase_lookup_failed") || raw.contains("google_auth_failed") || raw.contains("consume_failed") || raw.contains("credit_failed") || raw.contains("google_play_not_configured") || raw.contains("purchase_token_already") || raw.contains("invalid purchase data") -> AppErrorKey.PAYMENT_FAILED
         raw.contains("unknown_product") -> AppErrorKey.VALIDATION
         raw.contains("invalid login credentials") || raw.contains("invalid_grant") -> AppErrorKey.INVALID_CREDENTIALS
@@ -35,8 +62,7 @@ fun Throwable.toAppError(): AppError {
         raw.contains("not found") || raw.contains("404") || raw.contains("pgrst116") -> AppErrorKey.NOT_FOUND
         raw.contains("duplicate") || raw.contains("conflict") || raw.contains("409") || raw.contains("23505") -> AppErrorKey.CONFLICT
         raw.contains("invalid") || raw.contains("validation") || raw.contains("required") || raw.contains("must be") -> AppErrorKey.VALIDATION
-        className.contains("restexception") || className.contains("httprequestexception") || raw.contains("pgrst") || raw.contains("500") -> AppErrorKey.SERVER
-        else -> AppErrorKey.UNKNOWN
+        raw.contains("pgrst") || raw.contains("500") -> AppErrorKey.SERVER
+        else -> null
     }
-    return AppError(key, detail = message, cause = this)
 }

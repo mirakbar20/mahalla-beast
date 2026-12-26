@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_event_daily">Событие дня</string>
+    <string name="ui_event_weekly">Событие недели</string>
+    <string name="ui_event_monthly">Событие месяца</string>
+    <string name="ui_event_seasonal">Событие сезона</string>
+    <string name="ui_event_special">Особое событие</string>
+    <string name="ui_event_ended">Завершено</string>
+    <string name="ui_event_join">Участвовать</string>
+    <string name="ui_event_joined">Вы участвуете</string>
+    <string name="ui_event_claim">Забрать</string>
+    <string name="ui_event_goal">Цель: %1$d XP</string>
+    <string name="ui_event_reward_received">Награда получена</string>
+    <string name="ui_event_progress">%1$d / %2$d XP</string>
+    <string name="ui_event_dates">%1$s · %2$s — %3$s</string>
+    <string name="ui_reward_xp">+%1$d XP</string>
+    <string name="ui_reward">+%1$s</string>
+    <string name="ui_achievement_unlocked">Получено %1$s</string>
+    <plurals name="ui_coins">
+        <item quantity="one">%1$d монета</item>
+        <item quantity="few">%1$d монеты</item>
+        <item quantity="many">%1$d монет</item>
+        <item quantity="other">%1$d монеты</item>
+    </plurals>
+    <plurals name="ui_crystals">
+        <item quantity="one">%1$d кристалл</item>
+        <item quantity="few">%1$d кристалла</item>
+        <item quantity="many">%1$d кристаллов</item>
+        <item quantity="other">%1$d кристалла</item>
+    </plurals>
+    <plurals name="ui_coin_name">
+        <item quantity="one">монета</item>
+        <item quantity="few">монеты</item>
+        <item quantity="many">монет</item>
+        <item quantity="other">монеты</item>
+    </plurals>
+    <plurals name="ui_crystal_name">
+        <item quantity="one">кристалл</item>
+        <item quantity="few">кристалла</item>
+        <item quantity="many">кристаллов</item>
+        <item quantity="other">кристалла</item>
+    </plurals>
+</resources>

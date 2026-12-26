@@ -54,7 +54,7 @@ export function Dashboard({ onOpenModeration }: DashboardProps) {
         <>
           <div className="stat-grid">
             <StatCard label="Профили" value={data.counts.profiles} />
-            <StatCard label="Районы" value={data.counts.districts} />
+            <StatCard label="Махалли" value={data.counts.districts} />
             <StatCard label="Звери" value={data.counts.beasts} />
             <StatCard label="Задания (активные)" value={data.counts.active_tasks} />
             <StatCard label="События (активные)" value={data.counts.active_events} />
@@ -119,14 +119,14 @@ export function Dashboard({ onOpenModeration }: DashboardProps) {
 
           <section className="panel">
             <div className="panel-head">
-              <h2>Топ районов по опыту</h2>
+              <h2>Топ махаллей по опыту</h2>
             </div>
             <div className="table-wrap">
               <table className="table">
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>Район</th>
+                    <th>Махалля</th>
                     <th>Жителей</th>
                     <th>Уровень</th>
                     <th>Опыт</th>

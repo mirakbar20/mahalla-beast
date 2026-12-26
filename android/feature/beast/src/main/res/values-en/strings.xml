@@ -1,27 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="beast_eyebrow">District beast</string>
     <string name="beast_loading">Meeting the beast…</string>
     <string name="beast_error_title">Could not open the beast</string>
     <string name="beast_retry">Retry</string>
     <string name="beast_refresh">Refresh</string>
-    <string name="beast_egg_title">District egg</string>
+    <string name="beast_egg_title">Mahalla egg</string>
     <string name="beast_egg_progress">%1$d of %2$d residents</string>
-    <string name="beast_egg_hint">The egg opens once the district reaches %1$d residents. Voting starts automatically.</string>
-    <string name="beast_voting_eyebrow">Voting</string>
+    <string name="beast_egg_hint">The egg opens once the mahalla reaches %1$d residents. Voting starts automatically.</string>
     <string name="beast_voting_title">Who hatches?</string>
     <string name="beast_voting_subtitle">Choose the species. You can change your mind until voting ends.</string>
     <string name="beast_voting_ends">Ends: %1$s</string>
-    <string name="beast_voting_total">Total votes: %1$d</string>
     <string name="beast_voting_no_session">Voting has not started yet</string>
     <string name="beast_voting_no_session_desc">It begins as soon as the egg gathers enough strength.</string>
     <string name="beast_vote_button">Vote</string>
     <string name="beast_voted_button">Your vote</string>
     <string name="beast_vote_cast">Vote counted</string>
-    <string name="beast_votes_count">%1$d votes</string>
-    <string name="beast_name_fallback">District beast</string>
+    <string name="beast_name_fallback">Mahalla beast</string>
     <string name="beast_level">Level %1$d</string>
-    <string name="beast_stage_label">Stage: %1$s</string>
     <string name="beast_stage_egg">Egg</string>
     <string name="beast_stage_baby">Baby</string>
     <string name="beast_stage_young">Young beast</string>
@@ -64,7 +59,6 @@
     <string name="beast_trait_playful">playful</string>
     <string name="beast_trait_brave">brave</string>
     <string name="beast_trait_wise">wise</string>
-    <string name="beast_diary_eyebrow">Timeline</string>
     <string name="beast_diary_title">Beast diary</string>
     <string name="beast_diary_empty">The beast has nothing to tell yet. Check back later.</string>
     <string name="beast_diary_more">Show more</string>
@@ -73,4 +67,9 @@
     <string name="beast_mood_happy">Happy</string>
     <string name="beast_mood_excited">Excited</string>
     <string name="beast_mood_proud">Proud</string>
+    <plurals name="beast_votes_count">
+        <item quantity="one">%1$d vote</item>
+        <item quantity="other">%1$d votes</item>
+    </plurals>
+    <string name="beast_from_cache">No connection. This is the last saved data.</string>
 </resources>

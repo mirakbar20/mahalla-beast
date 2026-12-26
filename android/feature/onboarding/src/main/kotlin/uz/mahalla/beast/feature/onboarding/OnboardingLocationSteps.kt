@@ -1,516 +1,354 @@
-﻿package uz.mahalla.beast.feature.onboarding
+package uz.mahalla.beast.feature.onboarding
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.BeastArt
-import uz.mahalla.beast.core.designsystem.art.BeastArtSpec
-import uz.mahalla.beast.core.designsystem.art.BeastArtStage
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MeadowHero
+import uz.mahalla.beast.core.designsystem.components.MBCaption
+import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBEmptyState
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
+import uz.mahalla.beast.core.designsystem.components.MBNotice
+import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
 import uz.mahalla.beast.core.designsystem.components.MBPanel
+import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
-import uz.mahalla.beast.core.designsystem.components.MBStatBlock
-import uz.mahalla.beast.core.designsystem.components.MBTextField
+import uz.mahalla.beast.core.designsystem.components.MBProgressBar
+import uz.mahalla.beast.core.designsystem.components.MBStat
+import uz.mahalla.beast.core.designsystem.components.MBStatRow
 import uz.mahalla.beast.core.designsystem.components.MBTextButton
-import uz.mahalla.beast.core.designsystem.theme.DisplayFont
-import uz.mahalla.beast.core.designsystem.theme.EyebrowStyle
+import uz.mahalla.beast.core.designsystem.components.MBTextField
+import uz.mahalla.beast.core.designsystem.theme.MBReadablePane
+import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
-import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
-import uz.mahalla.beast.domain.model.City
-import uz.mahalla.beast.domain.model.Country
+import uz.mahalla.beast.core.ui.EggArtSpec
+import uz.mahalla.beast.core.ui.toArtSpec
+import uz.mahalla.beast.domain.model.CityKind
 import uz.mahalla.beast.domain.model.District
-import uz.mahalla.beast.domain.model.LocalizedText
+import uz.mahalla.beast.domain.model.Language
+
+private const val MIN_QUERY = 2
+private val PreviewSize = 210.dp
 
 @Composable
-internal fun OnboardingLocationStep(
-    state: OnboardingUiState,
-    onSelectCountry: (Country) -> Unit,
-    onSelectCity: (City) -> Unit,
-    onSelectDistrict: (District) -> Unit,
-    onSearchChange: (String) -> Unit,
-    onRetry: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val context = LocalContext.current
+internal fun LocationStep(state: OnboardingUiState, actions: OnboardingActions) {
     val language = state.language
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = MBScreen.horizontal),
-    ) {
-        OnboardingHeader(
-            eyebrow = stringResource(R.string.onb_eyebrow_location),
-            title = stringResource(R.string.onb_location_title),
-            subtitle = stringResource(R.string.onb_location_subtitle),
-        )
-        Spacer(Modifier.height(12.dp))
-
-        val breadcrumb = buildList {
-            state.selectedCountry?.names?.forLanguage(language)?.let { add(it) }
-            state.selectedCity?.names?.forLanguage(language)?.let { add(it) }
-        }.joinToString("  ›  ")
-        if (breadcrumb.isNotBlank()) {
-            Text(
-                text = breadcrumb,
-                style = MaterialTheme.typography.labelMedium,
-                color = scheme.primary,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-        }
-
-        when {
-            state.loading -> {
-                Box(modifier = Modifier.weight(1f)) {
-                    MBLoadingState(label = stringResource(R.string.onb_loading))
-                }
-            }
-
-            state.error != null && !state.searching -> {
-                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    MBErrorState(
-                        title = stringResource(R.string.onb_load_error_title),
-                        message = state.error?.userMessage(context).orEmpty(),
-                        retryText = stringResource(R.string.onb_retry),
-                        onRetry = onRetry,
-                    )
-                }
-            }
-
-            state.locationLevel == LocationLevel.COUNTRY -> {
-                if (state.countries.isEmpty()) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        MBEmptyState(
-                            title = stringResource(R.string.onb_location_empty),
-                            message = stringResource(R.string.onb_load_error_title),
-                            actionText = stringResource(R.string.onb_retry),
-                            onAction = onRetry,
-                        )
-                    }
-                } else {
-                    LazyColumn(modifier = Modifier.weight(1f)) {
-                        itemsIndexed(state.countries, key = { _, item -> item.id }) { index, country ->
-                            LocationRow(
-                                index = index + 1,
-                                title = country.names.forLanguage(language),
-                                subtitle = stringResource(R.string.onb_location_level_country),
-                                onClick = { onSelectCountry(country) },
-                            )
-                        }
-                    }
-                }
-            }
-
-            state.locationLevel == LocationLevel.CITY -> {
-                if (state.cities.isEmpty()) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        MBEmptyState(
-                            title = stringResource(R.string.onb_location_empty),
-                            message = stringResource(R.string.onb_retry),
-                            actionText = stringResource(R.string.onb_retry),
-                            onAction = onRetry,
-                        )
-                    }
-                } else {
-                    LazyColumn(modifier = Modifier.weight(1f)) {
-                        itemsIndexed(state.cities, key = { _, item -> item.id }) { index, city ->
-                            LocationRow(
-                                index = index + 1,
-                                title = city.names.forLanguage(language),
-                                subtitle = stringResource(R.string.onb_location_level_city),
-                                onClick = { onSelectCity(city) },
-                            )
-                        }
-                    }
-                }
-            }
-
-            else -> {
-                val query = state.searchQuery.trim()
-                val isSearching = query.length >= 2
-                MBTextField(
-                    value = state.searchQuery,
-                    onValueChange = onSearchChange,
-                    label = stringResource(R.string.onb_search_placeholder),
-                    leadingIcon = Icons.Outlined.Search,
-                    supportingText = stringResource(R.string.onb_search_hint),
+    val path = listOfNotNull(state.selectedCountry?.names, state.selectedRegion?.names, state.selectedCity?.names)
+        .joinToString(", ") { it.forLanguage(language) }
+    MBReadablePane { side, _ ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = side, vertical = MBSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
+        ) {
+            item(key = "title") {
+                StepTitle(
+                    title = stringResource(state.locationLevel.title),
+                    subtitle = path.ifBlank { stringResource(R.string.onb_location_subtitle) },
                 )
-                Spacer(Modifier.height(8.dp))
-
-                val shown = when {
-                    !isSearching -> state.districts
-                    state.searching -> emptyList()
-                    else -> state.searchResults
-                }
-                when {
-                    isSearching && state.searching -> {
-                        Box(modifier = Modifier.weight(1f)) {
-                            MBLoadingState()
-                        }
-                    }
-
-                    shown.isEmpty() -> {
-                        Box(modifier = Modifier.weight(1f)) {
-                            MBEmptyState(
-                                title = if (isSearching) stringResource(R.string.onb_search_empty) else stringResource(R.string.onb_location_empty),
-                                message = if (isSearching) stringResource(R.string.onb_search_hint) else stringResource(R.string.onb_retry),
-                                actionText = if (!isSearching) stringResource(R.string.onb_retry) else null,
-                                onAction = if (!isSearching) onRetry else null,
-                            )
-                        }
-                    }
-
-                    else -> {
-                        LazyColumn(modifier = Modifier.weight(1f)) {
-                            itemsIndexed(shown, key = { _, item -> item.id }) { index, district ->
-                                DistrictRow(
-                                    district = district,
-                                    language = language,
-                                    onClick = { onSelectDistrict(district) },
-                                )
-                            }
-                        }
-                    }
-                }
+            }
+            if (state.locationLevel != LocationLevel.COUNTRY) {
+                item(key = "search") { SearchField(state.searchQuery, actions.search) }
+            }
+            if (state.locationLevel != LocationLevel.COUNTRY && state.searchQuery.trim().length >= MIN_QUERY) {
+                searchResults(state, actions)
+            } else {
+                placesOfLevel(state, actions)
             }
         }
     }
 }
 
-@Composable
-private fun LocationRow(
-    index: Int,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val extended = MBTheme.extended
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = index.toString().padStart(2, '0'),
-            style = MaterialTheme.typography.titleMedium.copy(fontFamily = DisplayFont),
-            color = extended.clay.copy(alpha = 0.85f),
-            modifier = Modifier.width(38.dp),
-        )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = scheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = scheme.onSurfaceVariant,
+@get:StringRes
+private val LocationLevel.title: Int
+    get() = when (this) {
+        LocationLevel.COUNTRY -> R.string.onb_location_title
+        LocationLevel.REGION -> R.string.onb_region_title
+        LocationLevel.CITY -> R.string.onb_city_title
+        LocationLevel.DISTRICT -> R.string.onb_mahalla_title
+    }
+
+private fun LazyListScope.placesOfLevel(state: OnboardingUiState, actions: OnboardingActions) {
+    val language = state.language
+    val error = state.error
+    when {
+        state.loading -> message { MBLoadingState(label = stringResource(R.string.onb_loading)) }
+        error != null -> message {
+            MBErrorState(
+                title = stringResource(R.string.onb_load_error_title),
+                message = error.userMessage(LocalContext.current),
+                retryText = stringResource(R.string.onb_retry),
+                onRetry = actions.retry,
             )
         }
-        Icon(
-            imageVector = Icons.Rounded.ChevronRight,
-            contentDescription = null,
-            tint = scheme.onSurfaceVariant,
+        state.locationLevel == LocationLevel.COUNTRY -> places(state.countries, actions.retry, { it.id }) { country ->
+            PlaceCard(MBIllustration.GLOBE, country.names.forLanguage(language), null) { actions.country(country) }
+        }
+        state.locationLevel == LocationLevel.REGION -> places(state.regions, actions.retry, { it.id }) { region ->
+            PlaceCard(MBIllustration.GLOBE, region.names.forLanguage(language), null) { actions.region(region) }
+        }
+        state.locationLevel == LocationLevel.CITY -> places(state.cities, actions.retry, { it.id }) { city ->
+            val picture = if (city.kind == CityKind.CITY) MBIllustration.CITY else MBIllustration.TREE
+            PlaceCard(picture, city.names.forLanguage(language), null) { actions.city(city) }
+        }
+        state.districts.isEmpty() && state.newMahalla == null -> message {
+            MBEmptyState(
+                title = stringResource(R.string.onb_city_empty_title),
+                message = stringResource(R.string.onb_city_empty_message),
+                picture = MBIllustration.SEEDLING,
+                actionText = stringResource(R.string.onb_add_button),
+                onAction = actions.newMahalla.start,
+            )
+        }
+        else -> {
+            items(state.districts, key = { it.id }) { DistrictCard(it, language, actions.district) }
+            addMahalla(state.newMahalla, actions.newMahalla)
+        }
+    }
+}
+
+/** Looks through the whole country, so that a person who knows the name need not go through the regions. */
+private fun LazyListScope.searchResults(state: OnboardingUiState, actions: OnboardingActions) {
+    val error = state.error
+    val canAdd = state.locationLevel == LocationLevel.DISTRICT
+    when {
+        error != null -> item(key = "search-error") {
+            MBNotice(error.userMessage(LocalContext.current), tone = MBNoticeTone.ERROR)
+        }
+        state.searching -> message { MBLoadingState() }
+        else -> {
+            if (state.searchResults.isEmpty()) {
+                item(key = "search-empty") {
+                    MBNotice(stringResource(if (canAdd) R.string.onb_search_empty else R.string.onb_search_empty_pick_city))
+                }
+            }
+            items(state.searchResults, key = { it.id }) { DistrictCard(it, state.language, actions.district, withPlace = true) }
+            if (canAdd) addMahalla(state.newMahalla, actions.newMahalla)
+        }
+    }
+}
+
+/** The card opens into a form in its place. */
+private fun LazyListScope.addMahalla(form: NewMahalla?, actions: NewMahallaActions) {
+    item(key = "add") {
+        if (form != null) {
+            NewMahallaForm(form, actions)
+        } else {
+            PlaceCard(
+                picture = MBIllustration.SEEDLING,
+                title = stringResource(R.string.onb_add_card_title),
+                caption = stringResource(R.string.onb_add_card_message),
+                onClick = actions.start,
+            )
+        }
+    }
+}
+
+@Composable
+private fun NewMahallaForm(form: NewMahalla, actions: NewMahallaActions) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    MBPanel(modifier = Modifier.fillMaxWidth()) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
+            MBPictureRow(MBIllustration.SEEDLING, Modifier.fillMaxWidth(), pictureSize = 48.dp) {
+                MBCardTitle(stringResource(R.string.onb_add_title))
+                MBCaption(stringResource(R.string.onb_add_card_message))
+            }
+            MBTextField(
+                value = form.name,
+                onValueChange = actions.name,
+                label = stringResource(R.string.onb_add_name_label),
+                modifier = Modifier.focusRequester(focus),
+                placeholder = stringResource(R.string.onb_add_name_placeholder),
+                enabled = !form.saving,
+                errorText = form.errorRes?.let { stringResource(it) },
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { if (form.name.isNotBlank()) actions.save() }),
+            )
+            MBPrimaryButton(
+                text = stringResource(R.string.onb_add_button),
+                onClick = actions.save,
+                enabled = form.name.isNotBlank(),
+                loading = form.saving,
+            )
+            MBTextButton(text = stringResource(R.string.onb_add_cancel), onClick = actions.cancel, enabled = !form.saving)
+        }
+    }
+}
+
+private fun LazyListScope.message(content: @Composable () -> Unit) {
+    item(key = "message") { Box(Modifier.fillParentMaxHeight(0.6f)) { content() } }
+}
+
+private fun <T> LazyListScope.places(
+    places: List<T>,
+    onRetry: () -> Unit,
+    key: (T) -> Any,
+    row: @Composable (T) -> Unit,
+) {
+    if (places.isNotEmpty()) {
+        items(places, key = key) { row(it) }
+        return
+    }
+    message {
+        MBEmptyState(
+            title = stringResource(R.string.onb_location_empty),
+            message = stringResource(R.string.onb_empty_hint),
+            picture = MBIllustration.HOUSE,
+            actionText = stringResource(R.string.onb_retry),
+            onAction = onRetry,
         )
     }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(scheme.outlineVariant.copy(alpha = 0.6f)),
+}
+
+@Composable
+private fun SearchField(query: String, onChange: (String) -> Unit) {
+    MBTextField(
+        value = query,
+        onValueChange = onChange,
+        label = stringResource(R.string.onb_search_placeholder),
+        leadingIcon = Icons.Outlined.Search,
+        supportingText = if (query.trim().length < MIN_QUERY) stringResource(R.string.onb_search_hint) else null,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
     )
 }
 
 @Composable
-private fun DistrictRow(
-    district: District,
-    language: uz.mahalla.beast.domain.model.Language,
-    onClick: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val extended = MBTheme.extended
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 14.dp),
-    ) {
+private fun DistrictCard(district: District, language: Language, onSelect: (District) -> Unit, withPlace: Boolean = false) {
+    val place = listOfNotNull(district.regionName, district.cityName)
+        .distinct()
+        .joinToString(", ") { it.forLanguage(language) }
+        .takeIf { withPlace && it.isNotBlank() }
+    val members = district.membersCount?.let { pluralStringResource(R.plurals.onb_district_members, it, it) }
+    // The first level says only that nobody has done anything yet.
+    val level = district.level.takeIf { it > 1 }?.let { stringResource(R.string.onb_district_level, it) }
+    val caption = listOfNotNull(place, members, level).joinToString(" · ").ifBlank { null }
+    PlaceCard(MBIllustration.HOUSE, district.names.forLanguage(language), caption) { onSelect(district) }
+}
+
+@Composable
+private fun PlaceCard(picture: MBIllustration, title: String, caption: String?, onClick: () -> Unit) {
+    MBPanel(modifier = Modifier.fillMaxWidth().clip(MBShape.card).clickable(role = Role.Button, onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = district.names.forLanguage(language),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = scheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                val description = district.description.forLanguage(language)
-                if (description.isNotBlank()) {
-                    Text(
-                        text = description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = scheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Spacer(Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Outlined.Groups,
-                        contentDescription = null,
-                        tint = extended.jade,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.onb_district_members, district.membersCount),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = scheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(extended.gold.copy(alpha = 0.18f))
-                            .padding(horizontal = 6.dp, vertical = 2.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.onb_district_level, district.level),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = extended.clay,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
+            MBPictureRow(picture, Modifier.weight(1f), pictureSize = 48.dp) {
+                MBCardTitle(title)
+                if (caption != null) MBCaption(caption)
             }
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = null,
-                tint = scheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(scheme.outlineVariant.copy(alpha = 0.6f)),
-    )
 }
 
 @Composable
-internal fun OnboardingDistrictStep(
-    district: District?,
-    language: uz.mahalla.beast.domain.model.Language,
-    submitting: Boolean,
-    error: uz.mahalla.beast.core.common.AppError?,
-    onJoin: () -> Unit,
-    onChangeDistrict: () -> Unit,
-) {
+internal fun DistrictStep(state: OnboardingUiState, actions: OnboardingActions) {
+    val district = state.selectedDistrict
     if (district == null) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            MBEmptyState(
-                title = stringResource(R.string.onb_location_empty),
-                message = stringResource(R.string.onb_change_district),
-                actionText = stringResource(R.string.onb_change_district),
-                onAction = onChangeDistrict,
-            )
-        }
+        MBEmptyState(
+            title = stringResource(R.string.onb_location_empty),
+            message = stringResource(R.string.onb_empty_hint),
+            picture = MBIllustration.HOUSE,
+            actionText = stringResource(R.string.onb_change_district),
+            onAction = actions.changeDistrict,
+        )
         return
     }
-    val scheme = MaterialTheme.colorScheme
-    val extended = MBTheme.extended
-    val context = LocalContext.current
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = MBScreen.horizontal),
-    ) {
-        OnboardingHeader(
-            eyebrow = stringResource(R.string.onb_eyebrow_district),
-            title = district.names.forLanguage(language),
-            subtitle = district.cityName?.let { it.forLanguage(language) }
-                ?: stringResource(R.string.onb_district_ky_desc),
-        )
-        Spacer(Modifier.height(8.dp))
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(230.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            val progress = if (district.eggThreshold > 0) district.membersCount.toFloat() / district.eggThreshold else 0f
-            BeastArt(
-                spec = BeastArtSpec(
-                    primaryHex = "#1F726E",
-                    secondaryHex = "#E3A53A",
-                    accentHex = "#F6E7C8",
-                    glowHex = "#8FE0D1",
-                    stage = BeastArtStage.EGG,
-                ),
-                eggProgress = progress.coerceIn(0f, 1f),
-                width = 210.dp,
-                height = 225.dp,
-            )
-        }
-
-        MBPanel(
-            modifier = Modifier.fillMaxWidth(),
-            color = scheme.surfaceContainerLowest,
-            borderColor = scheme.outlineVariant,
-            contentPadding = 18.dp,
-        ) {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .background(extended.goldSoft),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = "01",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = DisplayFont),
-                            color = extended.clay,
-                        )
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        Text(
-                            text = district.names.forLanguage(language),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = scheme.onSurface,
-                        )
-                        Text(
-                            text = stringResource(R.string.onb_district_ky),
-                            style = EyebrowStyle,
-                            color = scheme.onSurfaceVariant,
+    val beast = state.selectedBeast
+    val members = district.membersCount
+    val progress = if (district.eggThreshold > 0) (members ?: 0).toFloat() / district.eggThreshold else 0f
+    StepLayout(
+        title = district.names.forLanguage(state.language),
+        subtitle = stringResource(if (beast != null) R.string.onb_district_beast_desc else R.string.onb_district_ky_desc),
+        top = { aside ->
+            BoxWithConstraints(modifier = if (aside) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
+                val size = if (aside) min(maxWidth, maxHeight * 0.8f).coerceIn(PreviewSize, PreviewSize * 2) else PreviewSize
+                MeadowHero(
+                    height = if (aside) maxHeight else 250.dp,
+                    modifier = Modifier.clip(MBShape.card),
+                    scale = size / PreviewSize,
+                ) {
+                    // Nothing stands on the meadow until it is known whether that is an egg or a beast.
+                    if (members != null) {
+                        BeastArt(
+                            spec = remember(beast) { beast?.toArtSpec() ?: EggArtSpec },
+                            eggProgress = progress.coerceIn(0f, 1f),
+                            width = size,
+                            height = size,
+                            modifier = Modifier.align(Alignment.BottomCenter),
                         )
                     }
                 }
-                Spacer(Modifier.height(14.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    MBStatBlock(
-                        value = district.membersCount.toString(),
-                        label = stringResource(R.string.onb_location_level_district),
-                        accent = scheme.primary,
-                    )
-                    MBStatBlock(
-                        value = district.eggThreshold.toString(),
-                        label = stringResource(R.string.onb_district_threshold_label),
-                        accent = extended.clay,
-                    )
-                    MBStatBlock(
-                        value = district.level.toString(),
-                        label = stringResource(R.string.onb_district_level, district.level),
-                        accent = extended.jade,
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.onb_district_ky_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = scheme.onSurfaceVariant,
-                )
             }
-        }
-
-        Spacer(Modifier.height(12.dp))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(extended.gold.copy(alpha = 0.14f))
-                .border(1.dp, extended.gold.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.onb_district_cooldown),
-                style = MaterialTheme.typography.bodySmall,
-                color = scheme.onSurface,
+        },
+        bottom = {
+            state.error?.let { MBNotice(it.userMessage(LocalContext.current), tone = MBNoticeTone.ERROR) }
+            MBPrimaryButton(
+                text = stringResource(R.string.onb_join_button),
+                onClick = actions.join,
+                loading = state.submitting,
             )
-        }
-
-        if (error != null) {
-            Spacer(Modifier.height(12.dp))
-            MBPanel(
-                modifier = Modifier.fillMaxWidth(),
-                color = scheme.errorContainer,
-                borderColor = scheme.error.copy(alpha = 0.25f),
-                contentPadding = 14.dp,
-            ) {
-                Text(
-                    text = error.userMessage(context),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = scheme.onErrorContainer,
-                )
-            }
-        }
-
-        Spacer(Modifier.height(18.dp))
-        MBPrimaryButton(
-            text = stringResource(R.string.onb_join_button),
-            onClick = onJoin,
-            loading = submitting,
-            enabled = !submitting,
-        )
-        Spacer(Modifier.height(6.dp))
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             MBTextButton(
                 text = stringResource(R.string.onb_change_district),
-                onClick = onChangeDistrict,
-                enabled = !submitting,
+                onClick = actions.changeDistrict,
+                enabled = !state.submitting,
+            )
+        },
+    ) {
+        when {
+            members == null -> Unit
+            beast == null && progress < 1f -> Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
+                MBProgressBar(progress = progress, height = 16.dp, colors = listOf(MBTheme.extended.gold))
+                MBCaption(stringResource(R.string.onb_district_progress, members, district.eggThreshold))
+            }
+            else -> MBStatRow(
+                listOf(
+                    MBStat(MBIllustration.HOUSE, members.toString(), stringResource(R.string.onb_stat_members)),
+                    MBStat(MBIllustration.TROPHY, district.level.toString(), stringResource(R.string.onb_stat_level)),
+                ),
             )
         }
-        Spacer(Modifier.height(20.dp))
+        MBNotice(stringResource(R.string.onb_district_cooldown))
     }
 }

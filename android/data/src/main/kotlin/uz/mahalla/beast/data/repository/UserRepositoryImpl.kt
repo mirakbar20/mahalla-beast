@@ -4,6 +4,8 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import uz.mahalla.beast.core.database.AccountContextDao
+import uz.mahalla.beast.core.database.AccountContextEntity
 import uz.mahalla.beast.core.datastore.UserPreferencesStore
 import uz.mahalla.beast.core.network.SupabaseGateway
 import uz.mahalla.beast.core.network.dto.MyContextDto
@@ -11,8 +13,10 @@ import uz.mahalla.beast.core.network.dto.ProfileDto
 import uz.mahalla.beast.core.network.dto.ProfileStatsDto
 import uz.mahalla.beast.core.network.dto.SettingsDto
 import uz.mahalla.beast.core.network.safeSupabaseCall
+import uz.mahalla.beast.core.network.toAppError
 import uz.mahalla.beast.data.mapper.profileStatsFrom
 import uz.mahalla.beast.data.mapper.toDomain
+import uz.mahalla.beast.data.session.CONNECTION_ERRORS
 import uz.mahalla.beast.domain.model.MyContext
 import uz.mahalla.beast.domain.model.ProfileStats
 import uz.mahalla.beast.domain.model.UserProfile
@@ -26,16 +30,31 @@ class UserRepositoryImpl @Inject constructor(
     private val gateway: SupabaseGateway,
     private val json: Json,
     private val preferencesStore: UserPreferencesStore,
+    private val contextDao: AccountContextDao,
 ) : UserRepository {
 
     override suspend fun getMyContext(): Result<MyContext> = safeSupabaseCall {
         val raw = gateway.rpcRaw("get_my_context")
         val dto = json.decodeFromString<MyContextDto>(raw)
-        preferencesStore.setLanguage(dto.settings.language)
-        preferencesStore.setTheme(dto.settings.theme)
-        preferencesStore.setGraphicsMode(dto.settings.graphicsMode)
-        if (dto.onboarded) preferencesStore.setOnboardingCompleted(true)
+        // Before that the account has only defaults, which must not replace what was chosen on the phone.
+        if (dto.onboarded) {
+            preferencesStore.setLanguage(dto.settings.language)
+            preferencesStore.setTheme(dto.settings.theme)
+            preferencesStore.setGraphicsMode(dto.settings.graphicsMode)
+            preferencesStore.setOnboardingCompleted(true)
+        }
+        gateway.currentUserId()?.let { userId ->
+            contextDao.upsert(AccountContextEntity(userId, payload = raw, updatedAt = System.currentTimeMillis()))
+        }
         dto.toDomain()
+    }.recoverCatching { error ->
+        val offline = error.toAppError().key in CONNECTION_ERRORS
+        getCachedContext().takeIf { offline } ?: throw error
+    }
+
+    override suspend fun getCachedContext(): MyContext? {
+        val cached = gateway.currentUserId()?.let { contextDao.get(it) } ?: return null
+        return runCatching { json.decodeFromString<MyContextDto>(cached.payload).toDomain() }.getOrNull()
     }
 
     override suspend fun updateProfile(

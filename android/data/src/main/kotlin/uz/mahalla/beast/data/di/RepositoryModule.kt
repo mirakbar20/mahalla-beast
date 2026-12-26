@@ -18,6 +18,10 @@ import uz.mahalla.beast.data.repository.RankingRepositoryImpl
 import uz.mahalla.beast.data.repository.SupabaseAuthRepository
 import uz.mahalla.beast.data.repository.TaskRepositoryImpl
 import uz.mahalla.beast.data.repository.UserRepositoryImpl
+import uz.mahalla.beast.data.sync.FilePendingProofStore
+import uz.mahalla.beast.data.sync.PendingProofStore
+import uz.mahalla.beast.data.sync.PendingSyncScheduler
+import uz.mahalla.beast.data.sync.WorkManagerPendingSyncScheduler
 import uz.mahalla.beast.domain.repository.AuthRepository
 import uz.mahalla.beast.domain.repository.BeastRepository
 import uz.mahalla.beast.domain.repository.BillingRepository
@@ -93,4 +97,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindGuestRepository(impl: GuestRepositoryImpl): GuestRepository
+
+    @Binds
+    abstract fun bindPendingProofStore(impl: FilePendingProofStore): PendingProofStore
+
+    @Binds
+    abstract fun bindPendingSyncScheduler(impl: WorkManagerPendingSyncScheduler): PendingSyncScheduler
 }

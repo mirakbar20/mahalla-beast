@@ -26,6 +26,7 @@ import uz.mahalla.beast.core.network.dto.ProfileDto
 import uz.mahalla.beast.core.network.dto.ProfileStatsDto
 import uz.mahalla.beast.core.network.dto.RankingBoardDto
 import uz.mahalla.beast.core.network.dto.RankingEntryDto
+import uz.mahalla.beast.core.network.dto.RegionDto
 import uz.mahalla.beast.core.network.dto.SettingsDto
 import uz.mahalla.beast.core.network.dto.SpeciesDto
 import uz.mahalla.beast.core.network.dto.SpeciesPaletteDto
@@ -51,6 +52,7 @@ import uz.mahalla.beast.domain.model.BeastReaction
 import uz.mahalla.beast.domain.model.BeastSpecies
 import uz.mahalla.beast.domain.model.CatalogItem
 import uz.mahalla.beast.domain.model.City
+import uz.mahalla.beast.domain.model.CityKind
 import uz.mahalla.beast.domain.model.CollectiveTaskState
 import uz.mahalla.beast.domain.model.Country
 import uz.mahalla.beast.domain.model.Currency
@@ -76,6 +78,7 @@ import uz.mahalla.beast.domain.model.RankingBoard
 import uz.mahalla.beast.domain.model.RankingEntry
 import uz.mahalla.beast.domain.model.RankingPeriod
 import uz.mahalla.beast.domain.model.RankingScope
+import uz.mahalla.beast.domain.model.Region
 import uz.mahalla.beast.domain.model.SpeciesPalette
 import uz.mahalla.beast.domain.model.SpeciesTraits
 import uz.mahalla.beast.domain.model.SubmissionStatus
@@ -139,7 +142,16 @@ fun WalletDto.toDomain(): Wallet = Wallet(coins = coins, crystals = crystals)
 
 fun CountryDto.toDomain(): Country = Country(id = id, code = code, names = names.toDomain())
 
-fun CityDto.toDomain(): City = City(id = id, countryId = countryId, names = names.toDomain(), districtsCount = districtsCount)
+fun RegionDto.toDomain(): Region = Region(id = id, countryId = countryId, names = names.toDomain())
+
+fun CityDto.toDomain(): City = City(
+    id = id,
+    countryId = countryId,
+    names = names.toDomain(),
+    regionId = regionId,
+    kind = if (kind == "district") CityKind.DISTRICT else CityKind.CITY,
+    districtsCount = districtsCount,
+)
 
 fun DistrictDto.toDomain(): District = District(
     id = id,
@@ -148,6 +160,7 @@ fun DistrictDto.toDomain(): District = District(
     names = names.toDomain(),
     description = description?.toDomain() ?: LocalizedText.Empty,
     cityName = cityName?.toDomain(),
+    regionName = regionName?.toDomain(),
     level = level,
     totalXp = totalXp,
     eggThreshold = eggThreshold,
@@ -271,14 +284,14 @@ fun TopContributorDto.toDomain(): TopContributor = TopContributor(
 
 fun HomeDashboardDto.toDomain(): HomeDashboard {
     val domainDistrict = district.toDomain().let { d ->
-        if (d.membersCount == 0 && membersCount > 0) d.copy(membersCount = membersCount) else d
+        if ((d.membersCount ?: 0) == 0) d.copy(membersCount = membersCount) else d
     }
     return HomeDashboard(
         district = domainDistrict,
         beast = beast?.toDomain(),
         egg = egg?.toDomain(),
         voting = voting?.toDomain(),
-        membersCount = if (membersCount > 0) membersCount else domainDistrict.membersCount,
+        membersCount = if (membersCount > 0) membersCount else domainDistrict.membersCount ?: 0,
         activeToday = activeToday,
         recentDiary = recentDiary.map { it.toDomain() },
         currentGoal = currentGoal?.toDomain(),

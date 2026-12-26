@@ -1,6 +1,5 @@
 package uz.mahalla.beast.data.repository
 
-import io.github.jan.supabase.gotrue.auth
 import io.github.jan.supabase.storage.storage
 import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.AppErrorKey
@@ -21,7 +20,7 @@ class ProofUploadRepositoryImpl @Inject constructor(
             throw AppError(AppErrorKey.VALIDATION, "proof image is empty")
         }
         val client = gateway.requireClient()
-        val userId = client.auth.currentUserOrNull()?.id
+        val userId = gateway.currentUserId()
             ?: throw AppError(AppErrorKey.UNAUTHORIZED, "not authenticated")
         val path = "$userId/${UUID.randomUUID()}.jpg"
         client.storage.from(BUCKET).upload(path = path, data = jpegBytes, upsert = false)

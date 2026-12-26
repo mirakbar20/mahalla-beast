@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_event_daily">Event of the day</string>
+    <string name="ui_event_weekly">Event of the week</string>
+    <string name="ui_event_monthly">Event of the month</string>
+    <string name="ui_event_seasonal">Seasonal event</string>
+    <string name="ui_event_special">Special event</string>
+    <string name="ui_event_ended">Finished</string>
+    <string name="ui_event_join">Join</string>
+    <string name="ui_event_joined">You are in</string>
+    <string name="ui_event_claim">Claim</string>
+    <string name="ui_event_goal">Goal: %1$d XP</string>
+    <string name="ui_event_reward_received">Reward received</string>
+    <string name="ui_event_progress">%1$d / %2$d XP</string>
+    <string name="ui_event_dates">%1$s · %2$s — %3$s</string>
+    <string name="ui_reward_xp">+%1$d XP</string>
+    <string name="ui_reward">+%1$s</string>
+    <string name="ui_achievement_unlocked">Earned %1$s</string>
+    <plurals name="ui_coins">
+        <item quantity="one">%1$d coin</item>
+        <item quantity="other">%1$d coins</item>
+    </plurals>
+    <plurals name="ui_crystals">
+        <item quantity="one">%1$d crystal</item>
+        <item quantity="other">%1$d crystals</item>
+    </plurals>
+    <plurals name="ui_coin_name">
+        <item quantity="one">coin</item>
+        <item quantity="other">coins</item>
+    </plurals>
+    <plurals name="ui_crystal_name">
+        <item quantity="one">crystal</item>
+        <item quantity="other">crystals</item>
+    </plurals>
+</resources>

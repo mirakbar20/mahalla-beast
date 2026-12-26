@@ -1,29 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="events_title">Voqealar</string>
-    <string name="events_subtitle">Tuman uchun umumiy chaqiriqlar</string>
+    <string name="events_subtitle">Mahalla uchun umumiy chaqiriqlar</string>
     <string name="events_refresh">Yangilash</string>
     <string name="events_loading">Voqealar yuklanmoqda…</string>
     <string name="events_error_title">Voqealarni yuklab bo‘lmadi</string>
     <string name="events_retry">Qayta urinish</string>
     <string name="events_empty_title">Hozircha voqealar yo‘q</string>
-    <string name="events_empty_message">Tuman yangi chaqiriq e’lon qilishi bilan u shu yerda paydo bo‘ladi.</string>
-    <string name="events_type_daily">Kun</string>
-    <string name="events_type_weekly">Hafta</string>
-    <string name="events_type_monthly">Oy</string>
-    <string name="events_type_seasonal">Mavsum</string>
-    <string name="events_type_special">Maxsus</string>
-    <string name="events_ended">Tugadi</string>
-    <string name="events_join">Qatnashish</string>
-    <string name="events_joined">Siz qatnashmoqdasiz</string>
+    <string name="events_empty_message">Mahalla yangi chaqiriq e’lon qilishi bilan u shu yerda paydo bo‘ladi.</string>
     <string name="events_joined_toast">Voqeaga qo‘shildingiz</string>
-    <string name="events_claim">Mukofotni olish</string>
     <string name="events_reward_claimed">Mukofot qo‘shildi</string>
-    <string name="events_reward_received">Mukofot olindi</string>
-    <string name="events_progress">%1$d / %2$d XP</string>
-    <string name="events_reward_xp">+%1$d XP</string>
-    <string name="events_reward_coins">+%1$d tanga</string>
-    <string name="events_dates">%1$s — %2$s</string>
-    <string name="events_goal">Maqsad: %1$d XP</string>
     <string name="events_dismiss">Yashirish</string>
 </resources>

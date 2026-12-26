@@ -8,4 +8,7 @@ interface PushRepository {
      * Returns success(false) when Firebase is not configured on this build.
      */
     suspend fun syncCurrentToken(): Result<Boolean>
+
+    /** Tells the server to stop sending pushes for the signed-in account to this phone. */
+    suspend fun unregisterCurrentToken(): Result<Unit>
 }

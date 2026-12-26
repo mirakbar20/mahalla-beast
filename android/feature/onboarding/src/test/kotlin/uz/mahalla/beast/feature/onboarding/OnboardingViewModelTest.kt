@@ -1,0 +1,159 @@
+package uz.mahalla.beast.feature.onboarding
+
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+import uz.mahalla.beast.core.common.AppError
+import uz.mahalla.beast.core.common.AppErrorKey
+import uz.mahalla.beast.domain.model.City
+import uz.mahalla.beast.domain.model.Country
+import uz.mahalla.beast.domain.model.District
+import uz.mahalla.beast.domain.model.Language
+import uz.mahalla.beast.domain.model.LocalizedText
+import uz.mahalla.beast.domain.model.Region
+import uz.mahalla.beast.domain.repository.GeographyRepository
+import uz.mahalla.beast.domain.repository.PreferencesRepository
+import uz.mahalla.beast.domain.repository.UserRepository
+import uz.mahalla.beast.domain.usecase.AddMahallaUseCase
+import uz.mahalla.beast.domain.usecase.GetCitiesUseCase
+import uz.mahalla.beast.domain.usecase.GetCountriesUseCase
+import uz.mahalla.beast.domain.usecase.GetDistrictsUseCase
+import uz.mahalla.beast.domain.usecase.GetMyContextUseCase
+import uz.mahalla.beast.domain.usecase.GetRegionsUseCase
+import uz.mahalla.beast.domain.usecase.SearchDistrictsUseCase
+import uz.mahalla.beast.domain.usecase.UpdateProfileUseCase
+import uz.mahalla.beast.domain.usecase.UpdateSettingsUseCase
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class OnboardingViewModelTest {
+
+    private val uzbekistan = Country("uz", "UZ", LocalizedText(ru = "Узбекистан"))
+    private val khorezm = Region("khorezm", "uz", LocalizedText(ru = "Хорезмская область"))
+    private val bukhara = Region("bukhara", "uz", LocalizedText(ru = "Бухарская область"))
+    private val urgench = City("urgench", "uz", LocalizedText(ru = "Город Ургенч"), regionId = "khorezm")
+    private val alKhorezmi = District("d1", "urgench", "al", LocalizedText(ru = "Аль-Хорезми"))
+    private val places = mockk<GeographyRepository> {
+        coEvery { getCountries() } returns Result.success(listOf(uzbekistan))
+        coEvery { getRegions("uz") } returns Result.success(listOf(bukhara, khorezm))
+        coEvery { getCities("uz", "khorezm") } returns Result.success(listOf(urgench))
+        coEvery { getDistricts("urgench") } returns Result.success(emptyList())
+    }
+    private val users = mockk<UserRepository> {
+        coEvery { getMyContext() } returns Result.failure(AppError(AppErrorKey.NETWORK))
+        coEvery { updateProfile(any(), any(), any(), any()) } returns Result.success(mockk())
+        coEvery { updateSettings(any()) } answers { Result.success(firstArg()) }
+    }
+    private val preferences = mockk<PreferencesRepository> { every { language } returns flowOf(Language.RU) }
+
+    @Before
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun viewModel() = OnboardingViewModel(
+        getCountries = GetCountriesUseCase(places),
+        getRegions = GetRegionsUseCase(places),
+        getCities = GetCitiesUseCase(places),
+        getDistricts = GetDistrictsUseCase(places),
+        searchDistricts = SearchDistrictsUseCase(places),
+        addMahalla = AddMahallaUseCase(places),
+        getMyContext = GetMyContextUseCase(users),
+        updateProfile = UpdateProfileUseCase(users),
+        joinDistrict = mockk(),
+        getGuestDistrict = mockk { coEvery { this@mockk.invoke(any()) } returns Result.failure(AppError(AppErrorKey.NETWORK)) },
+        preferences = preferences,
+        updateSettings = UpdateSettingsUseCase(users),
+        analytics = mockk(relaxed = true),
+    ).apply {
+        onDisplayNameChange("Малика")
+        onUsernameChange("malika")
+        continueFromProfile()
+    }
+
+    @Test
+    fun `a missing mahalla is reached through country, region and city, and added`() {
+        coEvery { places.addMahalla("urgench", "Аль-Хорезми") } returns Result.success(alKhorezmi)
+        val model = viewModel()
+        model.selectCountry(uzbekistan)
+        assertEquals(LocationLevel.REGION, model.state.value.locationLevel)
+        model.selectRegion(khorezm)
+        assertEquals(listOf(urgench), model.state.value.cities)
+        model.selectCity(urgench)
+        model.startNewMahalla()
+        model.onNewMahallaNameChange("Аль-Хорезми ")
+        model.saveNewMahalla()
+
+        val state = model.state.value
+        assertNull(state.newMahalla)
+        assertEquals(OnboardingStep.DISTRICT, state.step)
+        assertEquals(alKhorezmi, state.selectedDistrict)
+        assertEquals(listOf(alKhorezmi), state.districts)
+    }
+
+    @Test
+    fun `a country without regions lists its cities at once, and back leads to the countries`() {
+        coEvery { places.getRegions("uz") } returns Result.success(emptyList())
+        coEvery { places.getCities("uz", null) } returns Result.success(listOf(urgench))
+        val model = viewModel()
+        model.selectCountry(uzbekistan)
+        assertEquals(LocationLevel.CITY, model.state.value.locationLevel)
+        assertEquals(listOf(urgench), model.state.value.cities)
+        model.navigateBack()
+        model.navigateBack()
+        assertEquals(OnboardingStep.PROFILE, model.state.value.step)
+    }
+
+    @Test
+    fun `back leads one level up`() {
+        val model = viewModel()
+        model.selectCountry(uzbekistan)
+        model.selectRegion(khorezm)
+        model.selectCity(urgench)
+        model.navigateBack()
+        assertEquals(LocationLevel.CITY to listOf(urgench), model.state.value.run { locationLevel to cities })
+        model.navigateBack()
+        assertEquals(LocationLevel.REGION to listOf(bukhara, khorezm), model.state.value.run { locationLevel to regions })
+        model.navigateBack()
+        assertEquals(LocationLevel.COUNTRY, model.state.value.locationLevel)
+    }
+
+    @Test
+    fun `a late answer about another region is not shown`() {
+        val late = CompletableDeferred<Result<List<City>>>()
+        coEvery { places.getCities("uz", "bukhara") } coAnswers { late.await() }
+        val model = viewModel()
+        model.selectCountry(uzbekistan)
+        model.selectRegion(bukhara)
+        model.navigateBack()
+        model.selectRegion(khorezm)
+        late.complete(Result.success(emptyList()))
+        assertEquals(listOf(urgench), model.state.value.cities)
+        assertNull(model.state.value.error)
+    }
+
+    @Test
+    fun `a refused name stays in the form with the reason`() {
+        coEvery { places.addMahalla(any(), any()) } returns Result.failure(AppError(AppErrorKey.RATE_LIMITED))
+        val model = viewModel()
+        model.selectCity(urgench)
+        model.startNewMahalla()
+        model.onNewMahallaNameChange("Навруз")
+        model.saveNewMahalla()
+        assertEquals(NewMahalla("Навруз", errorRes = R.string.onb_add_error_limit), model.state.value.newMahalla)
+        coVerify(exactly = 1) { places.addMahalla("urgench", "Навруз") }
+    }
+}

@@ -5,6 +5,7 @@ import uz.mahalla.beast.domain.model.Country
 import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.JoinDistrictResult
 import uz.mahalla.beast.domain.model.MyContext
+import uz.mahalla.beast.domain.model.Region
 import uz.mahalla.beast.domain.model.UserProfile
 import uz.mahalla.beast.domain.repository.DistrictRepository
 import uz.mahalla.beast.domain.repository.GeographyRepository
@@ -16,8 +17,13 @@ class GetCountriesUseCase @Inject constructor(private val repository: GeographyR
     suspend operator fun invoke(): Result<List<Country>> = repository.getCountries()
 }
 
+class GetRegionsUseCase @Inject constructor(private val repository: GeographyRepository) {
+    suspend operator fun invoke(countryId: String): Result<List<Region>> = repository.getRegions(countryId)
+}
+
 class GetCitiesUseCase @Inject constructor(private val repository: GeographyRepository) {
-    suspend operator fun invoke(countryId: String): Result<List<City>> = repository.getCities(countryId)
+    suspend operator fun invoke(countryId: String, regionId: String? = null): Result<List<City>> =
+        repository.getCities(countryId, regionId)
 }
 
 class GetDistrictsUseCase @Inject constructor(private val repository: GeographyRepository) {
@@ -26,6 +32,14 @@ class GetDistrictsUseCase @Inject constructor(private val repository: GeographyR
 
 class SearchDistrictsUseCase @Inject constructor(private val repository: GeographyRepository) {
     suspend operator fun invoke(query: String): Result<List<District>> = repository.searchDistricts(query)
+}
+
+class AddMahallaUseCase @Inject constructor(private val repository: GeographyRepository) {
+    suspend operator fun invoke(cityId: String, name: String): Result<District> = repository.addMahalla(cityId, name.trim())
+}
+
+class GetCachedContextUseCase @Inject constructor(private val repository: UserRepository) {
+    suspend operator fun invoke(): MyContext? = repository.getCachedContext()
 }
 
 class GetMyContextUseCase @Inject constructor(private val repository: UserRepository) {

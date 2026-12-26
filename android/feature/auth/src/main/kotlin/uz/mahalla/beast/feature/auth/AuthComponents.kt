@@ -1,153 +1,168 @@
-﻿package uz.mahalla.beast.feature.auth
+package uz.mahalla.beast.feature.auth
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.userMessage
-import uz.mahalla.beast.core.designsystem.art.BackdropVariant
-import uz.mahalla.beast.core.designsystem.art.MahallaBackdrop
-import uz.mahalla.beast.core.designsystem.components.MBPanel
+import uz.mahalla.beast.core.designsystem.components.MBCaption
+import uz.mahalla.beast.core.designsystem.components.MBNotice
+import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
+import uz.mahalla.beast.core.designsystem.components.MBTextButton
+import uz.mahalla.beast.core.designsystem.components.MBTextField
 import uz.mahalla.beast.core.designsystem.components.MBTopBar
-import uz.mahalla.beast.core.designsystem.theme.EyebrowStyle
-import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
+import uz.mahalla.beast.core.designsystem.theme.MBSpacing
+import uz.mahalla.beast.core.designsystem.theme.readableWidth
 
 @Composable
 internal fun AuthScreenScaffold(
     title: String,
     subtitle: String,
-    eyebrow: String? = null,
     onBack: (() -> Unit)? = null,
-    variant: BackdropVariant = BackdropVariant.PAPER,
-    content: @Composable () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-    MahallaBackdrop(variant = variant, modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+        if (onBack != null) MBTopBar(onBack = onBack)
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
+                .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = MBScreen.horizontal),
+                .readableWidth(MBScreen.form)
+                .padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
         ) {
-            MBTopBar(onBack = onBack)
-            Spacer(Modifier.height(10.dp))
-            if (eyebrow != null) {
-                Text(
-                    text = eyebrow.uppercase(),
-                    style = EyebrowStyle,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-                Spacer(Modifier.height(8.dp))
-            }
             Text(
                 text = title,
                 style = MaterialTheme.typography.displaySmall,
                 color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.semantics { heading() },
             )
-            Spacer(Modifier.height(8.dp))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = MBSpacing.xs),
             )
-            Spacer(Modifier.height(24.dp))
             content()
-            Spacer(Modifier.height(28.dp))
         }
     }
 }
 
 @Composable
-internal fun AuthErrorBanner(error: AppError?, modifier: Modifier = Modifier) {
-    if (error == null) return
-    val context = LocalContext.current
-    MBPanel(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.errorContainer,
-        borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.25f),
-        contentPadding = 14.dp,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.Rounded.ErrorOutline,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onErrorContainer,
-            )
-            Spacer(Modifier.padding(horizontal = 5.dp))
-            Text(
-                text = error.userMessage(context),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
+internal fun AuthErrorBanner(error: AppError?) {
+    if (error != null) MBNotice(error.userMessage(LocalContext.current), tone = MBNoticeTone.ERROR)
 }
 
+/** A question and the button that answers it; the button goes to the next line when there is no room. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AuthInfoMessage(text: String, modifier: Modifier = Modifier, container: Color? = null) {
-    MBPanel(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        color = container ?: MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
-        borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-        contentPadding = 14.dp,
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            textAlign = TextAlign.Start,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
-internal fun AuthFooterLink(
-    prefix: String,
-    action: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
+internal fun AuthFooterLink(prefix: String, action: String, onClick: () -> Unit, enabled: Boolean = true) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = prefix,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        uz.mahalla.beast.core.designsystem.components.MBTextButton(
-            text = action,
-            onClick = onClick,
-        )
+        MBCaption(prefix, Modifier.align(Alignment.CenterVertically))
+        MBTextButton(text = action, onClick = onClick, enabled = enabled)
     }
+}
+
+@Composable
+internal fun EmailField(
+    state: AuthFormState,
+    onChange: (String) -> Unit,
+    imeAction: ImeAction = ImeAction.Next,
+    onDone: () -> Unit = {},
+) {
+    MBTextField(
+        value = state.email,
+        onValueChange = onChange,
+        label = stringResource(R.string.auth_email_label),
+        placeholder = stringResource(R.string.auth_email_placeholder),
+        leadingIcon = Icons.Outlined.Email,
+        errorText = state.fieldErrors[AuthViewModel.EMAIL_FIELD]?.let { stringResource(it) },
+        enabled = !state.loading,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = imeAction),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+    )
+}
+
+@Composable
+internal fun PasswordField(
+    value: String,
+    onChange: (String) -> Unit,
+    @StringRes label: Int,
+    @StringRes error: Int?,
+    enabled: Boolean,
+    @StringRes hint: Int? = null,
+    imeAction: ImeAction = ImeAction.Done,
+    onDone: () -> Unit = {},
+) {
+    MBTextField(
+        value = value,
+        onValueChange = onChange,
+        label = stringResource(label),
+        leadingIcon = Icons.Outlined.Lock,
+        isPassword = true,
+        supportingText = hint?.let { stringResource(it) },
+        errorText = error?.let { stringResource(it) },
+        enabled = enabled,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+    )
+}
+
+/** A new password is typed twice, the same way when signing up and when recovering access. */
+@Composable
+internal fun NewPasswordFields(
+    state: AuthFormState,
+    @StringRes label: Int,
+    onPasswordChange: (String) -> Unit,
+    onConfirmChange: (String) -> Unit,
+    onDone: () -> Unit,
+) {
+    PasswordField(
+        value = state.password,
+        onChange = onPasswordChange,
+        label = label,
+        error = state.fieldErrors[AuthViewModel.PASSWORD_FIELD],
+        enabled = !state.loading,
+        hint = R.string.auth_password_hint,
+        imeAction = ImeAction.Next,
+    )
+    PasswordField(
+        value = state.confirmPassword,
+        onChange = onConfirmChange,
+        label = R.string.auth_confirm_password_label,
+        error = state.fieldErrors[AuthViewModel.CONFIRM_FIELD],
+        enabled = !state.loading,
+        onDone = onDone,
+    )
 }

@@ -55,10 +55,19 @@ data class CountryDto(
 )
 
 @Serializable
+data class RegionDto(
+    val id: String,
+    val countryId: String = "",
+    val names: LocalizedTextDto = LocalizedTextDto(),
+)
+
+@Serializable
 data class CityDto(
     val id: String,
     val countryId: String = "",
     val names: LocalizedTextDto = LocalizedTextDto(),
+    val regionId: String? = null,
+    val kind: String = "city",
     val districtsCount: Int = 0,
 )
 
@@ -70,10 +79,11 @@ data class DistrictDto(
     val names: LocalizedTextDto = LocalizedTextDto(),
     val description: LocalizedTextDto? = null,
     val cityName: LocalizedTextDto? = null,
+    val regionName: LocalizedTextDto? = null,
     val level: Int = 1,
     val totalXp: Int = 0,
     val eggThreshold: Int = 50,
-    val membersCount: Int = 0,
+    val membersCount: Int? = null,
     val isActive: Boolean = true,
     val createdAt: String? = null,
 )

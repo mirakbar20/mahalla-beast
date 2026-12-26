@@ -17,19 +17,21 @@ export function UsersPanel() {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const [profilesRes, districtsRes] = await Promise.all([
-      supabase
-        .from("profiles")
-        .select("id, username, display_name, role, district_id, is_profile_public, created_at")
-        .order("created_at", { ascending: false })
-        .limit(200),
-      supabase.from("districts").select("id, names").order("slug"),
-    ]);
+    const profilesRes = await supabase
+      .from("profiles")
+      .select("id, username, display_name, role, district_id, is_profile_public, created_at")
+      .order("created_at", { ascending: false })
+      .limit(200);
     if (profilesRes.error) {
       setError(errorMessage(profilesRes.error));
-    } else {
-      setRows((profilesRes.data ?? []) as UserRow[]);
+      setLoading(false);
+      return;
     }
+    const users = (profilesRes.data ?? []) as UserRow[];
+    setRows(users);
+    // Only the mahallas of these people: the whole list is longer than one answer of the server.
+    const ids = [...new Set(users.flatMap((user) => user.district_id ?? []))];
+    const districtsRes = await supabase.from("districts").select("id, names").in("id", ids);
     if (!districtsRes.error) {
       const map = new Map<string, string>();
       for (const district of (districtsRes.data ?? []) as Array<Pick<CityRow, "id" | "names">>) {
@@ -113,7 +115,7 @@ export function UsersPanel() {
             <thead>
               <tr>
                 <th>Пользователь</th>
-                <th>Район</th>
+                <th>Махалля</th>
                 <th>Роль</th>
                 <th>Профиль</th>
                 <th>Регистрация</th>

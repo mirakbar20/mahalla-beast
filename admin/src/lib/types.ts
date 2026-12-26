@@ -113,10 +113,19 @@ export interface DistrictRow {
   level: number;
   total_xp: number;
   is_active: boolean;
+  /** The resident who added a mahalla that was missing from the list. */
+  created_by: string | null;
+}
+
+export interface RegionRow {
+  id: string;
+  names: LocalizedText;
 }
 
 export interface CityRow {
   id: string;
+  region_id: string | null;
+  kind: "city" | "district";
   names: LocalizedText;
 }
 

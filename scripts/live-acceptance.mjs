@@ -160,7 +160,7 @@ try {
   await rpc("update_profile", { p_username: admUsername, p_display_name: "Accept Admin" }, adminToken);
   await rpc("update_profile", { p_username: memUsername, p_display_name: "Accept Member" }, memberToken);
 
-  const cities = await selectRows("cities", "select=id&limit=1");
+  const cities = await selectRows("cities", "select=id&is_active=eq.true&limit=1");
   if (cities.length === 0) throw new Error("No cities found — run supabase/seed.sql first");
   const cityId = cities[0].id;
 
@@ -225,6 +225,14 @@ try {
   check(registered.ok === true, "register_push_token");
   const unregistered = await rpc("unregister_push_token", { p_token: pushToken }, memberToken);
   check(unregistered.ok === true, "unregister_push_token");
+
+  const selfCredit = await request("/rest/v1/rpc/_add_wallet", {
+    method: "POST",
+    token: memberToken,
+    key: ANON_KEY,
+    body: { p_user: memberId, p_currency: "crystals", p_amount: 1, p_reason: "acceptance" },
+  });
+  check(selfCredit.status === 403, "internal functions are closed to signed-in users");
 
   const overview = await rpc("get_admin_overview", {}, adminToken);
   check(overview.counts.profiles >= 2 && overview.counts.districts >= 1, "get_admin_overview");

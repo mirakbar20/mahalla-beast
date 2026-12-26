@@ -13,6 +13,11 @@ const files = [
   "migrations/20261224000100_proof_storage_and_validation.sql",
   "migrations/20261224000200_push_notifications.sql",
   "migrations/20261224000300_guest_mode.sql",
+  "migrations/20261226000100_lock_internal_functions.sql",
+  "migrations/20261226000200_count_open_tasks.sql",
+  "migrations/20261227000100_require_confirmed_email.sql",
+  "migrations/20261227000200_regions.sql",
+  "migrations/20261227000300_places_of_uzbekistan.sql",
   "seed.sql",
 ];
 
@@ -24,7 +29,8 @@ try {
     create table if not exists auth.users (
       id uuid primary key,
       email text,
-      raw_user_meta_data jsonb default '{}'::jsonb
+      raw_user_meta_data jsonb default '{}'::jsonb,
+    email_confirmed_at timestamptz, phone_confirmed_at timestamptz
     );
     create or replace function auth.uid() returns uuid
     language sql stable as $$

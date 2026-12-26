@@ -25,7 +25,6 @@ import javax.inject.Singleton
 data class CrystalPack(
     val productId: String,
     val crystals: Int,
-    val titleRes: Int,
 )
 
 data class BillingState(
@@ -47,10 +46,10 @@ class BillingManager @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     val packs: List<CrystalPack> = listOf(
-        CrystalPack(productId = PRODUCT_50, crystals = 50, titleRes = R.string.shop_pack_50),
-        CrystalPack(productId = PRODUCT_120, crystals = 120, titleRes = R.string.shop_pack_120),
-        CrystalPack(productId = PRODUCT_300, crystals = 300, titleRes = R.string.shop_pack_300),
-        CrystalPack(productId = PRODUCT_700, crystals = 700, titleRes = R.string.shop_pack_700),
+        CrystalPack(productId = PRODUCT_50, crystals = 50),
+        CrystalPack(productId = PRODUCT_120, crystals = 120),
+        CrystalPack(productId = PRODUCT_300, crystals = 300),
+        CrystalPack(productId = PRODUCT_700, crystals = 700),
     )
 
     private val _state = MutableStateFlow(BillingState())

@@ -92,11 +92,7 @@ class EventsViewModel @Inject constructor(
                 _state.update {
                     it.copy(
                         loading = false,
-                        error = if (it.events.isEmpty()) {
-                            error as? AppError ?: AppError(AppErrorKey.UNKNOWN, error.message)
-                        } else {
-                            null
-                        },
+                        error = error as? AppError ?: AppError(AppErrorKey.UNKNOWN, error.message),
                     )
                 }
             },

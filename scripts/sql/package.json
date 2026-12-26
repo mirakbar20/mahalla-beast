@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node sqlcheck.mjs && node smoke.mjs"
+    "test": "node sqlcheck.mjs && node smoke.mjs && node --test --experimental-strip-types purchase-settlement.test.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.2.17"

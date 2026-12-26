@@ -23,9 +23,11 @@ import uz.mahalla.beast.domain.usecase.CastVoteUseCase
 import uz.mahalla.beast.domain.usecase.EnsureVotingSessionUseCase
 import uz.mahalla.beast.domain.usecase.GetBeastDiaryUseCase
 import uz.mahalla.beast.domain.usecase.GetBeastUseCase
+import uz.mahalla.beast.domain.usecase.GetHomeDashboardUseCase
 import uz.mahalla.beast.domain.usecase.GetMyContextUseCase
 import uz.mahalla.beast.domain.usecase.GetVotingUseCase
 import uz.mahalla.beast.domain.usecase.InteractWithBeastUseCase
+import uz.mahalla.beast.domain.usecase.ObserveOutfitUseCase
 import javax.inject.Inject
 
 data class BeastUiState(
@@ -46,17 +48,22 @@ data class BeastUiState(
     val votingBusySpeciesId: String? = null,
     val noticeRes: Int? = null,
     val refreshing: Boolean = false,
+    val outfit: Set<String> = emptySet(),
 )
+
+private const val FIRST_DIARY_PAGE = 10
 
 @HiltViewModel
 class BeastViewModel @Inject constructor(
     private val getMyContext: GetMyContextUseCase,
     private val getBeast: GetBeastUseCase,
+    private val getHomeDashboard: GetHomeDashboardUseCase,
     private val getVoting: GetVotingUseCase,
     private val ensureVotingSession: EnsureVotingSessionUseCase,
     private val castVote: CastVoteUseCase,
     private val interactWithBeast: InteractWithBeastUseCase,
     private val getBeastDiary: GetBeastDiaryUseCase,
+    private val observeOutfit: ObserveOutfitUseCase,
     private val preferences: PreferencesRepository,
     private val analytics: AnalyticsTracker,
 ) : ViewModel() {
@@ -68,6 +75,9 @@ class BeastViewModel @Inject constructor(
         analytics.screen("beast")
         viewModelScope.launch {
             preferences.language.collect { language -> _state.update { it.copy(language = language) } }
+        }
+        viewModelScope.launch {
+            observeOutfit().collect { outfit -> _state.update { it.copy(outfit = outfit) } }
         }
         load()
     }
@@ -96,7 +106,22 @@ class BeastViewModel @Inject constructor(
                     eggThreshold = context.egg?.threshold ?: district.eggThreshold,
                 )
             }
+            showLastKnown(district.id)
             loadBeastAndVoting(district.id, context.egg)
+        }
+    }
+
+    /** Home has the same beast saved: it is on the screen at once and stays there without a connection. */
+    private suspend fun showLastKnown(districtId: String) {
+        if (_state.value.beastDetail != null) return
+        val known = getHomeDashboard(districtId, forceRefresh = false).getOrNull()?.value ?: return
+        val beast = known.beast
+        _state.update {
+            if (beast != null) {
+                it.copy(loading = false, beastDetail = BeastDetail(beast, known.recentDiary), diary = known.recentDiary)
+            } else {
+                it.copy(voting = known.voting)
+            }
         }
     }
 
@@ -111,16 +136,32 @@ class BeastViewModel @Inject constructor(
         }
     }
 
-    private suspend fun loadBeastAndVoting(districtId: String, egg: DistrictEgg?) {
+    /** The user came back: tasks and neighbours may have fed the beast meanwhile. A failure changes nothing. */
+    fun refreshQuietly() {
+        val current = _state.value
+        val districtId = current.districtId ?: return
+        if (current.loading || current.refreshing || current.votingBusySpeciesId != null) return
+        viewModelScope.launch {
+            val context = getMyContext().getOrNull() ?: return@launch
+            _state.update { it.copy(egg = context.egg, eggThreshold = context.egg?.threshold ?: it.eggThreshold) }
+            loadBeastAndVoting(districtId, context.egg, quiet = true)
+        }
+    }
+
+    private suspend fun loadBeastAndVoting(districtId: String, egg: DistrictEgg?, quiet: Boolean = false) {
         getBeast(districtId).fold(
             onSuccess = { detail ->
                 if (detail != null) {
                     _state.update {
+                        // Older pages the user has opened stay open while nothing new was written.
+                        val sameDiary = quiet && it.diary.take(detail.recentDiary.size) == detail.recentDiary
                         it.copy(
                             loading = false,
                             refreshing = false,
                             beastDetail = detail,
-                            diary = detail.recentDiary,
+                            diary = if (sameDiary) it.diary else detail.recentDiary,
+                            // The first page comes with the beast; a full one means there may be more.
+                            diaryHasMore = if (sameDiary) it.diaryHasMore else detail.recentDiary.size >= FIRST_DIARY_PAGE,
                             voting = null,
                             error = null,
                             noticeRes = null,
@@ -131,6 +172,7 @@ class BeastViewModel @Inject constructor(
                 }
             },
             onFailure = { error ->
+                if (quiet) return
                 _state.update {
                     it.copy(
                         loading = false,

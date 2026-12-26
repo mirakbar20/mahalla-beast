@@ -1,37 +1,42 @@
 package uz.mahalla.beast.core.navigation
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import uz.mahalla.beast.core.designsystem.art.MBPicture
+import uz.mahalla.beast.core.designsystem.theme.MBScreen
+import uz.mahalla.beast.core.designsystem.theme.MBShape
+import uz.mahalla.beast.core.designsystem.theme.MBSize
+import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 
 @Composable
@@ -41,102 +46,88 @@ fun MBBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val extended = MBTheme.extended
-    val shape = RoundedCornerShape(30.dp)
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-    ) {
+    Column(modifier = modifier.fillMaxWidth().background(scheme.surfaceContainerLow)) {
+        HorizontalDivider(thickness = MBSize.border, color = scheme.outlineVariant)
         Row(
             modifier = Modifier
+                .navigationBarsPadding()
                 .fillMaxWidth()
-                .height(64.dp)
-                .shadow(
-                    elevation = 14.dp,
-                    shape = shape,
-                    ambientColor = Color.Black.copy(alpha = 0.18f),
-                    spotColor = Color.Black.copy(alpha = 0.22f),
-                )
-                .clip(shape)
-                .background(scheme.surfaceContainerLowest.copy(alpha = 0.97f))
-                .border(1.dp, scheme.outlineVariant, shape)
-                .padding(horizontal = 8.dp),
+                .height(MBScreen.bottomBarHeight)
+                .padding(horizontal = MBSpacing.xs)
+                .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             MainTab.entries.forEach { tab ->
-                BottomBarItem(
-                    tab = tab,
-                    selected = tab == selected,
-                    accent = scheme.primary,
-                    container = scheme.primaryContainer,
-                    inactive = scheme.onSurfaceVariant,
-                    onClick = { onSelect(tab) },
-                    modifier = Modifier.weight(1f),
-                )
+                Tab(tab = tab, selected = tab == selected, onClick = { onSelect(tab) }, modifier = Modifier.weight(1f))
             }
         }
     }
 }
 
+/** The same tabs for a wide screen, where a bar at the bottom would be far from the thumbs and take height. */
 @Composable
-private fun BottomBarItem(
-    tab: MainTab,
-    selected: Boolean,
-    accent: Color,
-    container: Color,
-    inactive: Color,
-    onClick: () -> Unit,
+fun MBSideRail(
+    selected: MainTab?,
+    onSelect: (MainTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val tint by animateColorAsState(
-        targetValue = if (selected) accent else inactive,
-        animationSpec = tween(260),
-        label = "tab-tint",
-    )
-    val background by animateColorAsState(
-        targetValue = if (selected) container.copy(alpha = 0.85f) else Color.Transparent,
-        animationSpec = tween(260),
-        label = "tab-bg",
-    )
-
-    Box(
-        modifier = modifier
-            .padding(horizontal = 3.dp)
-            .height(48.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(background)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(horizontal = 6.dp),
+    val scheme = MaterialTheme.colorScheme
+    Row(modifier = modifier.fillMaxHeight().background(scheme.surfaceContainerLow)) {
+        Column(
+            modifier = Modifier
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .fillMaxHeight()
+                .width(MBScreen.railWidth - MBSize.border)
+                .selectableGroup(),
+            verticalArrangement = Arrangement.Center,
         ) {
-            Icon(
-                imageVector = tab.icon,
-                contentDescription = stringResource(tab.labelRes),
-                tint = tint,
-                modifier = Modifier.size(22.dp),
-            )
-            if (selected) {
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = stringResource(tab.labelRes),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = tint,
-                    maxLines = 1,
+            MainTab.entries.forEach { tab ->
+                Tab(
+                    tab = tab,
+                    selected = tab == selected,
+                    onClick = { onSelect(tab) },
+                    // On a phone on its side the tabs share the little height there is.
+                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
                 )
             }
+        }
+        VerticalDivider(thickness = MBSize.border, color = scheme.outlineVariant)
+    }
+}
+
+@Composable
+private fun Tab(tab: MainTab, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val face by animateColorAsState(if (selected) scheme.primaryContainer else Color.Transparent, label = "tab-face")
+    val edge by animateColorAsState(if (selected) MBTheme.extended.gold else Color.Transparent, label = "tab-edge")
+    val scale by animateFloatAsState(
+        targetValue = if (selected) 1.08f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "tab-scale",
+    )
+    Box(
+        modifier = modifier
+            .height(MBScreen.bottomBarHeight)
+            .selectable(selected = selected, interactionSource = null, indication = null, role = Role.Tab, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = 60.dp, height = 48.dp)
+                .background(face, MBShape.control)
+                .border(MBSize.border, edge, MBShape.control),
+            contentAlignment = Alignment.Center,
+        ) {
+            MBPicture(
+                illustration = tab.picture,
+                size = 32.dp,
+                contentDescription = stringResource(tab.labelRes),
+                modifier = Modifier.graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                },
+            )
         }
     }
 }

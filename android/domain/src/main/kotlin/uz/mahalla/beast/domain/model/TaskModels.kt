@@ -78,11 +78,12 @@ data class TaskSubmitResult(
     val pendingSync: Boolean = false,
 )
 
-data class PendingSubmission(
-    val localId: Long,
-    val taskId: String,
-    val proofUrl: String? = null,
-    val metadataJson: String = "{}",
-    val idempotencyKey: String,
-    val createdAt: Instant,
+/**
+ * Result of one pass over the offline queue.
+ * @param retryLater some submissions are still queued and worth another attempt
+ */
+data class PendingSyncResult(
+    val sent: Int = 0,
+    val rejected: Int = 0,
+    val retryLater: Boolean = false,
 )
