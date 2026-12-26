@@ -20,6 +20,7 @@ import uz.mahalla.beast.domain.model.PurchaseResult
 import uz.mahalla.beast.domain.model.RankingBoard
 import uz.mahalla.beast.domain.model.RankingPeriod
 import uz.mahalla.beast.domain.model.RankingScope
+import uz.mahalla.beast.domain.model.Region
 import uz.mahalla.beast.domain.model.ShopData
 import uz.mahalla.beast.domain.model.GraphicsMode
 import uz.mahalla.beast.domain.model.Language
@@ -49,9 +50,14 @@ interface UserRepository {
 
 interface GeographyRepository {
     suspend fun getCountries(): Result<List<Country>>
-    suspend fun getCities(countryId: String): Result<List<City>>
+    /** Empty for a country that is not divided into regions; its cities are then listed at once. */
+    suspend fun getRegions(countryId: String): Result<List<Region>>
+    suspend fun getCities(countryId: String, regionId: String? = null): Result<List<City>>
     suspend fun getDistricts(cityId: String): Result<List<District>>
     suspend fun searchDistricts(query: String): Result<List<District>>
+
+    /** Adds a mahalla that is missing from the list, or returns the one that already has this name in the city. */
+    suspend fun addMahalla(cityId: String, name: String): Result<District>
     suspend fun getDistrict(districtId: String): Result<District>
 }
 

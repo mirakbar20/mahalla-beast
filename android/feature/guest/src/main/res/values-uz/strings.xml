@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="guest_title_fallback">Tuman</string>
+    <string name="guest_title_fallback">Mahalla</string>
     <string name="guest_refresh">Yangilash</string>
-    <string name="guest_loading">Tuman ochilmoqda…</string>
-    <string name="guest_error_title">Tumanni ochib bo‘lmadi</string>
+    <string name="guest_loading">Mahalla ochilmoqda…</string>
+    <string name="guest_error_title">Mahallani ochib bo‘lmadi</string>
     <string name="guest_retry">Qayta urinish</string>
-    <string name="guest_banner_guest">Siz tumanga mehmon sifatida qarayapsiz. Aholining shaxsiy ma’lumotlari yashirilgan — faqat maxluq, yutuqlar va umumiy tarix ko‘rinadi.</string>
+    <string name="guest_banner_guest">Siz mahallaga mehmon sifatida qarayapsiz. Aholining shaxsiy ma’lumotlari yashirilgan — faqat maxluq, yutuqlar va umumiy tarix ko‘rinadi.</string>
     <string name="guest_stat_members">Aholi</string>
     <string name="guest_stat_level">Daraja</string>
-    <string name="guest_stat_xp">Tuman tajribasi</string>
+    <string name="guest_stat_xp">Mahalla tajribasi</string>
     <string name="guest_beast_level">%1$d-daraja</string>
-    <string name="guest_beast_fallback">Tuman maxluqi</string>
+    <string name="guest_beast_fallback">Mahalla maxluqi</string>
     <string name="guest_beast_xp">%3$d-darajagacha %1$d / %2$d XP</string>
-    <string name="guest_egg_title">Tuman tuxumi</string>
+    <string name="guest_egg_title">Mahalla tuxumi</string>
     <string name="guest_egg_progress">%2$d aholidan %1$d-si</string>
-    <string name="guest_achievements_title">Tuman to‘plami</string>
-    <string name="guest_achievements_empty">Tuman hali birorta yutuqni ochmagan.</string>
+    <string name="guest_achievements_title">Mahalla to‘plami</string>
+    <string name="guest_achievements_empty">Mahalla hali birorta yutuqni ochmagan.</string>
     <string name="guest_events_title">Mehmon voqealari</string>
     <string name="guest_events_empty">Hozircha mehmonlar uchun ochiq voqealar yo‘q.</string>
     <string name="guest_event_joined_toast">Mehmon voqeasiga qo‘shildingiz</string>

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_loading">Opening your district…</string>
-    <string name="home_error_title">Could not open the district</string>
+    <string name="home_loading">Opening your mahalla…</string>
+    <string name="home_error_title">Could not open the mahalla</string>
     <string name="home_retry">Retry</string>
     <string name="home_offline">You are offline, showing saved data.</string>
     <string name="home_members_active">%1$s, %2$d active today</string>
     <string name="home_quick_events">Events</string>
     <string name="home_quick_shop">Shop</string>
     <string name="home_beast_level">level %1$d</string>
-    <string name="home_beast_name_fallback">District beast</string>
+    <string name="home_beast_name_fallback">Mahalla beast</string>
     <string name="home_mood_sleepy">%1$s is asleep</string>
     <string name="home_mood_calm">%1$s is calm</string>
     <string name="home_mood_happy">%1$s is happy</string>
@@ -22,12 +22,12 @@
     <string name="home_invite_title">Invite neighbours</string>
     <string name="home_invite_message">Every new resident brings the beast closer to hatching.</string>
     <string name="home_invite_button">Invite</string>
-    <string name="home_invite_text">Join “%1$s” in Mahalla Beast and help raise our district beast.</string>
+    <string name="home_invite_text">Join “%1$s” in Mahalla Beast and help raise our mahalla beast.</string>
     <string name="home_tasks_title">Tasks</string>
     <string name="home_tasks_done">All done for today</string>
-    <string name="home_help_button">Help the district</string>
-    <string name="home_goal_eyebrow">District goal</string>
-    <string name="home_goal_completed">District goal completed</string>
+    <string name="home_help_button">Help the mahalla</string>
+    <string name="home_goal_eyebrow">Mahalla goal</string>
+    <string name="home_goal_completed">Mahalla goal completed</string>
     <string name="home_last_day">last day</string>
     <string name="home_diary_title">Beast diary</string>
     <string name="home_diary_all">All</string>

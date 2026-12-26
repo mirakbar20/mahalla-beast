@@ -8,10 +8,19 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -36,8 +45,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
+import uz.mahalla.beast.core.designsystem.theme.MBScreen
+import uz.mahalla.beast.core.designsystem.theme.MBSize
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
+import uz.mahalla.beast.core.designsystem.theme.MBWindow
 import uz.mahalla.beast.core.navigation.MBBottomBar
+import uz.mahalla.beast.core.navigation.MBSideRail
 import uz.mahalla.beast.core.navigation.MainTab
 import uz.mahalla.beast.core.navigation.Routes
 import uz.mahalla.beast.domain.model.AuthSessionState
@@ -67,20 +80,23 @@ fun MahallaBeastRoot(viewModel: MainViewModel) {
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
     ) {
-        when {
-            inRecovery -> AuthNavHost(
-                startDestination = Routes.RESET_PASSWORD,
-                onRecoveryCompleted = viewModel::onRecoveryCompleted,
-            )
+        // On its side the phone has the camera and the system buttons at the left and at the right.
+        Box(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+            when {
+                inRecovery -> AuthNavHost(
+                    startDestination = Routes.RESET_PASSWORD,
+                    onRecoveryCompleted = viewModel::onRecoveryCompleted,
+                )
 
-            session is AuthSessionState.Loading -> BrandedLoading()
+                session is AuthSessionState.Loading -> BrandedLoading()
 
-            session is AuthSessionState.Unauthenticated -> AuthNavHost()
+                session is AuthSessionState.Unauthenticated -> AuthNavHost()
 
-            session is AuthSessionState.Authenticated -> when (accountState) {
-                AccountState.READY -> MainNavHost()
-                AccountState.ONBOARDING -> OnboardingScreen(onFinished = viewModel::onOnboardingFinished)
-                AccountState.UNKNOWN, AccountState.CHECKING -> BrandedLoading()
+                session is AuthSessionState.Authenticated -> when (accountState) {
+                    AccountState.READY -> MainNavHost()
+                    AccountState.ONBOARDING -> OnboardingScreen(onFinished = viewModel::onOnboardingFinished)
+                    AccountState.UNKNOWN, AccountState.CHECKING -> BrandedLoading()
+                }
             }
         }
     }
@@ -119,6 +135,7 @@ private fun AuthNavHost(
             LoginScreen(
                 onBack = { navController.popBackStack() },
                 onForgotPassword = { navController.navigate(Routes.FORGOT_PASSWORD) },
+                onVerifyEmail = { email -> navController.navigate(Routes.verifyEmail(email)) },
                 onSignUp = { navController.navigate(Routes.SIGN_UP) { launchSingleTop = true } },
             )
         }
@@ -179,22 +196,43 @@ private fun MainNavHost() {
         ) {
             mainTabs(navController)
         }
-        AnimatedVisibility(
-            visible = selectedTab != null,
-            enter = fadeIn() + slideInVertically { it },
-            exit = fadeOut() + slideOutVertically { it },
-            modifier = Modifier.align(Alignment.BottomCenter),
-        ) {
-            MBBottomBar(
-                selected = selectedTab,
-                onSelect = { tab -> navController.navigateToTab(tab.route) },
-            )
+        val openTab = { tab: MainTab -> navController.navigateToTab(tab.route) }
+        if (MBWindow.usesRail) {
+            AnimatedVisibility(
+                visible = selectedTab != null,
+                enter = fadeIn() + slideInHorizontally { -it },
+                exit = fadeOut() + slideOutHorizontally { -it },
+                modifier = Modifier.align(Alignment.CenterStart),
+            ) {
+                MBSideRail(selected = selectedTab, onSelect = openTab)
+            }
+        } else {
+            AnimatedVisibility(
+                visible = selectedTab != null,
+                enter = fadeIn() + slideInVertically { it },
+                exit = fadeOut() + slideOutVertically { it },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
+                MBBottomBar(selected = selectedTab, onSelect = openTab)
+            }
         }
     }
 }
 
+/** A screen with the tabs in sight ends where they begin, so nothing on it can hide behind them. */
+private fun NavGraphBuilder.tab(route: String, content: @Composable () -> Unit) {
+    composable(route) {
+        val besideTabs = if (MBWindow.usesRail) {
+            Modifier.padding(start = MBScreen.railWidth)
+        } else {
+            Modifier.navigationBarsPadding().padding(bottom = MBScreen.bottomBarHeight + MBSize.border)
+        }
+        Box(modifier = besideTabs) { content() }
+    }
+}
+
 private fun NavGraphBuilder.mainTabs(navController: NavHostController) {
-    composable(Routes.HOME) {
+    tab(Routes.HOME) {
         HomeScreen(
             onOpenTasks = { navController.navigateToTab(Routes.TASKS) },
             onOpenBeast = { navController.navigateToTab(Routes.BEAST) },
@@ -203,14 +241,14 @@ private fun NavGraphBuilder.mainTabs(navController: NavHostController) {
             onNeedsOnboarding = { navController.navigate(Routes.ONBOARDING) },
         )
     }
-    composable(Routes.BEAST) { BeastScreen() }
-    composable(Routes.TASKS) { TasksScreen() }
-    composable(Routes.RANKING) {
+    tab(Routes.BEAST) { BeastScreen() }
+    tab(Routes.TASKS) { TasksScreen() }
+    tab(Routes.RANKING) {
         RankingScreen(
             onOpenDistrict = { districtId -> navController.navigate(Routes.guestDistrict(districtId)) },
         )
     }
-    composable(Routes.PROFILE) { ProfileScreen() }
+    tab(Routes.PROFILE) { ProfileScreen() }
     composable(Routes.EVENTS) { EventsScreen(onBack = { navController.popBackStack() }) }
     composable(Routes.SHOP) { ShopScreen(onBack = { navController.popBackStack() }) }
     composable(

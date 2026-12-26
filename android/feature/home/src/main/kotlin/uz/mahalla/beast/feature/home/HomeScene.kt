@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,11 +35,11 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.designsystem.art.BeastArt
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBPicture
-import uz.mahalla.beast.core.designsystem.art.MeadowHero
 import uz.mahalla.beast.core.designsystem.art.Outfit
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBShape
@@ -50,33 +51,33 @@ import uz.mahalla.beast.core.ui.toArtSpec
 import uz.mahalla.beast.domain.model.HomeDashboard
 import uz.mahalla.beast.domain.model.Language
 
-private val SceneHeight = 388.dp
-private val BeastSize = 300.dp
+internal val SceneHeight = 388.dp
+internal val BeastSize = 300.dp
 
 @Composable
-internal fun HomeScene(
+internal fun BoxScope.HomeScene(
     dashboard: HomeDashboard,
     language: Language,
     outfit: Outfit,
+    beastSize: Dp,
     onOpenBeast: () -> Unit,
     onOpenEvents: () -> Unit,
     onOpenShop: () -> Unit,
 ) {
-    MeadowHero(height = SceneHeight, outfit = outfit) {
-        DistrictBeast(
-            dashboard = dashboard,
-            language = language,
-            outfit = outfit,
-            onOpenBeast = onOpenBeast,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
-        DistrictHeader(
-            dashboard = dashboard,
-            language = language,
-            onOpenEvents = onOpenEvents,
-            onOpenShop = onOpenShop,
-        )
-    }
+    DistrictBeast(
+        dashboard = dashboard,
+        language = language,
+        outfit = outfit,
+        size = beastSize,
+        onOpenBeast = onOpenBeast,
+        modifier = Modifier.align(Alignment.BottomCenter),
+    )
+    DistrictHeader(
+        dashboard = dashboard,
+        language = language,
+        onOpenEvents = onOpenEvents,
+        onOpenShop = onOpenShop,
+    )
 }
 
 @Composable
@@ -141,6 +142,7 @@ private fun DistrictBeast(
     dashboard: HomeDashboard,
     language: Language,
     outfit: Outfit,
+    size: Dp,
     onOpenBeast: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -166,8 +168,8 @@ private fun DistrictBeast(
         spec = spec,
         eggProgress = dashboard.egg?.fraction ?: 0f,
         reactionKey = reaction,
-        width = BeastSize,
-        height = BeastSize,
+        width = size,
+        height = size,
         outfit = outfit,
         onTap = { react() },
         modifier = modifier.semantics {

@@ -53,7 +53,14 @@ object MBSize {
 object MBScreen {
     val horizontal = 20.dp
     val bottomBarHeight = 68.dp
+    val railWidth = 80.dp
 
-    /** Bottom padding that lets the last item scroll clear of the floating bottom bar. */
-    val bottomBarClearance = 132.dp
+    /** The widest a column of text and cards gets. */
+    val readable = 640.dp
+
+    /** The widest a form with a button gets. */
+    val form = 480.dp
+
+    /** The widest a grid of cards gets. */
+    val cards = 1200.dp
 }

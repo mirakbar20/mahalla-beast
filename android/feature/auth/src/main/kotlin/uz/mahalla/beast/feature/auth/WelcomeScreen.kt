@@ -1,12 +1,6 @@
 package uz.mahalla.beast.feature.auth
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,11 +23,10 @@ import uz.mahalla.beast.core.designsystem.art.BeastArt
 import uz.mahalla.beast.core.designsystem.art.BeastArtMood
 import uz.mahalla.beast.core.designsystem.art.BeastArtSpec
 import uz.mahalla.beast.core.designsystem.art.BeastArtStage
-import uz.mahalla.beast.core.designsystem.art.MeadowHero
+import uz.mahalla.beast.core.designsystem.art.MBSceneLayout
 import uz.mahalla.beast.core.designsystem.components.MBGoogleButton
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
-import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 
@@ -49,11 +42,11 @@ private val Mascot = BeastArtSpec(primaryHex = "#1F726E", stage = BeastArtStage.
 @Composable
 internal fun WelcomeContent(state: AuthFormState, onSignIn: () -> Unit, onSignUp: () -> Unit, onGoogle: () -> Unit) {
     var reaction by remember { mutableIntStateOf(0) }
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        MeadowHero(height = 400.dp) {
+    MBSceneLayout(
+        height = 400.dp,
+        beastSize = 310.dp,
+        centerDetails = true,
+        scene = { size ->
             Text(
                 text = stringResource(R.string.auth_brand),
                 style = MaterialTheme.typography.headlineLarge,
@@ -63,17 +56,13 @@ internal fun WelcomeContent(state: AuthFormState, onSignIn: () -> Unit, onSignUp
             BeastArt(
                 spec = Mascot.copy(mood = if (reaction % 2 == 1) BeastArtMood.EXCITED else BeastArtMood.HAPPY),
                 reactionKey = reaction,
-                width = 310.dp,
-                height = 310.dp,
+                width = size,
+                height = size,
                 onTap = { reaction++ },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
-        }
-        Column(
-            modifier = Modifier.navigationBarsPadding().padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.lg),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
-        ) {
+        },
+        details = {
             Text(
                 text = stringResource(R.string.auth_welcome_title),
                 style = MaterialTheme.typography.displaySmall,
@@ -108,6 +97,6 @@ internal fun WelcomeContent(state: AuthFormState, onSignIn: () -> Unit, onSignUp
                 onClick = onSignIn,
                 enabled = state.backendConfigured,
             )
-        }
-    }
+        },
+    )
 }

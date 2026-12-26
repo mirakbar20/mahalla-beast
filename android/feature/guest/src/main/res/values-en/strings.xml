@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="guest_title_fallback">District</string>
+    <string name="guest_title_fallback">Mahalla</string>
     <string name="guest_refresh">Refresh</string>
-    <string name="guest_loading">Opening the district…</string>
-    <string name="guest_error_title">Could not open the district</string>
+    <string name="guest_loading">Opening the mahalla…</string>
+    <string name="guest_error_title">Could not open the mahalla</string>
     <string name="guest_retry">Retry</string>
-    <string name="guest_banner_guest">You are viewing this district as a guest. Residents\' personal data is hidden — only the beast, achievements and shared history are shown.</string>
+    <string name="guest_banner_guest">You are viewing this mahalla as a guest. Residents\' personal data is hidden — only the beast, achievements and shared history are shown.</string>
     <string name="guest_stat_members">Residents</string>
     <string name="guest_stat_level">Level</string>
-    <string name="guest_stat_xp">District XP</string>
+    <string name="guest_stat_xp">Mahalla XP</string>
     <string name="guest_beast_level">Level %1$d</string>
-    <string name="guest_beast_fallback">District beast</string>
+    <string name="guest_beast_fallback">Mahalla beast</string>
     <string name="guest_beast_xp">%1$d / %2$d XP to level %3$d</string>
-    <string name="guest_egg_title">District egg</string>
+    <string name="guest_egg_title">Mahalla egg</string>
     <string name="guest_egg_progress">%1$d of %2$d residents</string>
-    <string name="guest_achievements_title">District collection</string>
-    <string name="guest_achievements_empty">This district has not unlocked any achievements yet.</string>
+    <string name="guest_achievements_title">Mahalla collection</string>
+    <string name="guest_achievements_empty">This mahalla has not unlocked any achievements yet.</string>
     <string name="guest_events_title">Guest events</string>
     <string name="guest_events_empty">There are no guest-friendly events right now.</string>
     <string name="guest_event_joined_toast">You joined the guest event</string>

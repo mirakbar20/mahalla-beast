@@ -1,12 +1,9 @@
 package uz.mahalla.beast.feature.beast
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.runtime.Composable
@@ -16,13 +13,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.BeastArt
-import uz.mahalla.beast.core.designsystem.art.MeadowHero
+import uz.mahalla.beast.core.designsystem.art.MBSceneLayout
+import uz.mahalla.beast.core.designsystem.art.Outfit
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
@@ -80,17 +79,13 @@ internal fun BeastContent(state: BeastUiState, actions: BeastActions) {
             )
         }
         else -> MBPullToRefresh(state.refreshing, actions.refresh, edgeToEdge = true) {
-            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                BeastHero(state, actions)
-                Column(
-                    modifier = Modifier.padding(
-                        start = MBScreen.horizontal,
-                        top = MBSpacing.md,
-                        end = MBScreen.horizontal,
-                        bottom = MBSpacing.xl,
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(MBSpacing.md),
-                ) {
+            val outfit = remember(state.outfit) { state.outfit.toOutfit() }
+            MBSceneLayout(
+                height = 420.dp,
+                beastSize = 330.dp,
+                outfit = outfit,
+                scene = { size -> BeastScene(state, actions, outfit, size) },
+                details = {
                     state.noticeRes?.let { MBNotice(stringResource(it), tone = MBNoticeTone.SUCCESS) }
                     when {
                         error == null -> Unit
@@ -100,37 +95,34 @@ internal fun BeastContent(state: BeastUiState, actions: BeastActions) {
                     }
                     val beast = state.beastDetail?.beast
                     if (beast != null) BeastDetails(beast, state, actions) else EggVoting(state, actions.vote)
-                }
-            }
+                },
+            )
         }
     }
 }
 
 @Composable
-private fun BeastHero(state: BeastUiState, actions: BeastActions) {
+private fun BoxScope.BeastScene(state: BeastUiState, actions: BeastActions, outfit: Outfit, size: Dp) {
     val beast = state.beastDetail?.beast
-    val outfit = remember(state.outfit) { state.outfit.toOutfit() }
-    MeadowHero(height = 420.dp, outfit = outfit) {
-        BeastArt(
-            spec = remember(beast) { beast?.toArtSpec() ?: EggArtSpec },
-            eggProgress = state.egg?.fraction ?: 0f,
-            reactionKey = state.reactionKey,
-            width = 330.dp,
-            height = 330.dp,
-            outfit = outfit,
-            onTap = actions.pet.takeIf { beast != null },
-            modifier = Modifier.align(Alignment.BottomCenter),
+    BeastArt(
+        spec = remember(beast) { beast?.toArtSpec() ?: EggArtSpec },
+        eggProgress = state.egg?.fraction ?: 0f,
+        reactionKey = state.reactionKey,
+        width = size,
+        height = size,
+        outfit = outfit,
+        onTap = actions.pet.takeIf { beast != null },
+        modifier = Modifier.align(Alignment.BottomCenter),
+    )
+    MBScreenTitle(
+        title = state.districtName.forLanguage(state.language).ifBlank { stringResource(R.string.beast_name_fallback) },
+        color = MBTheme.extended.scenery.onSky,
+        modifier = Modifier.padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.sm),
+    ) {
+        MBIconCircleButton(
+            icon = Icons.Rounded.Refresh,
+            contentDescription = stringResource(R.string.beast_refresh),
+            onClick = actions.refresh,
         )
-        MBScreenTitle(
-            title = state.districtName.forLanguage(state.language).ifBlank { stringResource(R.string.beast_name_fallback) },
-            color = MBTheme.extended.scenery.onSky,
-            modifier = Modifier.padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.sm),
-        ) {
-            MBIconCircleButton(
-                icon = Icons.Rounded.Refresh,
-                contentDescription = stringResource(R.string.beast_refresh),
-                onClick = actions.refresh,
-            )
-        }
     }
 }

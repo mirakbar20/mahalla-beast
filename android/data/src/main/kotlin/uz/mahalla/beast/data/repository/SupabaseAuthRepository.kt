@@ -14,11 +14,14 @@ import kotlinx.serialization.json.buildJsonObject
 import uz.mahalla.beast.core.analytics.AnalyticsEvents
 import uz.mahalla.beast.core.analytics.AnalyticsTracker
 import uz.mahalla.beast.core.common.AppDispatchers
+import uz.mahalla.beast.core.common.AppError
+import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.core.network.SupabaseGateway
 import uz.mahalla.beast.core.network.safeSupabaseCall
 import uz.mahalla.beast.core.network.toAppError
 import uz.mahalla.beast.data.session.AccountCache
 import uz.mahalla.beast.data.session.CONNECTION_ERRORS
+import uz.mahalla.beast.data.session.isConfirmed
 import uz.mahalla.beast.data.session.toAuthSessionStates
 import uz.mahalla.beast.domain.model.AuthSessionState
 import uz.mahalla.beast.domain.model.SignUpOutcome
@@ -64,7 +67,8 @@ class SupabaseAuthRepository @Inject constructor(
                 put("display_name", JsonPrimitive(email.substringBefore("@").take(24)))
             }
         }
-        if (result == null) SignUpOutcome.SIGNED_IN else SignUpOutcome.NEEDS_EMAIL_CONFIRMATION
+        // Without a result the server has signed the person in at once.
+        if (result == null && !dropUnconfirmedSession()) SignUpOutcome.SIGNED_IN else SignUpOutcome.NEEDS_EMAIL_CONFIRMATION
     }.onSuccess {
         analytics.track(AnalyticsEvents.SIGN_UP_COMPLETED)
     }
@@ -75,9 +79,18 @@ class SupabaseAuthRepository @Inject constructor(
             this.email = email.trim()
             this.password = password
         }
-        Unit
+        if (dropUnconfirmedSession()) throw AppError(AppErrorKey.EMAIL_NOT_CONFIRMED)
     }.onSuccess {
         analytics.track(AnalyticsEvents.SIGN_IN_COMPLETED)
+    }
+
+    /** True when the server has let in somebody whose email is not confirmed; that session is thrown away. */
+    private suspend fun dropUnconfirmedSession(): Boolean {
+        val auth = gateway.requireClient().auth
+        val user = auth.currentUserOrNull() ?: return false
+        if (user.isConfirmed) return false
+        auth.clearSession()
+        return true
     }
 
     override suspend fun signInWithGoogleIdToken(idToken: String): Result<Unit> = safeSupabaseCall {

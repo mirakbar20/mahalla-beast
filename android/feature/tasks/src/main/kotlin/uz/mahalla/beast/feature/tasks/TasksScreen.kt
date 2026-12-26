@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -25,11 +26,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.health.connect.client.PermissionController
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import uz.mahalla.beast.core.common.userMessage
+import uz.mahalla.beast.core.designsystem.components.MBCardRow
 import uz.mahalla.beast.core.designsystem.components.MBChip
 import uz.mahalla.beast.core.designsystem.components.MBEmptyState
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
@@ -37,6 +40,8 @@ import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBPullToRefresh
 import uz.mahalla.beast.core.designsystem.components.MBScreenTitle
+import uz.mahalla.beast.core.designsystem.components.cardColumns
+import uz.mahalla.beast.core.designsystem.theme.MBReadablePane
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.ui.RefreshOnReturn
@@ -116,55 +121,60 @@ private fun rememberSubmit(viewModel: TasksViewModel): (Task) -> Unit {
 
 @Composable
 internal fun TasksContent(state: TasksUiState, actions: TasksActions) {
-    MBPullToRefresh(state.refreshing, actions.refresh, Modifier.statusBarsPadding()) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = MBSpacing.sm, bottom = MBSpacing.xl),
-            verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
-        ) {
-            item(key = "title") {
-                MBScreenTitle(stringResource(R.string.tasks_title), Modifier.padding(horizontal = MBScreen.horizontal)) {
-                    MBIconCircleButton(
-                        icon = Icons.Rounded.Refresh,
-                        contentDescription = stringResource(R.string.tasks_refresh),
-                        onClick = actions.refresh,
-                    )
+    MBPullToRefresh(state.refreshing, actions.refresh, Modifier.statusBarsPadding().navigationBarsPadding()) {
+        MBReadablePane(max = MBScreen.cards) { side, width ->
+            val columns = cardColumns(width)
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(top = MBSpacing.sm, bottom = MBSpacing.xl),
+                verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
+            ) {
+                item(key = "title") {
+                    MBScreenTitle(stringResource(R.string.tasks_title), Modifier.padding(horizontal = side)) {
+                        MBIconCircleButton(
+                            icon = Icons.Rounded.Refresh,
+                            contentDescription = stringResource(R.string.tasks_refresh),
+                            onClick = actions.refresh,
+                        )
+                    }
                 }
-            }
-            if (state.hasMessages) {
-                item(key = "messages") { TaskMessages(state, actions, Modifier.padding(horizontal = MBScreen.horizontal)) }
-            }
-            item(key = "categories") { CategoryChips(state.selectedCategory, actions.selectCategory) }
+                if (state.hasMessages) {
+                    item(key = "messages") { TaskMessages(state, actions, Modifier.padding(horizontal = side)) }
+                }
+                item(key = "categories") { CategoryChips(state.selectedCategory, actions.selectCategory, side) }
 
-            val tasks = state.visibleTasks
-            val error = state.error
-            when {
-                tasks.isNotEmpty() -> items(tasks, key = { it.id }) { task ->
-                    TaskCard(
-                        task = task,
-                        language = state.language,
-                        submitting = state.submittingTaskId == task.id,
-                        enabled = state.submittingTaskId == null,
-                        onSubmit = { actions.submit(task) },
-                        modifier = Modifier.padding(horizontal = MBScreen.horizontal),
-                    )
-                }
-                state.loading && state.tasks.isEmpty() -> item(key = "loading") {
-                    MBLoadingState(stringResource(R.string.tasks_loading), Modifier.fillParentMaxHeight(STATE_HEIGHT))
-                }
-                error != null && state.tasks.isEmpty() -> item(key = "error") {
-                    MBErrorState(
-                        title = stringResource(R.string.tasks_error_title),
-                        message = error.userMessage(LocalContext.current),
-                        retryText = stringResource(R.string.tasks_retry),
-                        onRetry = actions.retry,
-                    )
-                }
-                else -> item(key = "empty") {
-                    MBEmptyState(
-                        title = stringResource(R.string.tasks_empty_title),
-                        message = stringResource(R.string.tasks_empty_message),
-                    )
+                val tasks = state.visibleTasks
+                val error = state.error
+                when {
+                    tasks.isNotEmpty() -> items(tasks.chunked(columns), key = { it.first().id }) { row ->
+                        MBCardRow(row, columns, Modifier.padding(horizontal = side)) { task, modifier ->
+                            TaskCard(
+                                task = task,
+                                language = state.language,
+                                submitting = state.submittingTaskId == task.id,
+                                enabled = state.submittingTaskId == null,
+                                onSubmit = { actions.submit(task) },
+                                modifier = modifier,
+                            )
+                        }
+                    }
+                    state.loading && state.tasks.isEmpty() -> item(key = "loading") {
+                        MBLoadingState(stringResource(R.string.tasks_loading), Modifier.fillParentMaxHeight(STATE_HEIGHT))
+                    }
+                    error != null && state.tasks.isEmpty() -> item(key = "error") {
+                        MBErrorState(
+                            title = stringResource(R.string.tasks_error_title),
+                            message = error.userMessage(LocalContext.current),
+                            retryText = stringResource(R.string.tasks_retry),
+                            onRetry = actions.retry,
+                        )
+                    }
+                    else -> item(key = "empty") {
+                        MBEmptyState(
+                            title = stringResource(R.string.tasks_empty_title),
+                            message = stringResource(R.string.tasks_empty_message),
+                        )
+                    }
                 }
             }
         }
@@ -172,13 +182,13 @@ internal fun TasksContent(state: TasksUiState, actions: TasksActions) {
 }
 
 @Composable
-private fun CategoryChips(selected: TaskCategory?, onSelect: (TaskCategory?) -> Unit) {
+private fun CategoryChips(selected: TaskCategory?, onSelect: (TaskCategory?) -> Unit, side: Dp) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
             .selectableGroup()
-            .padding(horizontal = MBScreen.horizontal),
+            .padding(horizontal = side),
         horizontalArrangement = Arrangement.spacedBy(MBSpacing.xs),
     ) {
         MBChip(stringResource(R.string.tasks_cat_all), selected == null, onClick = { onSelect(null) })

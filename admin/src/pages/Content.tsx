@@ -12,7 +12,7 @@ const TABS: Array<{ id: ContentTab; label: string }> = [
   { id: "tasks", label: "Задания" },
   { id: "events", label: "События" },
   { id: "catalog", label: "Магазин" },
-  { id: "districts", label: "Районы" },
+  { id: "districts", label: "Махалли" },
   { id: "species", label: "Виды зверей" },
   { id: "users", label: "Пользователи" },
 ];

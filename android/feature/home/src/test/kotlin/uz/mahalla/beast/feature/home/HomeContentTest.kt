@@ -42,13 +42,33 @@ class HomeContentTest : ScreenTest() {
     )
 
     @Test
+    @Config(sdk = [34], qualifiers = "ru-w1280dp-h800dp-land-hdpi")
+    fun `a tablet on its side`() {
+        show(HomeUiState(loading = false, dashboard = grown()), "tablet-land")
+        compose.onNodeWithText("Помочь махалле").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w800dp-h1280dp-hdpi")
+    fun `a tablet held upright`() {
+        show(HomeUiState(loading = false, dashboard = grown()), "tablet-port")
+        compose.onNodeWithText("Помочь махалле").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w764dp-h390dp-land-xhdpi")
+    fun `a phone on its side`() {
+        show(HomeUiState(loading = false, dashboard = grown()), "phone-land")
+    }
+
+    @Test
     fun `beast home shows mood, level, goal and opens tasks`() {
         show(HomeUiState(loading = false, dashboard = grown()), "beast")
         compose.onNodeWithText("Зумрад рад").assertIsDisplayed()
         compose.onNodeWithContentDescription("уровень 7").assertIsDisplayed()
         compose.onNodeWithText("128 соседей, активны: 24").assertIsDisplayed()
         compose.onNodeWithText("18/30").assertIsDisplayed()
-        compose.onNodeWithText("Помочь району").performClick()
+        compose.onNodeWithText("Помочь махалле").performClick()
         compose.onNodeWithContentDescription("События").performClick()
         compose.onNodeWithContentDescription("Магазин").performClick()
         assertEquals(listOf("tasks", "events", "shop"), opened)

@@ -1,6 +1,7 @@
 package uz.mahalla.beast.feature.auth
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,9 +16,16 @@ fun LoginScreen(
     onBack: () -> Unit,
     onForgotPassword: () -> Unit,
     onSignUp: () -> Unit,
+    onVerifyEmail: (String) -> Unit,
     viewModel: AuthViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.needsEmailConfirmation) {
+        if (state.needsEmailConfirmation) {
+            onVerifyEmail(state.email)
+            viewModel.clearMessages()
+        }
+    }
     LoginContent(
         state = state,
         actions = LoginActions(

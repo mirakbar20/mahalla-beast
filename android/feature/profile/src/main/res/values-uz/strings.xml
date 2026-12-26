@@ -5,7 +5,7 @@
     <string name="profile_loading">Profil ochilmoqda…</string>
     <string name="profile_error_title">Profilni ochib bo‘lmadi</string>
     <string name="profile_retry">Qayta urinish</string>
-    <string name="profile_unknown_user">Tuman aholisi</string>
+    <string name="profile_unknown_user">Mahalla aholisi</string>
     <string name="profile_role_admin">Administrator</string>
     <string name="profile_role_moderator">Moderator</string>
     <string name="profile_stat_xp">Tajriba</string>
@@ -28,19 +28,19 @@
     <string name="profile_graphics_balanced">Muvozanat</string>
     <string name="profile_graphics_performance">Tejamkor</string>
     <string name="profile_public_title">Ommaviy profil</string>
-    <string name="profile_public_desc">Ism va nikni reytinglarda va tuman sahifasida ko‘rsatish</string>
+    <string name="profile_public_desc">Ism va nikni reytinglarda va mahalla sahifasida ko‘rsatish</string>
     <string name="profile_notifications_master">Bildirishnomalarni olish</string>
-    <string name="profile_notifications_desc">Tuman yangiliklari, vazifalar va voqealar. Istalgan vaqtda o‘chirish mumkin.</string>
+    <string name="profile_notifications_desc">Mahalla yangiliklari, vazifalar va voqealar. Istalgan vaqtda o‘chirish mumkin.</string>
     <string name="profile_saved">Saqlandi</string>
     <string name="profile_logout">Hisobdan chiqish</string>
-    <string name="profile_version_footer">Mahalla Beast · versiya 0.1.0</string>
+    <string name="profile_version_footer">Mahalla Beast · versiya 0.2.0</string>
     <string name="profile_registered">Biz bilan %1$s dan</string>
     <string name="profile_activity_title">Faollik</string>
     <string name="profile_activity_empty">Hozircha faollik yo‘q. Birinchi vazifani bajarib, tarixni boshlang.</string>
     <string name="profile_activity_max">Bir kunda eng ko‘pi: %1$d XP</string>
     <string name="profile_notify_tasks">Vazifalar</string>
     <string name="profile_notify_events">Voqealar</string>
-    <string name="profile_notify_district">Tuman yangiliklari</string>
+    <string name="profile_notify_district">Mahalla yangiliklari</string>
     <string name="profile_activity_period">So‘nggi 14 kun</string>
     <string name="profile_stats_unknown">Aloqa yo‘q. Tajriba va yutuqlar aloqa tiklanganda chiqadi.</string>
 </resources>

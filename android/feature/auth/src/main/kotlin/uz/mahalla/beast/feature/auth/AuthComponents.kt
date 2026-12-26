@@ -40,6 +40,7 @@ import uz.mahalla.beast.core.designsystem.components.MBTextField
 import uz.mahalla.beast.core.designsystem.components.MBTopBar
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
+import uz.mahalla.beast.core.designsystem.theme.readableWidth
 
 @Composable
 internal fun AuthScreenScaffold(
@@ -54,6 +55,7 @@ internal fun AuthScreenScaffold(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
+                .readableWidth(MBScreen.form)
                 .padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.md),
             verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
         ) {

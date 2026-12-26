@@ -2,7 +2,7 @@
 <resources>
     <string name="ranking_title">Ranking</string>
     <string name="ranking_refresh">Refresh</string>
-    <string name="ranking_scope_districts">Districts</string>
+    <string name="ranking_scope_districts">Mahallas</string>
     <string name="ranking_scope_users">Neighbours</string>
     <string name="ranking_period_daily">Today</string>
     <string name="ranking_period_weekly">Week</string>

@@ -21,6 +21,26 @@ class AuthContentTest : ScreenTest() {
     private val ready = AuthFormState(backendConfigured = true, googleConfigured = true)
 
     @Test
+    @Config(sdk = [34], qualifiers = "ru-w1280dp-h800dp-land-hdpi")
+    fun `a tablet on its side`() {
+        show("welcome-tablet-land") { Welcome(ready) }
+        compose.onNodeWithText("Создать аккаунт").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w800dp-h1280dp-hdpi")
+    fun `a tablet held upright`() {
+        show("welcome-tablet-port") { Welcome(ready) }
+        compose.onNodeWithText("Создать аккаунт").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w764dp-h390dp-land-xhdpi")
+    fun `a phone on its side`() {
+        show("welcome-phone-land") { Welcome(ready) }
+    }
+
+    @Test
     fun `the first screen fits a phone and leads to every way in`() {
         show("welcome") { Welcome(ready) }
         compose.onNodeWithText("Создать аккаунт").assertIsDisplayed().performClick()

@@ -6,18 +6,23 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -56,6 +61,38 @@ fun MBBottomBar(
                 Tab(tab = tab, selected = tab == selected, onClick = { onSelect(tab) }, modifier = Modifier.weight(1f))
             }
         }
+    }
+}
+
+/** The same tabs for a wide screen, where a bar at the bottom would be far from the thumbs and take height. */
+@Composable
+fun MBSideRail(
+    selected: MainTab?,
+    onSelect: (MainTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(modifier = modifier.fillMaxHeight().background(scheme.surfaceContainerLow)) {
+        Column(
+            modifier = Modifier
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .fillMaxHeight()
+                .width(MBScreen.railWidth - MBSize.border)
+                .selectableGroup(),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            MainTab.entries.forEach { tab ->
+                Tab(
+                    tab = tab,
+                    selected = tab == selected,
+                    onClick = { onSelect(tab) },
+                    // On a phone on its side the tabs share the little height there is.
+                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+                )
+            }
+        }
+        VerticalDivider(thickness = MBSize.border, color = scheme.outlineVariant)
     }
 }
 

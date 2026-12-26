@@ -1,5 +1,7 @@
 package uz.mahalla.beast.core.common
 
+import kotlin.coroutines.cancellation.CancellationException
+
 enum class AppErrorKey {
     NOT_CONFIGURED,
     NETWORK,
@@ -30,6 +32,8 @@ class AppError(
 
 inline fun <T> runCatchingApp(block: () -> T): Result<T> = try {
     Result.success(block())
+} catch (cancelled: CancellationException) {
+    throw cancelled
 } catch (error: AppError) {
     Result.failure(error)
 } catch (error: Exception) {

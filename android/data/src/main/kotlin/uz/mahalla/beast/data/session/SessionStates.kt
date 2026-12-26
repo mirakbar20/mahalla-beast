@@ -11,6 +11,8 @@ import uz.mahalla.beast.domain.model.AuthSessionState
  *
  * - supabase-kt reports LoadingFromStorage every time the app goes to the background. Passing that on would tear
  *   down the open screen and lose a pending photo picker result, so only the very first loading is reported.
+ * - A session of a person who has not confirmed the email is not a signed in state, even if the server handed it out:
+ *   its settings can allow that, and the app must not depend on them.
  * - NetworkError means that the token could not be refreshed, not that the user has signed out.
  */
 internal fun Flow<SessionStatus>.toAuthSessionStates(
@@ -21,12 +23,17 @@ internal fun Flow<SessionStatus>.toAuthSessionStates(
     collect { status ->
         val state = when (status) {
             is SessionStatus.LoadingFromStorage -> if (resolved) return@collect else AuthSessionState.Loading
-            is SessionStatus.Authenticated -> AuthSessionState.Authenticated(
-                userId = status.session.user?.id,
-                email = status.session.user?.email,
-            )
+            is SessionStatus.Authenticated -> {
+                val user = status.session.user
+                if (user == null || user.isConfirmed) {
+                    AuthSessionState.Authenticated(userId = user?.id, email = user?.email)
+                } else {
+                    AuthSessionState.Unauthenticated
+                }
+            }
 
             is SessionStatus.NetworkError -> loadStoredUser()
+                ?.takeIf { it.isConfirmed }
                 ?.let { user -> AuthSessionState.Authenticated(userId = user.id, email = user.email) }
                 ?: AuthSessionState.Unauthenticated
 
@@ -39,3 +46,6 @@ internal fun Flow<SessionStatus>.toAuthSessionStates(
         emit(state)
     }
 }
+
+internal val UserInfo.isConfirmed: Boolean
+    get() = emailConfirmedAt != null || phoneConfirmedAt != null

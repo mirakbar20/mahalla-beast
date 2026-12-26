@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.map
 import uz.mahalla.beast.core.designsystem.components.MBCaption
+import uz.mahalla.beast.core.designsystem.components.MBCardBody
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBPanel
 import uz.mahalla.beast.core.designsystem.components.MBPictureRow
@@ -49,7 +50,17 @@ internal fun TaskCard(
     modifier: Modifier = Modifier,
 ) {
     MBPanel(modifier = modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
+        MBCardBody(
+            footer = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
+                    Rewards(task.xpReward, task.coinReward, Modifier.weight(1f))
+                    TaskAction(task.userState.status, submitting, enabled, onSubmit)
+                }
+                task.userState.rejectionReason?.takeIf { it.isNotBlank() }?.let { reason ->
+                    Text(text = reason, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                }
+            },
+        ) {
             MBPictureRow(task.category.picture, pictureSize = 48.dp) {
                 MBCardTitle(task.title.forLanguage(language))
                 MBCaption(taskKind(task))
@@ -63,13 +74,6 @@ internal fun TaskCard(
                     MBProgressBar(progress = collective.fraction)
                     MBCaption(stringResource(R.string.tasks_collective_progress, collective.progress, collective.target))
                 }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-                Rewards(task.xpReward, task.coinReward, Modifier.weight(1f))
-                TaskAction(task.userState.status, submitting, enabled, onSubmit)
-            }
-            task.userState.rejectionReason?.takeIf { it.isNotBlank() }?.let { reason ->
-                Text(text = reason, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             }
         }
     }

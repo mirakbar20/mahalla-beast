@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,9 +46,11 @@ import uz.mahalla.beast.core.designsystem.components.MBPanel
 import uz.mahalla.beast.core.designsystem.components.MBPullToRefresh
 import uz.mahalla.beast.core.designsystem.components.MBScreenTitle
 import uz.mahalla.beast.core.designsystem.components.MBSegmented
+import uz.mahalla.beast.core.designsystem.theme.MBReadablePane
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
+import uz.mahalla.beast.core.designsystem.theme.readableWidth
 import uz.mahalla.beast.core.ui.RefreshOnReturn
 import uz.mahalla.beast.domain.model.RankingBoard
 import uz.mahalla.beast.domain.model.RankingEntry
@@ -81,9 +84,9 @@ internal class RankingActions(
 
 @Composable
 internal fun RankingContent(state: RankingUiState, actions: RankingActions) {
-    Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+    Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
-            modifier = Modifier.padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.sm),
+            modifier = Modifier.readableWidth(MBScreen.readable + MBScreen.horizontal * 2).padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.sm),
             verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
         ) {
             MBScreenTitle(title = stringResource(R.string.ranking_title)) {
@@ -128,7 +131,7 @@ internal fun RankingContent(state: RankingUiState, actions: RankingActions) {
 private fun PeriodChips(selected: RankingPeriod, onSelect: (RankingPeriod) -> Unit) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
+            .readableWidth(MBScreen.readable + MBScreen.horizontal * 2)
             .horizontalScroll(rememberScrollState())
             .selectableGroup()
             .padding(horizontal = MBScreen.horizontal),
@@ -145,30 +148,27 @@ private fun Board(board: RankingBoard, scope: RankingScope, onOpenDistrict: (Str
     // Only districts have a page of their own.
     val open = onOpenDistrict.takeIf { scope == RankingScope.DISTRICTS }
     val myEntry = board.myEntry
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = MBScreen.horizontal,
-            top = MBSpacing.lg,
-            end = MBScreen.horizontal,
-            bottom = MBSpacing.xl,
-        ),
-        verticalArrangement = Arrangement.spacedBy(MBSpacing.xs),
-    ) {
-        item(key = "podium") { Podium(board.entries.take(PODIUM), myEntry?.id, open) }
-        items(board.entries.drop(PODIUM), key = { it.id }) { entry ->
-            RankingRow(entry, isMine = entry.id == myEntry?.id, onOpen = open)
-        }
-        if (myEntry != null && board.entries.none { it.id == myEntry.id }) {
-            item(key = "my-entry") {
-                Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
-                    MBCardTitle(stringResource(R.string.ranking_your_position), Modifier.padding(top = MBSpacing.sm))
-                    RankingRow(myEntry, isMine = true, onOpen = open)
+    MBReadablePane { side, _ ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = side, top = MBSpacing.lg, end = side, bottom = MBSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(MBSpacing.xs),
+        ) {
+            item(key = "podium") { Podium(board.entries.take(PODIUM), myEntry?.id, open) }
+            items(board.entries.drop(PODIUM), key = { it.id }) { entry ->
+                RankingRow(entry, isMine = entry.id == myEntry?.id, onOpen = open)
+            }
+            if (myEntry != null && board.entries.none { it.id == myEntry.id }) {
+                item(key = "my-entry") {
+                    Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
+                        MBCardTitle(stringResource(R.string.ranking_your_position), Modifier.padding(top = MBSpacing.sm))
+                        RankingRow(myEntry, isMine = true, onOpen = open)
+                    }
                 }
             }
-        }
-        item(key = "privacy") {
-            MBCaption(stringResource(R.string.ranking_privacy_note), Modifier.padding(top = MBSpacing.sm))
+            item(key = "privacy") {
+                MBCaption(stringResource(R.string.ranking_privacy_note), Modifier.padding(top = MBSpacing.sm))
+            }
         }
     }
 }

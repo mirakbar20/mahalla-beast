@@ -24,6 +24,24 @@ class RankingContentTest : ScreenTest() {
     )
 
     @Test
+    @Config(sdk = [34], qualifiers = "ru-w1280dp-h800dp-land-hdpi")
+    fun `a tablet on its side`() {
+        show(board(RankingScope.DISTRICTS), "tablet-land")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w800dp-h1280dp-hdpi")
+    fun `a tablet held upright`() {
+        show(board(RankingScope.DISTRICTS), "tablet-port")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w764dp-h390dp-land-xhdpi")
+    fun `a phone on its side`() {
+        show(board(RankingScope.DISTRICTS), "phone-land")
+    }
+
+    @Test
     fun `districts open from the podium and from the list`() {
         show(board(RankingScope.DISTRICTS), "districts")
         compose.onNodeWithText("Гулистан").performClick()

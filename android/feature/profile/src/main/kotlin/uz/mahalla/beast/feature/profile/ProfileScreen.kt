@@ -2,10 +2,13 @@ package uz.mahalla.beast.feature.profile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -42,6 +45,7 @@ import uz.mahalla.beast.core.designsystem.components.MBStat
 import uz.mahalla.beast.core.designsystem.components.MBStatRow
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
+import uz.mahalla.beast.core.designsystem.theme.readableWidth
 import uz.mahalla.beast.core.ui.AchievementList
 import uz.mahalla.beast.core.ui.RefreshOnReturn
 import uz.mahalla.beast.core.ui.WalletRow
@@ -95,7 +99,7 @@ internal class ProfileActions(
 internal fun ProfileContent(state: ProfileUiState, actions: ProfileActions) {
     val account = state.context
     val error = state.error
-    Box(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+    Box(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         when {
             account != null -> {
                 MBPullToRefresh(state.refreshing, actions.refresh) { Account(account, state, actions) }
@@ -114,54 +118,74 @@ internal fun ProfileContent(state: ProfileUiState, actions: ProfileActions) {
 
 @Composable
 private fun Account(account: MyContext, state: ProfileUiState, actions: ProfileActions) {
-    val stats = state.stats
-    Column(
-        modifier = Modifier
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val sideBySide = maxWidth >= SideBySideFrom
+        val page = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = MBScreen.horizontal)
-            .padding(top = MBSpacing.sm, bottom = MBScreen.bottomBarClearance),
-        verticalArrangement = Arrangement.spacedBy(MBSpacing.md),
-    ) {
-        MBScreenTitle(title = stringResource(R.string.profile_title)) {
-            MBIconCircleButton(
-                icon = Icons.Rounded.Refresh,
-                contentDescription = stringResource(R.string.profile_refresh),
-                onClick = actions.refresh,
-            )
-        }
-        Person(account, state.language)
-        if (stats != null) {
-            MBStatRow(
-                listOf(
-                    MBStat(MBIllustration.STAR, stats.totalXp.toString(), stringResource(R.string.profile_stat_xp)),
-                    MBStat(MBIllustration.CLIPBOARD, stats.tasksCompleted.toString(), stringResource(R.string.profile_stat_tasks)),
-                    MBStat(MBIllustration.FLAME, stats.currentStreakDays.toString(), stringResource(R.string.profile_stat_streak)),
-                ),
-            )
+            .readableWidth(if (sideBySide) MBScreen.cards else MBScreen.readable)
+            .padding(start = MBScreen.horizontal, top = MBSpacing.sm, end = MBScreen.horizontal, bottom = MBSpacing.xl)
+        val gap = Arrangement.spacedBy(MBSpacing.md)
+        if (sideBySide) {
+            Row(modifier = page, horizontalArrangement = Arrangement.spacedBy(MBSpacing.xl)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = gap) { AboutPerson(account, state, actions) }
+                Column(modifier = Modifier.weight(1f).padding(top = MBSpacing.xs), verticalArrangement = gap) { AccountSettings(account, state, actions) }
+            }
         } else {
-            MBNotice(stringResource(R.string.profile_stats_unknown), tone = MBNoticeTone.INFO)
+            Column(modifier = page, verticalArrangement = gap) {
+                AboutPerson(account, state, actions)
+                AccountSettings(account, state, actions)
+            }
         }
-        WalletRow(account.wallet)
-
-        if (stats != null) {
-            MBSectionHeader(title = stringResource(R.string.profile_achievements_title))
-            AchievementList(stats.achievements, state.language, stringResource(R.string.profile_achievements_empty))
-
-            MBSectionHeader(title = stringResource(R.string.profile_activity_title))
-            ActivityChart(stats.activity, state.language)
-        }
-
-        MBSectionHeader(title = stringResource(R.string.profile_settings_title))
-        Settings(account, state, actions.settings)
-
-        MBSecondaryButton(
-            text = stringResource(R.string.profile_logout),
-            onClick = actions.logout,
-            loading = state.loggingOut,
-        )
-        MBCaption(stringResource(R.string.profile_version_footer), Modifier.align(Alignment.CenterHorizontally))
     }
+}
+
+/** From this width on the settings stand next to the statistics instead of far below them. */
+private val SideBySideFrom = 720.dp
+
+@Composable
+private fun AboutPerson(account: MyContext, state: ProfileUiState, actions: ProfileActions) {
+    val stats = state.stats
+    MBScreenTitle(title = stringResource(R.string.profile_title)) {
+        MBIconCircleButton(
+            icon = Icons.Rounded.Refresh,
+            contentDescription = stringResource(R.string.profile_refresh),
+            onClick = actions.refresh,
+        )
+    }
+    Person(account, state.language)
+    if (stats != null) {
+        MBStatRow(
+            listOf(
+                MBStat(MBIllustration.STAR, stats.totalXp.toString(), stringResource(R.string.profile_stat_xp)),
+                MBStat(MBIllustration.CLIPBOARD, stats.tasksCompleted.toString(), stringResource(R.string.profile_stat_tasks)),
+                MBStat(MBIllustration.FLAME, stats.currentStreakDays.toString(), stringResource(R.string.profile_stat_streak)),
+            ),
+        )
+    } else {
+        MBNotice(stringResource(R.string.profile_stats_unknown), tone = MBNoticeTone.INFO)
+    }
+    WalletRow(account.wallet)
+    if (stats != null) {
+        MBSectionHeader(title = stringResource(R.string.profile_achievements_title))
+        AchievementList(stats.achievements, state.language, stringResource(R.string.profile_achievements_empty))
+
+        MBSectionHeader(title = stringResource(R.string.profile_activity_title))
+        ActivityChart(stats.activity, state.language)
+    }
+}
+
+@Composable
+private fun ColumnScope.AccountSettings(account: MyContext, state: ProfileUiState, actions: ProfileActions) {
+    MBSectionHeader(title = stringResource(R.string.profile_settings_title))
+    Settings(account, state, actions.settings)
+
+    MBSecondaryButton(
+        text = stringResource(R.string.profile_logout),
+        onClick = actions.logout,
+        loading = state.loggingOut,
+    )
+    MBCaption(stringResource(R.string.profile_version_footer), Modifier.align(Alignment.CenterHorizontally))
 }
 
 @Composable
@@ -195,7 +219,7 @@ private fun Person(account: MyContext, language: Language) {
 /** Lies over the page, because the setting that was just changed can be far from its top. */
 @Composable
 private fun ProfileMessages(state: ProfileUiState, onDismiss: () -> Unit) {
-    val place = Modifier.padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.xs)
+    val place = Modifier.readableWidth().padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.xs)
     val error = state.error
     val saved = state.savedRes
     if (error != null) {

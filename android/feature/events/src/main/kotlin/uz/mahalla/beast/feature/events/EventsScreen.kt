@@ -19,6 +19,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.components.MBCardRow
 import uz.mahalla.beast.core.designsystem.components.MBEmptyState
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
@@ -27,6 +28,8 @@ import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
 import uz.mahalla.beast.core.designsystem.components.MBPullToRefresh
 import uz.mahalla.beast.core.designsystem.components.MBTopBar
+import uz.mahalla.beast.core.designsystem.components.cardColumns
+import uz.mahalla.beast.core.designsystem.theme.MBReadablePane
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.ui.EventCard
@@ -74,29 +77,35 @@ internal fun EventsContent(state: EventsUiState, actions: EventsActions) {
         }
         when {
             state.events.isNotEmpty() -> MBPullToRefresh(state.refreshing, actions.refresh) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = MBScreen.horizontal, vertical = MBSpacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
-                ) {
-                    val message = state.infoRes
-                    if (message != null) {
-                        item(key = "info") { Notice(stringResource(message), MBNoticeTone.SUCCESS, actions.dismissMessages) }
-                    }
-                    if (error != null) {
-                        item(key = "error") {
-                            Notice(error.userMessage(LocalContext.current), MBNoticeTone.ERROR, actions.dismissMessages)
+                MBReadablePane(max = MBScreen.cards) { side, width ->
+                    val columns = cardColumns(width)
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = side, vertical = MBSpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
+                    ) {
+                        val message = state.infoRes
+                        if (message != null) {
+                            item(key = "info") { Notice(stringResource(message), MBNoticeTone.SUCCESS, actions.dismissMessages) }
                         }
-                    }
-                    items(state.events, key = { it.id }) { event ->
-                        EventCard(
-                            event = event,
-                            language = state.language,
-                            busy = state.busyEventId == event.id,
-                            enabled = state.busyEventId == null,
-                            onJoin = { actions.join(event) },
-                            onClaim = { actions.claim(event) },
-                        )
+                        if (error != null) {
+                            item(key = "error") {
+                                Notice(error.userMessage(LocalContext.current), MBNoticeTone.ERROR, actions.dismissMessages)
+                            }
+                        }
+                        items(state.events.chunked(columns), key = { it.first().id }) { row ->
+                            MBCardRow(row, columns) { event, modifier ->
+                                EventCard(
+                                    event = event,
+                                    language = state.language,
+                                    busy = state.busyEventId == event.id,
+                                    enabled = state.busyEventId == null,
+                                    onJoin = { actions.join(event) },
+                                    onClaim = { actions.claim(event) },
+                                    modifier = modifier,
+                                )
+                            }
+                        }
                     }
                 }
             }

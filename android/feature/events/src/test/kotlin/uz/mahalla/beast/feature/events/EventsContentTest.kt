@@ -29,6 +29,24 @@ class EventsContentTest : ScreenTest() {
     )
 
     @Test
+    @Config(sdk = [34], qualifiers = "ru-w1280dp-h800dp-land-hdpi")
+    fun `a tablet on its side`() {
+        show("events-tablet-land") { EventsContent(EventsUiState(loading = false, events = events), actions) }
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w800dp-h1280dp-hdpi")
+    fun `a tablet held upright`() {
+        show("events-tablet-port") { EventsContent(EventsUiState(loading = false, events = events), actions) }
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w764dp-h390dp-land-xhdpi")
+    fun `a phone on its side`() {
+        show("events-phone-land") { EventsContent(EventsUiState(loading = false, events = events), actions) }
+    }
+
+    @Test
     fun `every state of an event is clear`() {
         show("events") { EventsContent(EventsUiState(loading = false, events = events), actions) }
         compose.onNodeWithText("Участвовать").performClick()

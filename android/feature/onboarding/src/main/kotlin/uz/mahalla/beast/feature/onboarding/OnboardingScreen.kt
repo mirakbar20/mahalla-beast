@@ -3,9 +3,11 @@ package uz.mahalla.beast.feature.onboarding
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -38,10 +40,13 @@ import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSize
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
+import uz.mahalla.beast.core.designsystem.theme.MBWindow
+import uz.mahalla.beast.core.designsystem.theme.readableWidth
 import uz.mahalla.beast.domain.model.City
 import uz.mahalla.beast.domain.model.Country
 import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.Language
+import uz.mahalla.beast.domain.model.Region
 
 @Composable
 fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hiltViewModel()) {
@@ -62,10 +67,17 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
             username = viewModel::onUsernameChange,
             profileDone = viewModel::continueFromProfile,
             country = viewModel::selectCountry,
+            region = viewModel::selectRegion,
             city = viewModel::selectCity,
             district = viewModel::selectDistrict,
             search = viewModel::onSearchQueryChange,
             retry = viewModel::retryLocations,
+            newMahalla = NewMahallaActions(
+                start = viewModel::startNewMahalla,
+                name = viewModel::onNewMahallaNameChange,
+                save = viewModel::saveNewMahalla,
+                cancel = viewModel::cancelNewMahalla,
+            ),
             join = viewModel::joinSelectedDistrict,
             changeDistrict = viewModel::backToLocationList,
         ),
@@ -80,12 +92,21 @@ internal class OnboardingActions(
     val username: (String) -> Unit,
     val profileDone: () -> Unit,
     val country: (Country) -> Unit,
+    val region: (Region) -> Unit,
     val city: (City) -> Unit,
     val district: (District) -> Unit,
     val search: (String) -> Unit,
     val retry: () -> Unit,
+    val newMahalla: NewMahallaActions,
     val join: () -> Unit,
     val changeDistrict: () -> Unit,
+)
+
+internal class NewMahallaActions(
+    val start: () -> Unit,
+    val name: (String) -> Unit,
+    val save: () -> Unit,
+    val cancel: () -> Unit,
 )
 
 @Composable
@@ -132,29 +153,56 @@ private fun StepBar(step: OnboardingStep, onBack: () -> Unit) {
     }
 }
 
-/** The content scrolls, and the button that leads on always stays in sight. */
+/** The content scrolls, and the button that leads on always stays in sight. [top] stands aside on a wide screen. */
 @Composable
 internal fun StepLayout(
     title: String,
     subtitle: String,
     bottom: @Composable ColumnScope.() -> Unit,
-    top: @Composable (ColumnScope.() -> Unit)? = null,
+    top: @Composable (ColumnScope.(aside: Boolean) -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        if (top != null && MBWindow.fitsTwoPanes(maxWidth, maxHeight)) {
+            Row {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .padding(start = MBScreen.horizontal, top = MBSpacing.sm, bottom = MBSpacing.sm),
+                ) { top(true) }
+                StepColumn(title, subtitle, bottom, null, content, Modifier.weight(1f))
+            }
+        } else {
+            StepColumn(title, subtitle, bottom, top, content, Modifier)
+        }
+    }
+}
+
+@Composable
+private fun StepColumn(
+    title: String,
+    subtitle: String,
+    bottom: @Composable ColumnScope.() -> Unit,
+    top: @Composable (ColumnScope.(aside: Boolean) -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit,
+    modifier: Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
+                .readableWidth(MBScreen.form)
                 .padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.sm),
             verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
         ) {
-            top?.invoke(this)
+            top?.invoke(this, false)
             StepTitle(title, subtitle)
             content()
         }
         Column(
-            modifier = Modifier.padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.sm),
+            modifier = Modifier.readableWidth(MBScreen.form).padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.sm),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(MBSpacing.xs),
             content = bottom,

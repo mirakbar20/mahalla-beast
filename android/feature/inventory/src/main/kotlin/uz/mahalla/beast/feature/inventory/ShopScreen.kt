@@ -6,15 +6,12 @@ import android.content.ContextWrapper
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,12 +28,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.first
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBCaption
+import uz.mahalla.beast.core.designsystem.components.MBCardRow
 import uz.mahalla.beast.core.designsystem.components.MBChip
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
@@ -46,8 +45,11 @@ import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
 import uz.mahalla.beast.core.designsystem.components.MBPanel
 import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBTopBar
+import uz.mahalla.beast.core.designsystem.components.cardColumns
+import uz.mahalla.beast.core.designsystem.theme.MBReadablePane
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
+import uz.mahalla.beast.core.designsystem.theme.readableWidth
 import uz.mahalla.beast.core.ui.WalletRow
 import uz.mahalla.beast.core.ui.picture
 import uz.mahalla.beast.domain.model.CatalogItem
@@ -131,50 +133,53 @@ internal fun ShopContent(
 private fun Shop(shop: ShopData, state: ShopUiState, packs: List<CrystalPack>, actions: ShopActions, initialTab: ShopTab) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     val itemsBusy = state.busyItemId != null || state.busyInventoryId != null
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = MBScreen.horizontal, vertical = MBSpacing.sm),
-        verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
-    ) {
-        item(key = "wallet") { WalletRow(shop.wallet) }
-        if (state.infoRes != null || state.error != null) {
-            item(key = "messages") { ShopMessages(state, actions.dismissMessages) }
-        }
-        item(key = "tabs") { ShopTabs(selected = tab, onSelect = { tab = it }) }
-        when (tab) {
-            ShopTab.ITEMS -> items(shop.catalog.chunked(2), key = { "row-${it.first().id}" }) { pair ->
-                CardRow(pair) { item, modifier ->
-                    CatalogCard(
-                        item = item,
-                        language = state.language,
-                        owned = shop.inventory.any { it.item.id == item.id },
-                        busy = state.busyItemId == item.id,
-                        enabled = !itemsBusy && shop.wallet.canPay(item),
-                        onBuy = { actions.buy(item) },
-                        modifier = modifier,
-                    )
-                }
+    MBReadablePane(max = MBScreen.cards) { side, width ->
+        val columns = cardColumns(width, minCard = 220.dp, atLeast = 2, atMost = 4)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = side, vertical = MBSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
+        ) {
+            item(key = "wallet") { WalletRow(shop.wallet) }
+            if (state.infoRes != null || state.error != null) {
+                item(key = "messages") { ShopMessages(state, actions.dismissMessages) }
             }
-            ShopTab.CRYSTALS -> item(key = "crystals") {
-                CrystalPacks(packs, state.billing, state.verifyingProductId, actions.buyPack)
-            }
-            ShopTab.MINE -> if (shop.inventory.isEmpty()) {
-                item(key = "mine-empty") {
-                    MBPanel(modifier = Modifier.fillMaxWidth()) {
-                        MBPictureRow(MBIllustration.GIFT) { MBCaption(stringResource(R.string.shop_inventory_empty)) }
-                    }
-                }
-            } else {
-                items(shop.inventory.chunked(2), key = { "mine-${it.first().id}" }) { pair ->
-                    CardRow(pair) { owned, modifier ->
-                        OwnedCard(
-                            owned = owned,
+            item(key = "tabs") { ShopTabs(selected = tab, onSelect = { tab = it }) }
+            when (tab) {
+                ShopTab.ITEMS -> items(shop.catalog.chunked(columns), key = { "row-${it.first().id}" }) { row ->
+                    MBCardRow(row, columns) { item, modifier ->
+                        CatalogCard(
+                            item = item,
                             language = state.language,
-                            busy = state.busyInventoryId == owned.id,
-                            enabled = !itemsBusy,
-                            onToggle = { if (owned.equipped) actions.unequip(owned) else actions.equip(owned) },
+                            owned = shop.inventory.any { it.item.id == item.id },
+                            busy = state.busyItemId == item.id,
+                            enabled = !itemsBusy && shop.wallet.canPay(item),
+                            onBuy = { actions.buy(item) },
                             modifier = modifier,
                         )
+                    }
+                }
+                ShopTab.CRYSTALS -> item(key = "crystals") {
+                    Box(Modifier.readableWidth()) { CrystalPacks(packs, state.billing, state.verifyingProductId, actions.buyPack) }
+                }
+                ShopTab.MINE -> if (shop.inventory.isEmpty()) {
+                    item(key = "mine-empty") {
+                        MBPanel(modifier = Modifier.fillMaxWidth()) {
+                            MBPictureRow(MBIllustration.GIFT) { MBCaption(stringResource(R.string.shop_inventory_empty)) }
+                        }
+                    }
+                } else {
+                    items(shop.inventory.chunked(columns), key = { "mine-${it.first().id}" }) { row ->
+                        MBCardRow(row, columns) { owned, modifier ->
+                            OwnedCard(
+                                owned = owned,
+                                language = state.language,
+                                busy = state.busyInventoryId == owned.id,
+                                enabled = !itemsBusy,
+                                onToggle = { if (owned.equipped) actions.unequip(owned) else actions.equip(owned) },
+                                modifier = modifier,
+                            )
+                        }
                     }
                 }
             }
@@ -209,18 +214,6 @@ private fun ShopMessages(state: ShopUiState, onDismiss: () -> Unit) {
         state.error?.let {
             MBNotice(it.userMessage(LocalContext.current), tone = MBNoticeTone.ERROR, dismissText = dismiss, onDismiss = onDismiss)
         }
-    }
-}
-
-/** Two cards of the same height; the last one keeps its half of the row when it is alone. */
-@Composable
-private fun <T> CardRow(pair: List<T>, card: @Composable (T, Modifier) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
-        horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm),
-    ) {
-        pair.forEach { card(it, Modifier.weight(1f).fillMaxHeight()) }
-        if (pair.size == 1) Spacer(Modifier.weight(1f))
     }
 }
 

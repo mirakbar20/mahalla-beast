@@ -40,6 +40,24 @@ class TasksContentTest : ScreenTest() {
     )
 
     @Test
+    @Config(sdk = [34], qualifiers = "ru-w1280dp-h800dp-land-hdpi")
+    fun `a tablet on its side`() {
+        show(TasksUiState(loading = false, tasks = tasks()), "tablet-land")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w800dp-h1280dp-hdpi")
+    fun `a tablet held upright`() {
+        show(TasksUiState(loading = false, tasks = tasks()), "tablet-port")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w764dp-h390dp-land-xhdpi")
+    fun `a phone on its side`() {
+        show(TasksUiState(loading = false, tasks = tasks()), "phone-land")
+    }
+
+    @Test
     fun `tasks can be done and filtered`() {
         show(TasksUiState(loading = false, tasks = tasks()), "list")
         compose.onNodeWithText("Ежедневно, по шагам").assertIsDisplayed()

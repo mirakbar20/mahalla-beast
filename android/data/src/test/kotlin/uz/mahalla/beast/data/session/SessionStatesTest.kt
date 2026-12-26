@@ -8,6 +8,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import uz.mahalla.beast.domain.model.AuthSessionState
@@ -17,6 +18,8 @@ class SessionStatesTest {
     private val storedUser = mockk<UserInfo> {
         every { id } returns "user-1"
         every { email } returns "user@example.com"
+        every { emailConfirmedAt } returns Instant.parse("2026-12-01T10:00:00Z")
+        every { phoneConfirmedAt } returns null
     }
     private val session = mockk<UserSession> { every { user } returns storedUser }
     private val signedIn = SessionStatus.Authenticated(session, SessionStatus.LoadingFromStorage)
@@ -41,6 +44,13 @@ class SessionStatesTest {
             states(SessionStatus.LoadingFromStorage, SessionStatus.NetworkError),
         )
         assertEquals(0, signOuts)
+    }
+
+    @Test
+    fun `a session without a confirmed email does not open the app`() = runTest {
+        every { storedUser.emailConfirmedAt } returns null
+        assertEquals(listOf(AuthSessionState.Unauthenticated), states(signedIn))
+        assertEquals(listOf(AuthSessionState.Unauthenticated), states(SessionStatus.NetworkError))
     }
 
     @Test

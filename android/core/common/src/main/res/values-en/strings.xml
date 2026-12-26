@@ -11,8 +11,8 @@
     <string name="core_error_weak_password">Password is too weak. Use at least 8 characters with letters and digits.</string>
     <string name="core_error_validation">Please check the information you entered.</string>
     <string name="core_error_rate_limited">Too many actions in a row. Please wait a moment.</string>
-    <string name="core_error_cooldown">You can change your district once every 30 days.</string>
-    <string name="core_error_not_member">You are not a member of this district.</string>
+    <string name="core_error_cooldown">You can change your mahalla once every 30 days.</string>
+    <string name="core_error_not_member">You are not a member of this mahalla.</string>
     <string name="core_error_already_completed">This task is already completed.</string>
     <string name="core_error_insufficient_funds">Not enough funds.</string>
     <string name="core_error_payment_failed">Could not confirm the purchase. If you were charged, crystals will arrive after Google Play confirmation.</string>

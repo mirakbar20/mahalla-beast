@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uz.mahalla.beast.core.common.AppError
+import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.core.common.Validators
 import uz.mahalla.beast.domain.model.SignUpOutcome
 import uz.mahalla.beast.domain.usecase.ResendConfirmationUseCase
@@ -75,7 +76,12 @@ class AuthViewModel @Inject constructor(
             signInUseCase(current.email, current.password).fold(
                 onSuccess = { _state.update { it.copy(loading = false) } },
                 onFailure = { error ->
-                    _state.update { it.copy(loading = false, error = error as? AppError ?: AppError(uz.mahalla.beast.core.common.AppErrorKey.UNKNOWN, error.message)) }
+                    val appError = error as? AppError ?: AppError(AppErrorKey.UNKNOWN, error.message)
+                    // The next step is the letter, and the screen about it can send a new one.
+                    val unconfirmed = appError.key == AppErrorKey.EMAIL_NOT_CONFIRMED
+                    _state.update {
+                        it.copy(loading = false, needsEmailConfirmation = unconfirmed, error = appError.takeUnless { unconfirmed })
+                    }
                 },
             )
         }
@@ -103,7 +109,7 @@ class AuthViewModel @Inject constructor(
                     }
                 },
                 onFailure = { error ->
-                    _state.update { it.copy(loading = false, error = error as? AppError ?: AppError(uz.mahalla.beast.core.common.AppErrorKey.UNKNOWN, error.message)) }
+                    _state.update { it.copy(loading = false, error = error as? AppError ?: AppError(AppErrorKey.UNKNOWN, error.message)) }
                 },
             )
         }
@@ -122,7 +128,7 @@ class AuthViewModel @Inject constructor(
                             _state.update {
                                 it.copy(
                                     googleLoading = false,
-                                    error = error as? AppError ?: AppError(uz.mahalla.beast.core.common.AppErrorKey.UNKNOWN, error.message),
+                                    error = error as? AppError ?: AppError(AppErrorKey.UNKNOWN, error.message),
                                 )
                             }
                         },
@@ -132,7 +138,7 @@ class AuthViewModel @Inject constructor(
                     _state.update {
                         it.copy(
                             googleLoading = false,
-                            error = error as? AppError ?: AppError(uz.mahalla.beast.core.common.AppErrorKey.UNKNOWN, error.message),
+                            error = error as? AppError ?: AppError(AppErrorKey.UNKNOWN, error.message),
                         )
                     }
                 },
@@ -151,7 +157,7 @@ class AuthViewModel @Inject constructor(
             resetPasswordUseCase(email).fold(
                 onSuccess = { _state.update { it.copy(loading = false, resetLinkSent = true) } },
                 onFailure = { error ->
-                    _state.update { it.copy(loading = false, error = error as? AppError ?: AppError(uz.mahalla.beast.core.common.AppErrorKey.UNKNOWN, error.message)) }
+                    _state.update { it.copy(loading = false, error = error as? AppError ?: AppError(AppErrorKey.UNKNOWN, error.message)) }
                 },
             )
         }
@@ -171,7 +177,7 @@ class AuthViewModel @Inject constructor(
             updatePasswordUseCase(current.password).fold(
                 onSuccess = { _state.update { it.copy(loading = false, passwordUpdated = true) } },
                 onFailure = { error ->
-                    _state.update { it.copy(loading = false, error = error as? AppError ?: AppError(uz.mahalla.beast.core.common.AppErrorKey.UNKNOWN, error.message)) }
+                    _state.update { it.copy(loading = false, error = error as? AppError ?: AppError(AppErrorKey.UNKNOWN, error.message)) }
                 },
             )
         }
@@ -183,7 +189,7 @@ class AuthViewModel @Inject constructor(
             resendConfirmationUseCase(email).fold(
                 onSuccess = { _state.update { it.copy(loading = false, infoMessageRes = R.string.auth_info_confirmation_resent) } },
                 onFailure = { error ->
-                    _state.update { it.copy(loading = false, error = error as? AppError ?: AppError(uz.mahalla.beast.core.common.AppErrorKey.UNKNOWN, error.message)) }
+                    _state.update { it.copy(loading = false, error = error as? AppError ?: AppError(AppErrorKey.UNKNOWN, error.message)) }
                 },
             )
         }

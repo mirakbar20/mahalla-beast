@@ -2,7 +2,7 @@
 <resources>
     <string name="ranking_title">Рейтинг</string>
     <string name="ranking_refresh">Обновить</string>
-    <string name="ranking_scope_districts">Районы</string>
+    <string name="ranking_scope_districts">Махалли</string>
     <string name="ranking_scope_users">Соседи</string>
     <string name="ranking_period_daily">Сегодня</string>
     <string name="ranking_period_weekly">Неделя</string>

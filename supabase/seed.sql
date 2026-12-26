@@ -10,28 +10,19 @@ insert into public.countries (id, code, names, is_active) values
  '{"ru":"Узбекистан","uz":"O‘zbekiston","en":"Uzbekistan"}', true)
 on conflict (code) do nothing;
 
-insert into public.cities (id, country_id, names, is_active) values
-('11000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '{"ru":"Ташкент","uz":"Toshkent","en":"Tashkent"}', true),
-('11000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', '{"ru":"Самарканд","uz":"Samarqand","en":"Samarkand"}', true),
-('11000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', '{"ru":"Бухара","uz":"Buxoro","en":"Bukhara"}', true),
-('11000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000001', '{"ru":"Андижан","uz":"Andijon","en":"Andijan"}', true),
-('11000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000001', '{"ru":"Наманган","uz":"Namangan","en":"Namangan"}', true),
-('11000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000001', '{"ru":"Фергана","uz":"Farg‘ona","en":"Fergana"}', true),
-('11000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000001', '{"ru":"Нукус","uz":"Nukus","en":"Nukus"}', true),
-('11000000-0000-4000-8000-000000000008', '10000000-0000-4000-8000-000000000001', '{"ru":"Термез","uz":"Termiz","en":"Termez"}', true)
-on conflict (id) do nothing;
+-- Regions, cities and districts come with migration 20261227000300_places_of_uzbekistan.sql.
 
 insert into public.districts (id, city_id, slug, names, description, egg_threshold, is_active) values
-('20000000-0000-4000-8000-000000000001', '11000000-0000-4000-8000-000000000001', 'oqtepa',
+('20000000-0000-4000-8000-000000000001', '315caa7c-ebcf-518e-92d5-95b3a3eaeb3c', 'oqtepa',
  '{"ru":"Махалля Октепа","uz":"Oqtepa mahallasi","en":"Oktepa Mahalla"}',
  '{"ru":"Тихие улочки старого Ташкента, где соседи знают друг друга по имени.","uz":"Qo‘shnilar bir-birini ismi bilan biladigan Toshkentning sokin ko‘chalari.","en":"Quiet streets of old Tashkent where neighbours know each other by name."}', 25, true),
-('20000000-0000-4000-8000-000000000002', '11000000-0000-4000-8000-000000000001', 'yakkasaray',
+('20000000-0000-4000-8000-000000000002', '1c0e37d7-ec47-5db8-a0a7-00e53ceee78e', 'yakkasaray',
  '{"ru":"Махалля Яккасарай","uz":"Yakkasaroy mahallasi","en":"Yakkasaray Mahalla"}',
  '{"ru":"Район мастерских и чайхан, где каждый вечер пахнет свежим хлебом.","uz":"Ustaxonalar va choyxonalar tumani, har kechda yangi non hidi keladi.","en":"A district of workshops and chaikhanas, smelling of fresh bread every evening."}', 30, true),
-('20000000-0000-4000-8000-000000000003', '11000000-0000-4000-8000-000000000001', 'chilanzar',
+('20000000-0000-4000-8000-000000000003', '315caa7c-ebcf-518e-92d5-95b3a3eaeb3c', 'chilanzar',
  '{"ru":"Махалля Чиланзар","uz":"Chilonzor mahallasi","en":"Chilanzar Mahalla"}',
  '{"ru":"Большой и дружный район, где дворы превращаются в общие гостиные.","uz":"Katta va ahil tuman, hovlilari umumiy mehmonxonaga aylanadi.","en":"A big, close-knit district whose courtyards turn into shared living rooms."}', 50, true),
-('20000000-0000-4000-8000-000000000004', '11000000-0000-4000-8000-000000000001', 'yunusabad',
+('20000000-0000-4000-8000-000000000004', 'ed299e6e-f395-57f9-a3f2-880847f385da', 'yunusabad',
  '{"ru":"Махалля Юнусабад","uz":"Yunusobod mahallasi","en":"Yunusabad Mahalla"}',
  '{"ru":"Зелёные аллеи и новые кварталы, где растёт молодое сообщество.","uz":"Yashil xiyobonlar va yangi mahallalar, yosh hamjamiyat rivojlanmoqda.","en":"Green alleys and new blocks where a young community is growing."}', 50, true),
 ('20000000-0000-4000-8000-000000000005', '11000000-0000-4000-8000-000000000002', 'registon',
@@ -55,7 +46,7 @@ insert into public.districts (id, city_id, slug, names, description, egg_thresho
 ('20000000-0000-4000-8000-000000000011', '11000000-0000-4000-8000-000000000005', 'guliston',
  '{"ru":"Махалля Гулистан","uz":"Guliston mahallasi","en":"Gulistan Mahalla"}',
  '{"ru":"Цветущие палисадники и дружные субботники.","uz":"Gullagan guzallar va ahil hashar.","en":"Flowering front gardens and friendly community clean-ups."}', 25, true),
-('20000000-0000-4000-8000-000000000012', '11000000-0000-4000-8000-000000000006', 'margilan',
+('20000000-0000-4000-8000-000000000012', '904d8f6b-3668-5602-a78e-10a47f5f4555', 'margilan',
  '{"ru":"Махалля Маргилан","uz":"Marg‘ilon mahallasi","en":"Margilan Mahalla"}',
  '{"ru":"Город шелка и мастеров, где терпение считается искусством.","uz":"Ipak va hunarmandlar shahri, bu yerda sabr san’at hisoblanadi.","en":"A city of silk and craftsmen where patience is an art."}', 25, true),
 ('20000000-0000-4000-8000-000000000013', '11000000-0000-4000-8000-000000000007', 'orol',

@@ -38,6 +38,24 @@ class GuestContentTest : ScreenTest() {
     )
 
     @Test
+    @Config(sdk = [34], qualifiers = "ru-w1280dp-h800dp-land-hdpi")
+    fun `a tablet on its side`() {
+        show(GuestDistrictUiState(loading = false, guest = grown), "tablet-land")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w800dp-h1280dp-hdpi")
+    fun `a tablet held upright`() {
+        show(GuestDistrictUiState(loading = false, guest = grown), "tablet-port")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w764dp-h390dp-land-xhdpi")
+    fun `a phone on its side`() {
+        show(GuestDistrictUiState(loading = false, guest = grown), "phone-land")
+    }
+
+    @Test
     fun `a guest sees the beast, joins an event and goes back`() {
         show(GuestDistrictUiState(loading = false, guest = grown), "beast")
         compose.onNodeWithText("Зумрад").assertIsDisplayed()
@@ -99,7 +117,7 @@ class GuestContentTest : ScreenTest() {
             mood = BeastMood.PROUD,
         ),
         achievements = listOf(
-            Achievement("a1", "a1", text("Первые соседи"), text("В районе собралось 10 жителей."), unlockedAt = Instant.parse("2026-12-20T09:00:00Z")),
+            Achievement("a1", "a1", text("Первые соседи"), text("В махалле собралось 10 жителей."), unlockedAt = Instant.parse("2026-12-20T09:00:00Z")),
             Achievement("a2", "a2", text("Зелёный двор"), text("Посадить 20 деревьев.")),
         ),
         recentDiary = listOf(

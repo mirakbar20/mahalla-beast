@@ -1,15 +1,13 @@
 package uz.mahalla.beast.feature.guest
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.runtime.Composable
@@ -23,13 +21,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.BeastArt
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
-import uz.mahalla.beast.core.designsystem.art.MeadowHero
+import uz.mahalla.beast.core.designsystem.art.MBSceneLayout
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
@@ -44,7 +43,6 @@ import uz.mahalla.beast.core.designsystem.components.MBSectionHeader
 import uz.mahalla.beast.core.designsystem.components.MBStat
 import uz.mahalla.beast.core.designsystem.components.MBStatRow
 import uz.mahalla.beast.core.designsystem.components.MBTopBar
-import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.ui.AchievementList
@@ -107,14 +105,11 @@ internal fun GuestContent(state: GuestDistrictUiState, actions: GuestActions) {
 @Composable
 private fun GuestDistrictContent(guest: GuestDistrict, state: GuestDistrictUiState, actions: GuestActions) {
     val language = state.language
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        GuestHero(guest, language, actions)
-        Column(
-            modifier = Modifier
-                .navigationBarsPadding()
-                .padding(start = MBScreen.horizontal, top = MBSpacing.md, end = MBScreen.horizontal, bottom = MBSpacing.xl),
-            verticalArrangement = Arrangement.spacedBy(MBSpacing.md),
-        ) {
+    MBSceneLayout(
+        height = 380.dp,
+        beastSize = 290.dp,
+        scene = { size -> GuestScene(guest, language, actions, size) },
+        details = {
             GuestMessages(state, actions.dismissMessages)
             BeastOrEgg(guest, language)
             if (!guest.viewerIsMember) MBNotice(stringResource(R.string.guest_banner_guest))
@@ -149,36 +144,37 @@ private fun GuestDistrictContent(guest: GuestDistrict, state: GuestDistrictUiSta
 
             MBSectionHeader(title = stringResource(R.string.guest_diary_title))
             DiaryList(guest.recentDiary, language, stringResource(R.string.guest_diary_empty))
-        }
-    }
+        },
+    )
 }
 
 @Composable
-private fun GuestHero(guest: GuestDistrict, language: Language, actions: GuestActions) {
+private fun BoxScope.GuestScene(guest: GuestDistrict, language: Language, actions: GuestActions, size: Dp) {
     var reaction by remember { mutableIntStateOf(0) }
     val beast = guest.beast
-    MeadowHero(height = 380.dp) {
-        BeastArt(
-            spec = remember(beast) { beast?.toArtSpec() ?: EggArtSpec },
-            eggProgress = guest.egg?.fraction ?: 0f,
-            reactionKey = reaction,
-            width = 290.dp,
-            height = 290.dp,
-            onTap = { reaction++ },
-            modifier = Modifier.align(Alignment.BottomCenter),
+    BeastArt(
+        spec = remember(beast) { beast?.toArtSpec() ?: EggArtSpec },
+        eggProgress = guest.egg?.fraction ?: 0f,
+        reactionKey = reaction,
+        width = size,
+        height = size,
+        onTap = { reaction++ },
+        modifier = Modifier.align(Alignment.BottomCenter),
+    )
+    MBTopBar(
+        title = guest.district.names.forLanguage(language).ifBlank { stringResource(R.string.guest_title_fallback) },
+        subtitle = listOfNotNull(guest.district.regionName, guest.district.cityName)
+            .distinct()
+            .joinToString(", ") { it.forLanguage(language) }
+            .ifBlank { null },
+        onBack = actions.back,
+        color = MBTheme.extended.scenery.onSky,
+    ) {
+        MBIconCircleButton(
+            icon = Icons.Rounded.Refresh,
+            contentDescription = stringResource(R.string.guest_refresh),
+            onClick = actions.refresh,
         )
-        MBTopBar(
-            title = guest.district.names.forLanguage(language).ifBlank { stringResource(R.string.guest_title_fallback) },
-            subtitle = guest.district.cityName?.forLanguage(language)?.ifBlank { null },
-            onBack = actions.back,
-            color = MBTheme.extended.scenery.onSky,
-        ) {
-            MBIconCircleButton(
-                icon = Icons.Rounded.Refresh,
-                contentDescription = stringResource(R.string.guest_refresh),
-                onClick = actions.refresh,
-            )
-        }
     }
 }
 

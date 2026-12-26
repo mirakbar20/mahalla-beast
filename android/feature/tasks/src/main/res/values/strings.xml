@@ -31,12 +31,12 @@
     <string name="tasks_result_queued_title">Сохранили и отправим позже</string>
     <string name="tasks_result_queued_message">Нет сети. Задание отправится автоматически, когда интернет вернётся, а награды начислит сервер после проверки.</string>
     <string name="tasks_result_done_title">Задание выполнено!</string>
-    <string name="tasks_result_done_message">Награды уже начислены зверю и району.</string>
+    <string name="tasks_result_done_message">Награды уже начислены зверю и махалле.</string>
     <string name="tasks_result_review_title">Отправлено на проверку</string>
     <string name="tasks_result_review_message">Награды придут после подтверждения.</string>
     <string name="tasks_result_level_up">Зверь достиг уровня %1$d!</string>
     <string name="tasks_result_stage_up">Зверь перешёл на новую стадию развития!</string>
-    <string name="tasks_result_collective_done">Общая цель района выполнена!</string>
+    <string name="tasks_result_collective_done">Общая цель махалли выполнена!</string>
     <string name="tasks_result_dismiss">Понятно</string>
     <string name="tasks_health_unavailable">Health Connect недоступен на этом устройстве. Установите приложение Health Connect из Play Маркета.</string>
     <string name="tasks_health_update_required">Обновите Health Connect, чтобы отправлять задания по шагам.</string>

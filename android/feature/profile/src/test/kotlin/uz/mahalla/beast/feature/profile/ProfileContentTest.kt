@@ -46,6 +46,26 @@ class ProfileContentTest : ScreenTest() {
     )
 
     @Test
+    @Config(sdk = [34], qualifiers = "ru-w1280dp-h800dp-land-hdpi")
+    fun `a tablet on its side`() {
+        show(state, "tablet-land")
+        compose.onNodeWithText("Настройки").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w800dp-h1280dp-hdpi")
+    fun `a tablet held upright`() {
+        show(state, "tablet-port")
+        compose.onNodeWithText("Настройки").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w764dp-h390dp-land-xhdpi")
+    fun `a phone on its side`() {
+        show(state, "phone-land")
+    }
+
+    @Test
     @Config(sdk = [34], qualifiers = "ru-w390dp-h2400dp-xhdpi")
     fun `the whole profile is on one page and settings answer`() {
         show(state, "full")
@@ -54,7 +74,7 @@ class ProfileContentTest : ScreenTest() {
         compose.onNodeWithText("O‘zbekcha").performClick()
         compose.onNodeWithText("Тёмная").performClick()
         compose.onNodeWithText("Публичный профиль").assertIsOn().performClick()
-        compose.onNodeWithText("Новости района").performClick()
+        compose.onNodeWithText("Новости махалли").performClick()
         compose.onNodeWithText("Выйти из аккаунта").performClick()
         assertEquals(listOf("UZ", "DARK", "public false", "district false", "logout"), done)
     }

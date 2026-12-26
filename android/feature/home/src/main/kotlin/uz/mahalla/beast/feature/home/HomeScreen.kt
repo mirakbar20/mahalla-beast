@@ -3,15 +3,8 @@ package uz.mahalla.beast.feature.home
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,12 +18,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.R as CommonR
 import uz.mahalla.beast.core.common.userMessage
+import uz.mahalla.beast.core.designsystem.art.MBSceneLayout
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
 import uz.mahalla.beast.core.designsystem.components.MBPullToRefresh
-import uz.mahalla.beast.core.designsystem.theme.MBScreen
-import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.ui.RefreshOnReturn
 import uz.mahalla.beast.core.ui.toOutfit
 import uz.mahalla.beast.domain.model.HomeDashboard
@@ -106,53 +98,50 @@ private fun HomeError(message: String, onRetry: () -> Unit) {
 @Composable
 private fun HomeDashboardContent(state: HomeUiState, dashboard: HomeDashboard, actions: HomeActions) {
     MBPullToRefresh(refreshing = state.refreshing, onRefresh = actions.refresh, edgeToEdge = true) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            HomeScene(
-                dashboard = dashboard,
-                language = state.language,
-                outfit = remember(state.outfit) { state.outfit.toOutfit() },
-                onOpenBeast = actions.openBeast,
-                onOpenEvents = actions.openEvents,
-                onOpenShop = actions.openShop,
-            )
-            HomeSheet(state, dashboard, actions)
-        }
+        val outfit = remember(state.outfit) { state.outfit.toOutfit() }
+        MBSceneLayout(
+            height = SceneHeight,
+            beastSize = BeastSize,
+            outfit = outfit,
+            scene = { size ->
+                HomeScene(
+                    dashboard = dashboard,
+                    language = state.language,
+                    outfit = outfit,
+                    beastSize = size,
+                    onOpenBeast = actions.openBeast,
+                    onOpenEvents = actions.openEvents,
+                    onOpenShop = actions.openShop,
+                )
+            },
+            details = { HomeDetails(state, dashboard, actions) },
+        )
     }
 }
 
 @Composable
-private fun HomeSheet(state: HomeUiState, dashboard: HomeDashboard, actions: HomeActions) {
+private fun HomeDetails(state: HomeUiState, dashboard: HomeDashboard, actions: HomeActions) {
     val context = LocalContext.current
     val language = state.language
     val beast = dashboard.beast
     val inviteText = stringResource(R.string.home_invite_text, dashboard.district.names.forLanguage(language))
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = MBScreen.horizontal)
-            .padding(top = MBSpacing.md, bottom = MBScreen.bottomBarClearance)
-            .navigationBarsPadding(),
-        verticalArrangement = Arrangement.spacedBy(MBSpacing.md),
-    ) {
-        HomeNotice(fromCache = state.fromCache, pendingCount = state.pendingCount)
-        if (beast != null) BeastProgress(beast, language) else EggProgress(dashboard)
+    HomeNotice(fromCache = state.fromCache, pendingCount = state.pendingCount)
+    if (beast != null) BeastProgress(beast, language) else EggProgress(dashboard)
 
-        val voting = dashboard.voting?.session
-        when {
-            beast == null && voting != null -> VotingCard(voting.endsAt, language, onVote = actions.openBeast)
-            beast == null -> InviteCard(onInvite = { context.shareText(inviteText) })
-        }
-        if (beast != null) {
-            GoalCard(dashboard.currentGoal, dashboard.tasksAvailableCount, language)
-            MBPrimaryButton(text = stringResource(R.string.home_help_button), onClick = actions.openTasks)
-        }
-
-        if (dashboard.recentDiary.isNotEmpty()) {
-            DiarySection(dashboard.recentDiary, language, onOpenDiary = actions.openBeast)
-        }
-        if (dashboard.topContributors.isNotEmpty()) ContributorsSection(dashboard.topContributors)
+    val voting = dashboard.voting?.session
+    when {
+        beast == null && voting != null -> VotingCard(voting.endsAt, language, onVote = actions.openBeast)
+        beast == null -> InviteCard(onInvite = { context.shareText(inviteText) })
     }
+    if (beast != null) {
+        GoalCard(dashboard.currentGoal, dashboard.tasksAvailableCount, language)
+        MBPrimaryButton(text = stringResource(R.string.home_help_button), onClick = actions.openTasks)
+    }
+
+    if (dashboard.recentDiary.isNotEmpty()) {
+        DiarySection(dashboard.recentDiary, language, onOpenDiary = actions.openBeast)
+    }
+    if (dashboard.topContributors.isNotEmpty()) ContributorsSection(dashboard.topContributors)
 }
 
 private fun Context.shareText(text: String) {

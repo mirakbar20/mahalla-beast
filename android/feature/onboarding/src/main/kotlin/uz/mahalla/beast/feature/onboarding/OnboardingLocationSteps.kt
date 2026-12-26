@@ -1,8 +1,10 @@
 package uz.mahalla.beast.feature.onboarding
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
@@ -18,16 +21,22 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.BeastArt
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
@@ -47,72 +56,161 @@ import uz.mahalla.beast.core.designsystem.components.MBStat
 import uz.mahalla.beast.core.designsystem.components.MBStatRow
 import uz.mahalla.beast.core.designsystem.components.MBTextButton
 import uz.mahalla.beast.core.designsystem.components.MBTextField
-import uz.mahalla.beast.core.designsystem.theme.MBScreen
+import uz.mahalla.beast.core.designsystem.theme.MBReadablePane
 import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.ui.EggArtSpec
 import uz.mahalla.beast.core.ui.toArtSpec
+import uz.mahalla.beast.domain.model.CityKind
 import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.Language
 
 private const val MIN_QUERY = 2
+private val PreviewSize = 210.dp
 
 @Composable
 internal fun LocationStep(state: OnboardingUiState, actions: OnboardingActions) {
     val language = state.language
-    val chosen = listOfNotNull(state.selectedCountry?.names, state.selectedCity?.names)
+    val path = listOfNotNull(state.selectedCountry?.names, state.selectedRegion?.names, state.selectedCity?.names)
         .joinToString(", ") { it.forLanguage(language) }
-    val query = state.searchQuery.trim()
-    val searching = state.locationLevel == LocationLevel.DISTRICT && query.length >= MIN_QUERY
-    val error = state.error
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = MBScreen.horizontal, vertical = MBSpacing.sm),
-        verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
-    ) {
-        item(key = "title") {
-            StepTitle(
-                title = stringResource(R.string.onb_location_title),
-                subtitle = chosen.ifBlank { stringResource(R.string.onb_location_subtitle) },
-            )
-        }
-        when {
-            state.loading -> message { MBLoadingState(label = stringResource(R.string.onb_loading)) }
-            error != null && !searching -> message {
-                MBErrorState(
-                    title = stringResource(R.string.onb_load_error_title),
-                    message = error.userMessage(LocalContext.current),
-                    retryText = stringResource(R.string.onb_retry),
-                    onRetry = actions.retry,
+    MBReadablePane { side, _ ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = side, vertical = MBSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
+        ) {
+            item(key = "title") {
+                StepTitle(
+                    title = stringResource(state.locationLevel.title),
+                    subtitle = path.ifBlank { stringResource(R.string.onb_location_subtitle) },
                 )
             }
-            state.locationLevel == LocationLevel.COUNTRY -> {
-                places(state.countries, actions.retry, { it.id }) { country ->
-                    PlaceCard(MBIllustration.GLOBE, country.names.forLanguage(language), null) { actions.country(country) }
-                }
-            }
-            state.locationLevel == LocationLevel.CITY -> {
-                places(state.cities, actions.retry, { it.id }) { city ->
-                    val districts = city.districtsCount.takeIf { it > 0 }
-                        ?.let { pluralStringResource(R.plurals.onb_city_districts, it, it) }
-                    PlaceCard(MBIllustration.CITY, city.names.forLanguage(language), districts) { actions.city(city) }
-                }
-            }
-            else -> {
+            if (state.locationLevel != LocationLevel.COUNTRY) {
                 item(key = "search") { SearchField(state.searchQuery, actions.search) }
-                when {
-                    !searching -> places(state.districts, actions.retry, { it.id }) { DistrictCard(it, language, actions.district) }
-                    error != null -> item(key = "search-error") {
-                        MBNotice(error.userMessage(LocalContext.current), tone = MBNoticeTone.ERROR)
-                    }
-                    state.searching -> message { MBLoadingState() }
-                    state.searchResults.isEmpty() -> item(key = "search-empty") {
-                        MBNotice(stringResource(R.string.onb_search_empty))
-                    }
-                    else -> items(state.searchResults, key = { it.id }) { DistrictCard(it, language, actions.district) }
+            }
+            if (state.locationLevel != LocationLevel.COUNTRY && state.searchQuery.trim().length >= MIN_QUERY) {
+                searchResults(state, actions)
+            } else {
+                placesOfLevel(state, actions)
+            }
+        }
+    }
+}
+
+@get:StringRes
+private val LocationLevel.title: Int
+    get() = when (this) {
+        LocationLevel.COUNTRY -> R.string.onb_location_title
+        LocationLevel.REGION -> R.string.onb_region_title
+        LocationLevel.CITY -> R.string.onb_city_title
+        LocationLevel.DISTRICT -> R.string.onb_mahalla_title
+    }
+
+private fun LazyListScope.placesOfLevel(state: OnboardingUiState, actions: OnboardingActions) {
+    val language = state.language
+    val error = state.error
+    when {
+        state.loading -> message { MBLoadingState(label = stringResource(R.string.onb_loading)) }
+        error != null -> message {
+            MBErrorState(
+                title = stringResource(R.string.onb_load_error_title),
+                message = error.userMessage(LocalContext.current),
+                retryText = stringResource(R.string.onb_retry),
+                onRetry = actions.retry,
+            )
+        }
+        state.locationLevel == LocationLevel.COUNTRY -> places(state.countries, actions.retry, { it.id }) { country ->
+            PlaceCard(MBIllustration.GLOBE, country.names.forLanguage(language), null) { actions.country(country) }
+        }
+        state.locationLevel == LocationLevel.REGION -> places(state.regions, actions.retry, { it.id }) { region ->
+            PlaceCard(MBIllustration.GLOBE, region.names.forLanguage(language), null) { actions.region(region) }
+        }
+        state.locationLevel == LocationLevel.CITY -> places(state.cities, actions.retry, { it.id }) { city ->
+            val picture = if (city.kind == CityKind.CITY) MBIllustration.CITY else MBIllustration.TREE
+            PlaceCard(picture, city.names.forLanguage(language), null) { actions.city(city) }
+        }
+        state.districts.isEmpty() && state.newMahalla == null -> message {
+            MBEmptyState(
+                title = stringResource(R.string.onb_city_empty_title),
+                message = stringResource(R.string.onb_city_empty_message),
+                picture = MBIllustration.SEEDLING,
+                actionText = stringResource(R.string.onb_add_button),
+                onAction = actions.newMahalla.start,
+            )
+        }
+        else -> {
+            items(state.districts, key = { it.id }) { DistrictCard(it, language, actions.district) }
+            addMahalla(state.newMahalla, actions.newMahalla)
+        }
+    }
+}
+
+/** Looks through the whole country, so that a person who knows the name need not go through the regions. */
+private fun LazyListScope.searchResults(state: OnboardingUiState, actions: OnboardingActions) {
+    val error = state.error
+    val canAdd = state.locationLevel == LocationLevel.DISTRICT
+    when {
+        error != null -> item(key = "search-error") {
+            MBNotice(error.userMessage(LocalContext.current), tone = MBNoticeTone.ERROR)
+        }
+        state.searching -> message { MBLoadingState() }
+        else -> {
+            if (state.searchResults.isEmpty()) {
+                item(key = "search-empty") {
+                    MBNotice(stringResource(if (canAdd) R.string.onb_search_empty else R.string.onb_search_empty_pick_city))
                 }
             }
+            items(state.searchResults, key = { it.id }) { DistrictCard(it, state.language, actions.district, withPlace = true) }
+            if (canAdd) addMahalla(state.newMahalla, actions.newMahalla)
+        }
+    }
+}
+
+/** The card opens into a form in its place. */
+private fun LazyListScope.addMahalla(form: NewMahalla?, actions: NewMahallaActions) {
+    item(key = "add") {
+        if (form != null) {
+            NewMahallaForm(form, actions)
+        } else {
+            PlaceCard(
+                picture = MBIllustration.SEEDLING,
+                title = stringResource(R.string.onb_add_card_title),
+                caption = stringResource(R.string.onb_add_card_message),
+                onClick = actions.start,
+            )
+        }
+    }
+}
+
+@Composable
+private fun NewMahallaForm(form: NewMahalla, actions: NewMahallaActions) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    MBPanel(modifier = Modifier.fillMaxWidth()) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
+            MBPictureRow(MBIllustration.SEEDLING, Modifier.fillMaxWidth(), pictureSize = 48.dp) {
+                MBCardTitle(stringResource(R.string.onb_add_title))
+                MBCaption(stringResource(R.string.onb_add_card_message))
+            }
+            MBTextField(
+                value = form.name,
+                onValueChange = actions.name,
+                label = stringResource(R.string.onb_add_name_label),
+                modifier = Modifier.focusRequester(focus),
+                placeholder = stringResource(R.string.onb_add_name_placeholder),
+                enabled = !form.saving,
+                errorText = form.errorRes?.let { stringResource(it) },
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { if (form.name.isNotBlank()) actions.save() }),
+            )
+            MBPrimaryButton(
+                text = stringResource(R.string.onb_add_button),
+                onClick = actions.save,
+                enabled = form.name.isNotBlank(),
+                loading = form.saving,
+            )
+            MBTextButton(text = stringResource(R.string.onb_add_cancel), onClick = actions.cancel, enabled = !form.saving)
         }
     }
 }
@@ -155,10 +253,16 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
 }
 
 @Composable
-private fun DistrictCard(district: District, language: Language, onSelect: (District) -> Unit) {
+private fun DistrictCard(district: District, language: Language, onSelect: (District) -> Unit, withPlace: Boolean = false) {
+    val place = listOfNotNull(district.regionName, district.cityName)
+        .distinct()
+        .joinToString(", ") { it.forLanguage(language) }
+        .takeIf { withPlace && it.isNotBlank() }
     val members = district.membersCount?.let { pluralStringResource(R.plurals.onb_district_members, it, it) }
-    val level = stringResource(R.string.onb_district_level, district.level)
-    PlaceCard(MBIllustration.HOUSE, district.names.forLanguage(language), listOfNotNull(members, level).joinToString(" · ")) { onSelect(district) }
+    // The first level says only that nobody has done anything yet.
+    val level = district.level.takeIf { it > 1 }?.let { stringResource(R.string.onb_district_level, it) }
+    val caption = listOfNotNull(place, members, level).joinToString(" · ").ifBlank { null }
+    PlaceCard(MBIllustration.HOUSE, district.names.forLanguage(language), caption) { onSelect(district) }
 }
 
 @Composable
@@ -197,17 +301,24 @@ internal fun DistrictStep(state: OnboardingUiState, actions: OnboardingActions) 
     StepLayout(
         title = district.names.forLanguage(state.language),
         subtitle = stringResource(if (beast != null) R.string.onb_district_beast_desc else R.string.onb_district_ky_desc),
-        top = {
-            MeadowHero(height = 250.dp, modifier = Modifier.clip(MBShape.card)) {
-                // Nothing stands on the meadow until it is known whether that is an egg or a beast.
-                if (members != null) {
-                    BeastArt(
-                        spec = remember(beast) { beast?.toArtSpec() ?: EggArtSpec },
-                        eggProgress = progress.coerceIn(0f, 1f),
-                        width = 210.dp,
-                        height = 210.dp,
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                    )
+        top = { aside ->
+            BoxWithConstraints(modifier = if (aside) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
+                val size = if (aside) min(maxWidth, maxHeight * 0.8f).coerceIn(PreviewSize, PreviewSize * 2) else PreviewSize
+                MeadowHero(
+                    height = if (aside) maxHeight else 250.dp,
+                    modifier = Modifier.clip(MBShape.card),
+                    scale = size / PreviewSize,
+                ) {
+                    // Nothing stands on the meadow until it is known whether that is an egg or a beast.
+                    if (members != null) {
+                        BeastArt(
+                            spec = remember(beast) { beast?.toArtSpec() ?: EggArtSpec },
+                            eggProgress = progress.coerceIn(0f, 1f),
+                            width = size,
+                            height = size,
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
+                    }
                 }
             }
         },

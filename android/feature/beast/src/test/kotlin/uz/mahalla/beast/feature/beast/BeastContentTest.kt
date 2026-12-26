@@ -40,6 +40,24 @@ class BeastContentTest : ScreenTest() {
     )
 
     @Test
+    @Config(sdk = [34], qualifiers = "ru-w1280dp-h800dp-land-hdpi")
+    fun `a tablet on its side`() {
+        show(grown(BeastMood.HAPPY), "tablet-land")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w800dp-h1280dp-hdpi")
+    fun `a tablet held upright`() {
+        show(grown(BeastMood.HAPPY), "tablet-port")
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w764dp-h390dp-land-xhdpi")
+    fun `a phone on its side`() {
+        show(grown(BeastMood.HAPPY), "phone-land")
+    }
+
+    @Test
     fun `a happy beast can be petted and has a diary`() {
         show(grown(BeastMood.HAPPY), "happy")
         compose.onNodeWithText("Юный зверь, рад").assertIsDisplayed()

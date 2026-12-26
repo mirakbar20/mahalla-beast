@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_loading">Загружаем район…</string>
-    <string name="home_error_title">Не удалось открыть район</string>
+    <string name="home_loading">Загружаем махаллю…</string>
+    <string name="home_error_title">Не удалось открыть махаллю</string>
     <string name="home_retry">Повторить</string>
     <string name="home_offline">Нет сети, показаны сохранённые данные.</string>
     <string name="home_members_active">%1$s, активны: %2$d</string>
     <string name="home_quick_events">События</string>
     <string name="home_quick_shop">Магазин</string>
     <string name="home_beast_level">уровень %1$d</string>
-    <string name="home_beast_name_fallback">Зверь района</string>
+    <string name="home_beast_name_fallback">Зверь махалли</string>
     <string name="home_mood_sleepy">%1$s спит</string>
     <string name="home_mood_calm">%1$s спокоен</string>
     <string name="home_mood_happy">%1$s рад</string>
@@ -22,12 +22,12 @@
     <string name="home_invite_title">Позовите соседей</string>
     <string name="home_invite_message">Каждый новый житель приближает рождение зверя.</string>
     <string name="home_invite_button">Пригласить</string>
-    <string name="home_invite_text">Присоединяйся к району «%1$s» в Mahalla Beast: вместе растим зверя.</string>
+    <string name="home_invite_text">Присоединяйся к махалле «%1$s» в Mahalla Beast: вместе растим зверя.</string>
     <string name="home_tasks_title">Задания</string>
     <string name="home_tasks_done">На сегодня всё сделано</string>
-    <string name="home_help_button">Помочь району</string>
-    <string name="home_goal_eyebrow">Цель района</string>
-    <string name="home_goal_completed">Цель района выполнена</string>
+    <string name="home_help_button">Помочь махалле</string>
+    <string name="home_goal_eyebrow">Цель махалли</string>
+    <string name="home_goal_completed">Цель махалли выполнена</string>
     <string name="home_last_day">последний день</string>
     <string name="home_diary_title">Дневник зверя</string>
     <string name="home_diary_all">Весь</string>
