@@ -76,8 +76,14 @@ class RankingViewModel @Inject constructor(
         loadRankings()
     }
 
+    /** The user came back: the places may have changed. A failure leaves the last known ones. */
+    fun refreshQuietly() {
+        if (_state.value.board == null || _state.value.refreshing) return
+        loadRankings(quiet = true)
+    }
+
     /** Only the latest choice counts: an answer for the previous tab must not replace it. */
-    private fun loadRankings() {
+    private fun loadRankings(quiet: Boolean = false) {
         loading?.cancel()
         loading = viewModelScope.launch {
             val current = _state.value
@@ -90,13 +96,16 @@ class RankingViewModel @Inject constructor(
                 districtId = if (current.scope == RankingScope.USERS) current.districtId else null,
             ).fold(
                 onSuccess = { board ->
-                    analytics.track(
-                        AnalyticsEvents.RANKING_VIEWED,
-                        mapOf("scope" to current.scope.name, "period" to current.period.wire),
-                    )
+                    if (!quiet) {
+                        analytics.track(
+                            AnalyticsEvents.RANKING_VIEWED,
+                            mapOf("scope" to current.scope.name, "period" to current.period.wire),
+                        )
+                    }
                     _state.update { it.copy(loading = false, refreshing = false, board = board, error = null) }
                 },
                 onFailure = { error ->
+                    if (quiet) return@launch
                     _state.update {
                         it.copy(
                             loading = false,

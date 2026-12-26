@@ -139,4 +139,21 @@ class HomeViewModelTest {
 
         assertTrue(viewModel().state.value.needsOnboarding)
     }
+
+    @Test
+    fun `coming back to the tab brings the new numbers without a spinner`() {
+        coEvery { users.getCachedContext() } returns null
+        coEvery { users.getMyContext() } returns Result.success(context)
+        coEvery { districts.getHomeDashboard("d1", any()) } returns dashboard(members = 31, fromCache = false)
+        val viewModel = viewModel()
+        val answer = CompletableDeferred<Result<CachedValue<HomeDashboard>>>()
+        coEvery { districts.getHomeDashboard("d1", true) } coAnswers { answer.await() }
+
+        viewModel.refreshQuietly()
+        assertFalse(viewModel.state.value.refreshing)
+        assertEquals(31, viewModel.state.value.dashboard?.membersCount)
+
+        answer.complete(dashboard(members = 32, fromCache = false))
+        assertEquals(32, viewModel.state.value.dashboard?.membersCount)
+    }
 }

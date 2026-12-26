@@ -39,6 +39,7 @@ import uz.mahalla.beast.core.designsystem.components.MBPullToRefresh
 import uz.mahalla.beast.core.designsystem.components.MBScreenTitle
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
+import uz.mahalla.beast.core.ui.RefreshOnReturn
 import uz.mahalla.beast.core.ui.picture
 import uz.mahalla.beast.domain.model.Task
 import uz.mahalla.beast.domain.model.TaskCategory
@@ -47,6 +48,7 @@ import uz.mahalla.beast.domain.model.VerificationType
 @Composable
 fun TasksScreen(viewModel: TasksViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    RefreshOnReturn(viewModel::refreshQuietly)
     TasksContent(
         state = state,
         actions = TasksActions(

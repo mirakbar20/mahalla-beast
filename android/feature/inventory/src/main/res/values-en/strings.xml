@@ -10,7 +10,9 @@
     <string name="shop_owned">Bought</string>
     <string name="shop_equip">Equip</string>
     <string name="shop_unequip">Unequip</string>
-    <string name="shop_item_bought">Purchase complete — the item is in your inventory.</string>
+    <string name="shop_use">Use</string>
+    <string name="shop_remove">Remove</string>
+    <string name="shop_item_bought">Bought! You will find it under Mine.</string>
     <string name="shop_crystals_title">Crystals</string>
     <string name="shop_crystals_buy">Buy</string>
     <string name="shop_billing_unavailable">Google Play is not available on this device. Purchases are temporarily unavailable.</string>
@@ -21,8 +23,8 @@
     <string name="shop_purchase_cancelled">Purchase cancelled.</string>
     <string name="shop_purchase_failed">Could not complete the purchase. Please try again.</string>
     <string name="shop_crystals_credited">Crystals added to your wallet!</string>
-    <string name="shop_equipped_toast">Item equipped.</string>
-    <string name="shop_unequipped_toast">Item unequipped.</string>
+    <string name="shop_equipped_toast">Done! See it on Home.</string>
+    <string name="shop_unequipped_toast">Item put away.</string>
     <string name="shop_dismiss">Dismiss</string>
     <string name="shop_rarity_common">Common</string>
     <string name="shop_rarity_rare">Rare</string>

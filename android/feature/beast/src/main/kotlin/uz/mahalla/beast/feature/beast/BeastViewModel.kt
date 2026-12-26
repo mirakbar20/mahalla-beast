@@ -119,18 +119,32 @@ class BeastViewModel @Inject constructor(
         }
     }
 
-    private suspend fun loadBeastAndVoting(districtId: String, egg: DistrictEgg?) {
+    /** The user came back: tasks and neighbours may have fed the beast meanwhile. A failure changes nothing. */
+    fun refreshQuietly() {
+        val current = _state.value
+        val districtId = current.districtId ?: return
+        if (current.loading || current.refreshing || current.votingBusySpeciesId != null) return
+        viewModelScope.launch {
+            val context = getMyContext().getOrNull() ?: return@launch
+            _state.update { it.copy(egg = context.egg, eggThreshold = context.egg?.threshold ?: it.eggThreshold) }
+            loadBeastAndVoting(districtId, context.egg, quiet = true)
+        }
+    }
+
+    private suspend fun loadBeastAndVoting(districtId: String, egg: DistrictEgg?, quiet: Boolean = false) {
         getBeast(districtId).fold(
             onSuccess = { detail ->
                 if (detail != null) {
                     _state.update {
+                        // Older pages the user has opened stay open while nothing new was written.
+                        val sameDiary = quiet && it.diary.take(detail.recentDiary.size) == detail.recentDiary
                         it.copy(
                             loading = false,
                             refreshing = false,
                             beastDetail = detail,
-                            diary = detail.recentDiary,
+                            diary = if (sameDiary) it.diary else detail.recentDiary,
                             // The first page comes with the beast; a full one means there may be more.
-                            diaryHasMore = detail.recentDiary.size >= FIRST_DIARY_PAGE,
+                            diaryHasMore = if (sameDiary) it.diaryHasMore else detail.recentDiary.size >= FIRST_DIARY_PAGE,
                             voting = null,
                             error = null,
                             noticeRes = null,
@@ -141,6 +155,7 @@ class BeastViewModel @Inject constructor(
                 }
             },
             onFailure = { error ->
+                if (quiet) return
                 _state.update {
                     it.copy(
                         loading = false,

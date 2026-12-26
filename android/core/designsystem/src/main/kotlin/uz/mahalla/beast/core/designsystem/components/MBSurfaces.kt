@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -85,8 +86,9 @@ fun MBTopBar(
                 icon = Icons.Rounded.ArrowBack,
                 contentDescription = stringResource(CommonR.string.core_back),
                 onClick = onBack,
+                // The arrow, not the invisible circle around it, stands on the edge of the content.
+                modifier = Modifier.offset(x = -MBSpacing.sm),
             )
-            Spacer(Modifier.width(MBSpacing.sm))
         }
         Column(modifier = Modifier.weight(1f)) {
             if (title != null) {

@@ -10,7 +10,9 @@
     <string name="shop_owned">Куплено</string>
     <string name="shop_equip">Надеть</string>
     <string name="shop_unequip">Снять</string>
-    <string name="shop_item_bought">Покупка совершена — предмет в инвентаре.</string>
+    <string name="shop_use">Использовать</string>
+    <string name="shop_remove">Убрать</string>
+    <string name="shop_item_bought">Куплено! Вещь ждёт на вкладке «Мои».</string>
     <string name="shop_crystals_title">Кристаллы</string>
     <string name="shop_crystals_buy">Купить</string>
     <string name="shop_billing_unavailable">Google Play недоступен на этом устройстве. Покупки временно невозможны.</string>
@@ -21,8 +23,8 @@
     <string name="shop_purchase_cancelled">Покупка отменена.</string>
     <string name="shop_purchase_failed">Не удалось завершить покупку. Попробуйте ещё раз.</string>
     <string name="shop_crystals_credited">Кристаллы зачислены на кошелёк!</string>
-    <string name="shop_equipped_toast">Предмет надет.</string>
-    <string name="shop_unequipped_toast">Предмет снят.</string>
+    <string name="shop_equipped_toast">Готово! Посмотрите на Главной.</string>
+    <string name="shop_unequipped_toast">Вещь убрана.</string>
     <string name="shop_dismiss">Скрыть</string>
     <string name="shop_rarity_common">Обычный</string>
     <string name="shop_rarity_rare">Редкий</string>

@@ -31,6 +31,7 @@ import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
 import uz.mahalla.beast.core.designsystem.components.MBPullToRefresh
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
+import uz.mahalla.beast.core.ui.RefreshOnReturn
 import uz.mahalla.beast.core.ui.toOutfit
 import uz.mahalla.beast.domain.model.HomeDashboard
 
@@ -44,6 +45,7 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    RefreshOnReturn(viewModel::refreshQuietly)
 
     LaunchedEffect(state.needsOnboarding) {
         if (state.needsOnboarding) onNeedsOnboarding()

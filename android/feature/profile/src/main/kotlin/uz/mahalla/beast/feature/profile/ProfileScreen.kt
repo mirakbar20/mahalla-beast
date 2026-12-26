@@ -43,6 +43,7 @@ import uz.mahalla.beast.core.designsystem.components.MBStatRow
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.ui.AchievementList
+import uz.mahalla.beast.core.ui.RefreshOnReturn
 import uz.mahalla.beast.core.ui.WalletRow
 import uz.mahalla.beast.core.ui.formatFullDate
 import uz.mahalla.beast.domain.model.Language
@@ -53,6 +54,7 @@ import uz.mahalla.beast.domain.model.UserRole
 @Composable
 fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    RefreshOnReturn(viewModel::refreshQuietly)
     LaunchedEffect(state.savedRes) {
         if (state.savedRes != null) {
             delay(SAVED_NOTICE_MILLIS)

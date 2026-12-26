@@ -93,6 +93,12 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { fetch() }
     }
 
+    /** The user came back: the news replaces the old numbers without a spinner. */
+    fun refreshQuietly() {
+        if (_state.value.loading || _state.value.refreshing) return
+        viewModelScope.launch { fetch(showProgress = false) }
+    }
+
     private fun show(dashboard: CachedValue<HomeDashboard>, profile: UserProfile) = _state.update {
         it.copy(
             loading = false,
@@ -103,8 +109,8 @@ class HomeViewModel @Inject constructor(
         )
     }
 
-    private suspend fun fetch() {
-        _state.update { it.copy(refreshing = it.dashboard != null) }
+    private suspend fun fetch(showProgress: Boolean = true) {
+        _state.update { it.copy(refreshing = showProgress && it.dashboard != null) }
         syncPending()
         val error = fetchDashboard().exceptionOrNull()?.toAppError()
         _state.update {

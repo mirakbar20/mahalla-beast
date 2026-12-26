@@ -33,12 +33,14 @@ import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.ui.EggArtSpec
+import uz.mahalla.beast.core.ui.RefreshOnReturn
 import uz.mahalla.beast.core.ui.toArtSpec
 import uz.mahalla.beast.core.ui.toOutfit
 
 @Composable
 fun BeastScreen(viewModel: BeastViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    RefreshOnReturn(viewModel::refreshQuietly)
     BeastContent(
         state = state,
         actions = BeastActions(

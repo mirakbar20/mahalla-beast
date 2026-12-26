@@ -51,7 +51,7 @@ class ShopContentTest : ScreenTest() {
         compose.onNodeWithText("Кристаллы").performClick()
         compose.onAllNodesWithText("Купить").onFirst().assertIsEnabled().performClick()
         compose.onNodeWithText("Мои").performClick()
-        compose.onNodeWithText("Снять").performClick()
+        compose.onNodeWithText("Убрать").performClick()
         assertEquals(listOf("pack p50", "unequip i1"), done)
     }
 
@@ -65,8 +65,16 @@ class ShopContentTest : ScreenTest() {
     @Test
     fun `own items can be put on`() {
         show(state.copy(infoRes = R.string.shop_unequipped_toast), "mine", tab = ShopTab.MINE)
-        compose.onNodeWithText("Надеть").performClick()
+        compose.onNodeWithText("Использовать").performClick()
         assertEquals(listOf("equip i2"), done)
+    }
+
+    @Test
+    fun `clothes are put on the beast`() {
+        val clothes = listOf(InventoryItem("i3", crown))
+        show(state.copy(shop = state.shop?.copy(inventory = clothes)), "clothes", tab = ShopTab.MINE)
+        compose.onNodeWithText("Надеть").performClick()
+        assertEquals(listOf("equip i3"), done)
     }
 
     @Test

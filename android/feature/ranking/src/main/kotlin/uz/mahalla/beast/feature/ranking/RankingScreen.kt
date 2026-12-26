@@ -48,6 +48,7 @@ import uz.mahalla.beast.core.designsystem.components.MBSegmented
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
+import uz.mahalla.beast.core.ui.RefreshOnReturn
 import uz.mahalla.beast.domain.model.RankingBoard
 import uz.mahalla.beast.domain.model.RankingEntry
 import uz.mahalla.beast.domain.model.RankingPeriod
@@ -59,6 +60,7 @@ fun RankingScreen(
     viewModel: RankingViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    RefreshOnReturn(viewModel::refreshQuietly)
     RankingContent(
         state = state,
         actions = RankingActions(

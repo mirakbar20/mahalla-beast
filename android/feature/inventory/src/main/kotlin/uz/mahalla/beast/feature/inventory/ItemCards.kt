@@ -35,6 +35,7 @@ import uz.mahalla.beast.core.ui.crystals
 import uz.mahalla.beast.core.ui.picture
 import uz.mahalla.beast.domain.model.CatalogItem
 import uz.mahalla.beast.domain.model.Currency
+import uz.mahalla.beast.domain.model.ItemCategory
 import uz.mahalla.beast.domain.model.InventoryItem
 import uz.mahalla.beast.domain.model.Language
 
@@ -77,7 +78,14 @@ internal fun OwnedCard(
     modifier: Modifier = Modifier,
 ) {
     ItemCard(owned.item, language, modifier) {
-        val text = stringResource(if (owned.equipped) R.string.shop_unequip else R.string.shop_equip)
+        // Clothes go on the beast, everything else goes around it.
+        val worn = owned.item.category == ItemCategory.SKIN || owned.item.category == ItemCategory.ACCESSORY
+        val text = stringResource(
+            when {
+                owned.equipped -> if (worn) R.string.shop_unequip else R.string.shop_remove
+                else -> if (worn) R.string.shop_equip else R.string.shop_use
+            },
+        )
         if (owned.equipped) {
             MBSecondaryButton(text = text, onClick = onToggle, loading = busy, enabled = enabled || busy)
         } else {

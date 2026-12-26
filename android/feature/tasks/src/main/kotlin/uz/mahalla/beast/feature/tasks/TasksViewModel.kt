@@ -137,6 +137,14 @@ class TasksViewModel @Inject constructor(
         }
     }
 
+    /** The user came back: a task may have been approved or a new day may have begun. */
+    fun refreshQuietly() {
+        val current = _state.value
+        val districtId = current.districtId ?: return
+        if (current.loading || current.refreshing || current.submittingTaskId != null) return
+        viewModelScope.launch { fetchFeed(districtId, force = true) }
+    }
+
     private suspend fun fetchFeed(districtId: String, force: Boolean) {
         getTasksFeed(districtId, forceRefresh = force).fold(
             onSuccess = { feed ->

@@ -84,10 +84,19 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    private suspend fun fetch(initial: Boolean) {
+    /** The user came back: XP and coins may have grown. A setting that is being saved must not be overwritten. */
+    fun refreshQuietly() {
+        val current = _state.value
+        if (current.context == null || current.refreshing || current.loggingOut) return
+        if (settingsLock.isLocked || current.profileBusy) return
+        viewModelScope.launch { fetch(initial = false, quiet = true) }
+    }
+
+    private suspend fun fetch(initial: Boolean, quiet: Boolean = false) {
         val contextResult = getMyContext()
         val context = contextResult.getOrNull()
         if (context == null) {
+            if (quiet) return
             val error = contextResult.exceptionOrNull() as? AppError
                 ?: AppError(AppErrorKey.UNKNOWN, contextResult.exceptionOrNull()?.message)
             _state.update { it.copy(loading = false, refreshing = false, error = error) }
