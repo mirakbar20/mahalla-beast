@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tasks_eyebrow">Районные дела</string>
     <string name="tasks_title">Задания</string>
     <string name="tasks_refresh">Обновить</string>
     <string name="tasks_loading">Загружаем задания…</string>
@@ -20,12 +19,10 @@
     <string name="tasks_scope_seasonal">Сезон</string>
     <string name="tasks_scope_group">Общее</string>
     <string name="tasks_scope_event">Событие</string>
-    <string name="tasks_verify_auto">Авто</string>
-    <string name="tasks_verify_photo">Фото</string>
-    <string name="tasks_verify_moderation">Проверка</string>
-    <string name="tasks_verify_health">Health Connect</string>
+    <string name="tasks_verify_photo">с фото</string>
+    <string name="tasks_verify_moderation">с проверкой</string>
+    <string name="tasks_verify_health">по шагам</string>
     <string name="tasks_reward_xp">+%1$d XP</string>
-    <string name="tasks_reward_coins">+%1$d монет</string>
     <string name="tasks_collective_progress">Общая цель: %1$d из %2$d</string>
     <string name="tasks_status_pending">На проверке</string>
     <string name="tasks_status_approved">Выполнено</string>
@@ -48,4 +45,11 @@
     <string name="tasks_health_permission_denied">Без доступа к шагам задание нельзя подтвердить. Разрешите чтение шагов в Health Connect.</string>
     <string name="tasks_health_not_enough">Пока недостаточно шагов: %1$d из %2$d. Пройдите ещё немного и попробуйте снова.</string>
     <string name="tasks_health_read_failed">Не удалось прочитать шаги из Health Connect. Попробуйте ещё раз.</string>
+    <string name="tasks_kind">%1$s, %2$s</string>
+    <plurals name="tasks_reward_coins">
+        <item quantity="one">+%1$d монета</item>
+        <item quantity="few">+%1$d монеты</item>
+        <item quantity="many">+%1$d монет</item>
+        <item quantity="other">+%1$d монеты</item>
+    </plurals>
 </resources>

@@ -1,27 +1,17 @@
 package uz.mahalla.beast.feature.home
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import androidx.compose.material3.Surface
-import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import org.junit.Assert.assertEquals
-import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
-import uz.mahalla.beast.core.designsystem.theme.MahallaBeastTheme
+import uz.mahalla.beast.core.uitest.ScreenTest
 import uz.mahalla.beast.domain.model.Beast
 import uz.mahalla.beast.domain.model.BeastDiaryEntry
+import uz.mahalla.beast.domain.model.BeastDna
 import uz.mahalla.beast.domain.model.BeastMood
 import uz.mahalla.beast.domain.model.BeastStage
 import uz.mahalla.beast.domain.model.CollectiveTaskState
@@ -35,20 +25,12 @@ import uz.mahalla.beast.domain.model.TaskScope
 import uz.mahalla.beast.domain.model.TopContributor
 import uz.mahalla.beast.domain.model.VotingSession
 import uz.mahalla.beast.domain.model.VotingState
-import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
-/** Renders the real screen. With `-Dscreenshots=<dir>` every state is also saved as a picture to look at. */
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "ru-w390dp-h1500dp-xhdpi")
-class HomeContentTest {
-
-    @get:Rule
-    val compose = createComposeRule()
+class HomeContentTest : ScreenTest() {
 
     private val opened = mutableListOf<String>()
     private val actions = HomeActions(
@@ -59,19 +41,14 @@ class HomeContentTest {
         retry = { opened += "retry" },
     )
 
-    @Before
-    fun freezeEndlessAnimations() {
-        compose.mainClock.autoAdvance = false
-    }
-
     @Test
     fun `beast home shows mood, level, goal and opens tasks`() {
         show(HomeUiState(loading = false, dashboard = grown()), "beast")
         compose.onNodeWithText("Зумрад рад").assertIsDisplayed()
-        compose.onNodeWithText("уровень 7").assertIsDisplayed()
-        compose.onNodeWithText("128 соседей, сегодня активны: 24").assertIsDisplayed()
-        compose.onNodeWithText("18 из 30 вкладов").assertIsDisplayed()
-        compose.onNodeWithText("Внести вклад").performClick()
+        compose.onNodeWithContentDescription("уровень 7").assertIsDisplayed()
+        compose.onNodeWithText("128 соседей, активны: 24").assertIsDisplayed()
+        compose.onNodeWithText("18/30").assertIsDisplayed()
+        compose.onNodeWithText("Помочь району").performClick()
         compose.onNodeWithContentDescription("События").performClick()
         compose.onNodeWithContentDescription("Магазин").performClick()
         assertEquals(listOf("tasks", "events", "shop"), opened)
@@ -120,19 +97,8 @@ class HomeContentTest {
         assertEquals(0, daysLeft(Instant.parse("2026-12-20T00:00:00Z"), today, ZoneOffset.UTC))
     }
 
-    private fun show(state: HomeUiState, name: String, dark: Boolean = false) {
-        compose.setContent {
-            MahallaBeastTheme(darkTheme = dark) { Surface { HomeContent(state, actions) } }
-        }
-        compose.mainClock.advanceTimeBy(1_500)
-        val dir = System.getProperty("screenshots") ?: return
-        File(dir).mkdirs()
-        // captureToImage() waits for a new frame, which never comes while the clock is stopped.
-        val view = (compose.onRoot().fetchSemanticsNode().root as ViewRootForTest).view
-        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        compose.runOnUiThread { view.draw(Canvas(bitmap)) }
-        File(dir, "home-$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    }
+    private fun show(state: HomeUiState, name: String, dark: Boolean = false) =
+        show("home-$name", dark) { HomeContent(state, actions) }
 
     private fun text(value: String) = LocalizedText(ru = value)
 
@@ -148,15 +114,17 @@ class HomeContentTest {
             speciesId = "s",
             name = "Зумрад",
             level = 7,
+            dna = BeastDna(hornType = "crown"),
             xp = 340,
             stage = BeastStage.YOUNG,
             mood = BeastMood.HAPPY,
         ),
         membersCount = 128,
         activeToday = 24,
+        tasksAvailableCount = 4,
         currentGoal = Task(
             id = "t",
-            category = TaskCategory.entries.first(),
+            category = TaskCategory.SOCIAL,
             scope = TaskScope.entries.first(),
             title = text("30 добрых дел за неделю"),
             collective = CollectiveTaskState(

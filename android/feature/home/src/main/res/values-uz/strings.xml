@@ -9,7 +9,6 @@
     <string name="home_quick_shop">Do‘kon</string>
     <string name="home_beast_level">%1$d-daraja</string>
     <string name="home_beast_name_fallback">Tuman maxluqi</string>
-    <string name="home_beast_xp_left">%2$d-darajagacha yana %1$d XP</string>
     <string name="home_mood_sleepy">%1$s uxlayapti</string>
     <string name="home_mood_calm">%1$s xotirjam</string>
     <string name="home_mood_happy">%1$s xursand</string>
@@ -24,12 +23,11 @@
     <string name="home_invite_message">Har bir yangi aholi maxluq tug‘ilishini yaqinlashtiradi.</string>
     <string name="home_invite_button">Taklif qilish</string>
     <string name="home_invite_text">Mahalla Beast ilovasida «%1$s» tumaniga qo‘shiling: maxluqni birga o‘stiramiz.</string>
-    <string name="home_tasks_title">Tumanga yordam bering</string>
+    <string name="home_tasks_title">Vazifalar</string>
+    <string name="home_tasks_done">Bugungi vazifalar bajarildi</string>
+    <string name="home_help_button">Tumanga yordam berish</string>
     <string name="home_goal_eyebrow">Tuman maqsadi</string>
     <string name="home_goal_completed">Tuman maqsadi bajarildi</string>
-    <string name="home_goal_progress">%2$d hissadan %1$d tasi</string>
-    <string name="home_goal_contribute">Hissa qo‘shish</string>
-    <string name="home_goal_button">Vazifalarga</string>
     <string name="home_last_day">oxirgi kun</string>
     <string name="home_diary_title">Maxluq kundaligi</string>
     <string name="home_diary_all">Hammasi</string>

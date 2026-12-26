@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="core_back">Orqaga</string>
     <string name="core_error_not_configured">Ilova hali Supabase’ga ulanmagan. local.properties fayliga SUPABASE_URL va SUPABASE_ANON_KEY ni qo‘shib, loyihani qayta yig‘ing.</string>
     <string name="core_error_network">Tarmoq bilan aloqa yo‘q. Internetni tekshirib, qaytadan urinib ko‘ring.</string>
     <string name="core_error_timeout">Server juda sekin javob bermoqda. Yana urinib ko‘ring.</string>

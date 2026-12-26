@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ranking_eyebrow">Qo‘shnilar va tumanlar</string>
     <string name="ranking_title">Reyting</string>
     <string name="ranking_refresh">Yangilash</string>
     <string name="ranking_scope_districts">Tumanlar</string>

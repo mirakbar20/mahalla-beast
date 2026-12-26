@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 object MBRadius {
     val tag = 8.dp
     val control = 16.dp
-    val card = 24.dp
+    val card = 20.dp
 }
 
 object MBShape {
@@ -44,7 +44,11 @@ object MBSize {
     val touch = 48.dp
     val icon = 24.dp
     val iconSmall = 20.dp
-    val progress = 8.dp
+    val progress = 14.dp
+
+    /** Height of the lower edge that makes buttons and badges look raised. */
+    val raise = 5.dp
+    val border = 2.dp
 }
 
 object MBScreen {

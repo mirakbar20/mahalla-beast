@@ -20,20 +20,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import uz.mahalla.beast.core.common.AppErrorKey
+import uz.mahalla.beast.core.common.R as CommonR
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
+import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
-import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.domain.model.HomeDashboard
-import uz.mahalla.beast.core.common.R as CommonR
 
 @Composable
 fun HomeScreen(
@@ -131,14 +129,12 @@ private fun HomeSheet(state: HomeUiState, dashboard: HomeDashboard, actions: Hom
     val inviteText = stringResource(R.string.home_invite_text, dashboard.district.names.forLanguage(language))
     Column(
         modifier = Modifier
-            .sheetOverlap()
             .fillMaxWidth()
-            .clip(MBShape.sheet)
             .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = MBScreen.horizontal)
-            .padding(top = MBSpacing.lg, bottom = MBScreen.bottomBarClearance)
+            .padding(top = MBSpacing.md, bottom = MBScreen.bottomBarClearance)
             .navigationBarsPadding(),
-        verticalArrangement = Arrangement.spacedBy(MBSpacing.lg),
+        verticalArrangement = Arrangement.spacedBy(MBSpacing.md),
     ) {
         HomeNotice(fromCache = state.fromCache, pendingCount = state.pendingCount)
         if (beast != null) BeastProgress(beast, language) else EggProgress(dashboard)
@@ -148,10 +144,9 @@ private fun HomeSheet(state: HomeUiState, dashboard: HomeDashboard, actions: Hom
             beast == null && voting != null -> VotingCard(voting.endsAt, language, onVote = actions.openBeast)
             beast == null -> InviteCard(onInvite = { context.shareText(inviteText) })
         }
-        val goal = dashboard.currentGoal
-        when {
-            goal != null -> GoalCard(goal, language, onOpenTasks = actions.openTasks)
-            beast != null -> TasksCard(dashboard.tasksAvailableCount, onOpenTasks = actions.openTasks)
+        if (beast != null) {
+            GoalCard(dashboard.currentGoal, dashboard.tasksAvailableCount, language)
+            MBPrimaryButton(text = stringResource(R.string.home_help_button), onClick = actions.openTasks)
         }
 
         if (dashboard.recentDiary.isNotEmpty()) {

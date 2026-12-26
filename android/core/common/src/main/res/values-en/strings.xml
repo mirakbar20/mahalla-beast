@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="core_back">Back</string>
     <string name="core_error_not_configured">The app is not connected to Supabase yet. Add SUPABASE_URL and SUPABASE_ANON_KEY to local.properties and rebuild.</string>
     <string name="core_error_network">No network connection. Check your internet and try again.</string>
     <string name="core_error_timeout">The server is taking too long to respond. Try again.</string>

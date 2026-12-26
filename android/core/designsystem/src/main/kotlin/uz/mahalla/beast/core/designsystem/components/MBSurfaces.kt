@@ -1,4 +1,4 @@
-﻿package uz.mahalla.beast.core.designsystem.components
+package uz.mahalla.beast.core.designsystem.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -27,7 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,12 +47,18 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import uz.mahalla.beast.core.common.R as CommonR
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBPicture
+import uz.mahalla.beast.core.designsystem.theme.DisplayFont
 import uz.mahalla.beast.core.designsystem.theme.EyebrowStyle
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBShape
@@ -79,7 +84,7 @@ fun MBTopBar(
         if (onBack != null) {
             MBIconCircleButton(
                 icon = Icons.Rounded.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(CommonR.string.core_back),
                 onClick = onBack,
             )
             Spacer(Modifier.width(12.dp))
@@ -216,12 +221,18 @@ fun MBProgressBar(
                 drawRoundRect(track, cornerRadius = radius)
                 val width = size.width * filled.value
                 if (width > 0f) {
-                    drawRoundRect(
-                        brush = brush,
-                        topLeft = Offset.Zero,
-                        size = Size(width.coerceAtLeast(size.height), size.height),
-                        cornerRadius = radius,
-                    )
+                    val filledWidth = width.coerceAtLeast(size.height)
+                    drawRoundRect(brush, Offset.Zero, Size(filledWidth, size.height), radius)
+                    // A soft highlight along the top, as on the raised buttons.
+                    val inset = size.height / 2f
+                    if (filledWidth > inset * 3) {
+                        drawRoundRect(
+                            color = Color.White.copy(alpha = 0.35f),
+                            topLeft = Offset(inset, size.height * 0.22f),
+                            size = Size(filledWidth - inset * 2, size.height * 0.22f),
+                            cornerRadius = radius,
+                        )
+                    }
                 }
             },
     )
@@ -250,25 +261,26 @@ fun MBStatBlock(
     }
 }
 
+/** A card with an outline and a thicker lower edge, so that it reads as raised without a shadow. */
 @Composable
 fun MBPanel(
     modifier: Modifier = Modifier,
     shape: RoundedCornerShape = MBShape.card,
     color: Color? = null,
     borderColor: Color? = null,
-    contentPadding: Dp = MBSpacing.lg,
+    contentPadding: Dp = MBSpacing.md,
     content: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     Box(
         modifier = modifier
+            .background(borderColor ?: colors.outlineVariant, shape)
+            .padding(start = MBSize.border, top = MBSize.border, end = MBSize.border, bottom = MBSize.border * 2)
             .clip(shape)
             .background(color ?: colors.surfaceContainerLow)
-            .then(if (borderColor != null) Modifier.border(1.dp, borderColor, shape) else Modifier),
+            .padding(contentPadding),
     ) {
-        Box(modifier = Modifier.padding(contentPadding)) {
-            content()
-        }
+        content()
     }
 }
 
@@ -303,52 +315,27 @@ fun MBLoadingState(
     label: String? = null,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val extended = MBTheme.extended
-    val transition = rememberInfiniteTransition(label = "loading")
-    val pulse by transition.animateFloat(
-        initialValue = 0.6f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
+    val pulse = rememberInfiniteTransition(label = "loading").animateFloat(
+        initialValue = 0.92f,
+        targetValue = 1.06f,
+        animationSpec = infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "loading-pulse",
     )
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(32.dp),
-        verticalArrangement = Arrangement.Center,
+        modifier = modifier.fillMaxSize().padding(MBSpacing.xl),
+        verticalArrangement = Arrangement.spacedBy(MBSpacing.md, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Box(
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(colors.primary.copy(alpha = 0.12f * pulse)),
-            )
-            Box(
-                modifier = Modifier
-                    .size(30.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(extended.glow, colors.primary),
-                        ),
-                    ),
-            )
-        }
-        if (label != null) {
-            Spacer(Modifier.height(18.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
+        MBPicture(
+            illustration = MBIllustration.PAWS,
+            size = 72.dp,
+            // Read in the layer only, so that the pulse does not recompose the screen.
+            modifier = Modifier.graphicsLayer {
+                scaleX = pulse.value
+                scaleY = pulse.value
+            },
+        )
+        if (label != null) StateText(label)
     }
 }
 
@@ -360,51 +347,7 @@ fun MBErrorState(
     retryText: String? = null,
     onRetry: (() -> Unit)? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(52.dp)
-                .clip(CircleShape)
-                .background(colors.errorContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Refresh,
-                contentDescription = null,
-                tint = colors.onErrorContainer,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            color = colors.onSurface,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        if (retryText != null && onRetry != null) {
-            Spacer(Modifier.height(20.dp))
-            MBSecondaryButton(
-                text = retryText,
-                onClick = onRetry,
-                modifier = Modifier.width(200.dp),
-                leadingIcon = Icons.Rounded.Refresh,
-            )
-        }
-    }
+    ScreenState(MBIllustration.CLOUD, title, message, retryText, onRetry, modifier)
 }
 
 @Composable
@@ -412,34 +355,51 @@ fun MBEmptyState(
     title: String,
     message: String,
     modifier: Modifier = Modifier,
+    picture: MBIllustration = MBIllustration.SEEDLING,
     actionText: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
+    ScreenState(picture, title, message, actionText, onAction, modifier)
+}
+
+@Composable
+private fun ScreenState(
+    picture: MBIllustration,
+    title: String,
+    message: String,
+    actionText: String?,
+    onAction: (() -> Unit)?,
+    modifier: Modifier,
+) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(28.dp),
+        modifier = modifier.fillMaxWidth().padding(MBSpacing.xl),
+        verticalArrangement = Arrangement.spacedBy(MBSpacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        MBPicture(illustration = picture, size = 96.dp)
+        Spacer(Modifier.height(MBSpacing.xs))
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
-            color = colors.onSurface,
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        StateText(message)
         if (actionText != null && onAction != null) {
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(MBSpacing.xs))
             MBSecondaryButton(text = actionText, onClick = onAction, modifier = Modifier.width(220.dp))
         }
     }
+}
+
+@Composable
+private fun StateText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable

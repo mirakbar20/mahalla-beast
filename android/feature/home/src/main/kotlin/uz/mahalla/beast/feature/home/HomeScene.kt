@@ -1,5 +1,8 @@
 package uz.mahalla.beast.feature.home
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,10 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.ShoppingBag
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,8 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,26 +36,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.designsystem.art.BeastArt
-import uz.mahalla.beast.core.designsystem.art.BeastArtSpec
-import uz.mahalla.beast.core.designsystem.art.BeastArtStage
-import uz.mahalla.beast.core.designsystem.art.CourtyardScene
-import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBPicture
+import uz.mahalla.beast.core.designsystem.art.MeadowHero
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
+import uz.mahalla.beast.core.designsystem.theme.MBShape
+import uz.mahalla.beast.core.designsystem.theme.MBSize
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
+import uz.mahalla.beast.core.designsystem.theme.MBTheme
+import uz.mahalla.beast.core.ui.EggArtSpec
+import uz.mahalla.beast.core.ui.toArtSpec
 import uz.mahalla.beast.domain.model.HomeDashboard
 import uz.mahalla.beast.domain.model.Language
 
-private val SceneHeight = 392.dp
-private val BeastSize = 272.dp
-
-/** How far the sheet with the content covers the bottom of the scene. */
-private val SheetOverlap = 20.dp
-
-internal fun Modifier.sheetOverlap(): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    val overlap = SheetOverlap.roundToPx()
-    layout(placeable.width, (placeable.height - overlap).coerceAtLeast(0)) { placeable.place(0, -overlap) }
-}
+private val SceneHeight = 388.dp
+private val BeastSize = 300.dp
 
 @Composable
 internal fun HomeScene(
@@ -65,22 +60,19 @@ internal fun HomeScene(
     onOpenEvents: () -> Unit,
     onOpenShop: () -> Unit,
 ) {
-    Box(modifier = Modifier.fillMaxWidth()) {
-        CourtyardScene(modifier = Modifier.matchParentSize())
-        Box(modifier = Modifier.statusBarsPadding().fillMaxWidth().height(SceneHeight)) {
-            DistrictHeader(
-                dashboard = dashboard,
-                language = language,
-                onOpenEvents = onOpenEvents,
-                onOpenShop = onOpenShop,
-            )
-            DistrictBeast(
-                dashboard = dashboard,
-                language = language,
-                onOpenBeast = onOpenBeast,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = SheetOverlap),
-            )
-        }
+    MeadowHero(height = SceneHeight) {
+        DistrictBeast(
+            dashboard = dashboard,
+            language = language,
+            onOpenBeast = onOpenBeast,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
+        DistrictHeader(
+            dashboard = dashboard,
+            language = language,
+            onOpenEvents = onOpenEvents,
+            onOpenShop = onOpenShop,
+        )
     }
 }
 
@@ -91,7 +83,7 @@ private fun DistrictHeader(
     onOpenEvents: () -> Unit,
     onOpenShop: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
+    val onSky = MBTheme.extended.scenery.onSky
     val members = pluralStringResource(R.plurals.home_members, dashboard.membersCount, dashboard.membersCount)
     val caption = if (dashboard.beast != null && dashboard.activeToday > 0) {
         stringResource(R.string.home_members_active, members, dashboard.activeToday)
@@ -106,23 +98,37 @@ private fun DistrictHeader(
             Text(
                 text = dashboard.district.names.forLanguage(language),
                 style = MaterialTheme.typography.headlineLarge,
-                color = colors.onBackground,
+                color = onSky,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(text = caption, style = MaterialTheme.typography.labelLarge, color = colors.onBackground)
+            Text(text = caption, style = MaterialTheme.typography.labelLarge, color = onSky)
         }
-        MBIconCircleButton(
-            icon = Icons.Outlined.CalendarToday,
+        PictureButton(
+            picture = MBIllustration.CALENDAR,
             contentDescription = stringResource(R.string.home_quick_events),
             onClick = onOpenEvents,
         )
-        MBIconCircleButton(
-            icon = Icons.Outlined.ShoppingBag,
+        PictureButton(
+            picture = MBIllustration.BAGS,
             contentDescription = stringResource(R.string.home_quick_shop),
             onClick = onOpenShop,
         )
+    }
+}
+
+@Composable
+private fun PictureButton(picture: MBIllustration, contentDescription: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(MBSize.touch)
+            .clip(MBShape.control)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        MBPicture(illustration = picture, size = 30.dp, contentDescription = contentDescription)
     }
 }
 
@@ -134,7 +140,7 @@ private fun DistrictBeast(dashboard: HomeDashboard, language: Language, onOpenBe
     val beast = dashboard.beast
     val description = beast?.let { beastTitle(it, language) } ?: stringResource(R.string.home_egg_title)
     val openLabel = stringResource(R.string.home_diary_title)
-    val spec = remember(beast) { beast?.toArtSpec() ?: EggSpec }
+    val spec = remember(beast) { beast?.toArtSpec() ?: EggArtSpec }
     val react = {
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         reaction++
@@ -166,11 +172,3 @@ private fun DistrictBeast(dashboard: HomeDashboard, language: Language, onOpenBe
 }
 
 private data class Milestone(val level: Int, val finishedGoal: String?)
-
-private val EggSpec = BeastArtSpec(
-    primaryHex = "#1F726E",
-    secondaryHex = "#E3A53A",
-    accentHex = "#F6E7C8",
-    glowHex = "#8FE0D1",
-    stage = BeastArtStage.EGG,
-)

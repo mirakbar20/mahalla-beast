@@ -1,7 +1,7 @@
 package uz.mahalla.beast.core.designsystem.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,19 +10,18 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,12 +31,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import uz.mahalla.beast.core.designsystem.theme.BodyFont
 import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSize
+import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 
 @Composable
@@ -51,70 +50,16 @@ fun MBPrimaryButton(
     trailingIcon: ImageVector? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, label = "primary-button-scale")
-    val shape = MBShape.control
-    val active = enabled && !loading
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(MBSize.button)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .alpha(if (active) 1f else 0.5f)
-            .clip(shape)
-            .background(colors.primary)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                enabled = active,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (loading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(22.dp),
-                color = colors.onPrimary,
-                strokeWidth = 2.4.dp,
-            )
-        } else {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(horizontal = 20.dp),
-            ) {
-                if (leadingIcon != null) {
-                    Icon(
-                        imageVector = leadingIcon,
-                        contentDescription = null,
-                        tint = colors.onPrimary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.width(10.dp))
-                }
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = MaterialTheme.typography.bodyLarge.fontSize),
-                    color = colors.onPrimary,
-                    textAlign = TextAlign.Center,
-                )
-                if (trailingIcon != null) {
-                    Spacer(Modifier.width(10.dp))
-                    Icon(
-                        imageVector = trailingIcon,
-                        contentDescription = null,
-                        tint = colors.onPrimary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-        }
-    }
+    RaisedButton(
+        text = text,
+        onClick = onClick,
+        look = RaisedLook(face = colors.primary, edge = MBTheme.extended.primaryEdge, content = colors.onPrimary),
+        modifier = modifier,
+        enabled = enabled,
+        loading = loading,
+        leading = leadingIcon?.let { { ButtonIcon(it) } },
+        trailing = trailingIcon?.let { { ButtonIcon(it) } },
+    )
 }
 
 @Composable
@@ -127,56 +72,106 @@ fun MBSecondaryButton(
     leadingIcon: ImageVector? = null,
 ) {
     val colors = MaterialTheme.colorScheme
+    RaisedButton(
+        text = text,
+        onClick = onClick,
+        look = RaisedLook(colors.surfaceContainerLow, colors.outline, colors.primary, outlined = true),
+        modifier = modifier,
+        enabled = enabled,
+        loading = loading,
+        leading = leadingIcon?.let { { ButtonIcon(it) } },
+    )
+}
+
+@Composable
+fun MBGoogleButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+) {
+    val colors = MaterialTheme.colorScheme
+    val extended = MBTheme.extended
+    RaisedButton(
+        text = text,
+        onClick = onClick,
+        look = RaisedLook(colors.surfaceContainerLow, colors.outline, colors.onSurface, outlined = true),
+        modifier = modifier,
+        enabled = enabled,
+        loading = loading,
+        leading = {
+            Box(
+                modifier = Modifier.size(26.dp).background(extended.goldSoft, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(text = "G", style = MaterialTheme.typography.titleMedium, color = extended.clay)
+            }
+        },
+    )
+}
+
+private class RaisedLook(val face: Color, val edge: Color, val content: Color, val outlined: Boolean = false)
+
+/** The face lies on a darker edge and sinks onto it while pressed. */
+@Composable
+private fun RaisedButton(
+    text: String,
+    onClick: () -> Unit,
+    look: RaisedLook,
+    modifier: Modifier,
+    enabled: Boolean,
+    loading: Boolean,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.975f else 1f, label = "secondary-button-scale")
-    val shape = MBShape.control
+    val sink by animateFloatAsState(if (pressed) 1f else 0f, tween(durationMillis = 70), label = "button-sink")
     val active = enabled && !loading
+    val shape = MBShape.control
 
-    Row(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(MBSize.button)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
+            .heightIn(min = MBSize.button)
             .alpha(if (active) 1f else 0.5f)
-            .clip(shape)
-            .background(colors.primaryContainer)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 enabled = active,
+                role = Role.Button,
                 onClick = onClick,
-            )
-            .padding(horizontal = 20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+            ),
+        propagateMinConstraints = true,
     ) {
-        if (loading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(20.dp),
-                color = colors.onPrimaryContainer,
-                strokeWidth = 2.2.dp,
-            )
-        } else {
-            if (leadingIcon != null) {
-                Icon(
-                    imageVector = leadingIcon,
-                    contentDescription = null,
-                    tint = colors.onPrimaryContainer,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(10.dp))
+        Box(Modifier.matchParentSize().padding(top = MBSize.raise).background(look.edge, shape))
+        Row(
+            modifier = Modifier
+                .padding(bottom = MBSize.raise)
+                .graphicsLayer { translationY = sink * MBSize.raise.toPx() }
+                .background(look.face, shape)
+                .then(if (look.outlined) Modifier.border(MBSize.border, look.edge, shape) else Modifier)
+                .padding(horizontal = MBSpacing.lg, vertical = MBSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MBSpacing.xs, Alignment.CenterHorizontally),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides look.content) {
+                if (loading) {
+                    CircularProgressIndicator(Modifier.size(22.dp), color = look.content, strokeWidth = 3.dp)
+                } else {
+                    leading?.invoke()
+                    Text(text = text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                    trailing?.invoke()
+                }
             }
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.onPrimaryContainer,
-            )
         }
     }
+}
+
+@Composable
+private fun ButtonIcon(icon: ImageVector) {
+    Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(MBSize.iconSmall))
 }
 
 @Composable
@@ -201,77 +196,6 @@ fun MBTextButton(
             style = MaterialTheme.typography.labelLarge,
             color = (color ?: colors.primary).copy(alpha = if (enabled) 1f else 0.45f),
         )
-    }
-}
-
-@Composable
-fun MBGoogleButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    loading: Boolean = false,
-) {
-    val colors = MaterialTheme.colorScheme
-    val extended = MBTheme.extended
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.975f else 1f, label = "google-button-scale")
-    val shape = MBShape.control
-    val active = enabled && !loading
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(MBSize.button)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .alpha(if (active) 1f else 0.5f)
-            .clip(shape)
-            .background(colors.surfaceContainerLowest)
-            .border(BorderStroke(1.2.dp, colors.outline), shape)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                enabled = active,
-                onClick = onClick,
-            )
-            .padding(horizontal = 20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        if (loading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(20.dp),
-                color = colors.primary,
-                strokeWidth = 2.2.dp,
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(26.dp)
-                    .clip(CircleShape)
-                    .background(extended.goldSoft),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "G",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = BodyFont,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    color = extended.clay,
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.onSurface,
-            )
-        }
     }
 }
 

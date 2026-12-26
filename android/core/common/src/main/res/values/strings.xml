@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="core_back">Назад</string>
     <string name="core_error_not_configured">Приложение ещё не подключено к Supabase. Добавьте SUPABASE_URL и SUPABASE_ANON_KEY в local.properties и пересоберите проект.</string>
     <string name="core_error_network">Нет соединения с сетью. Проверьте интернет и попробуйте снова.</string>
     <string name="core_error_timeout">Сервер отвечает слишком долго. Попробуйте ещё раз.</string>

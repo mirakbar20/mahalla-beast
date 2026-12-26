@@ -1,31 +1,62 @@
 package uz.mahalla.beast.core.designsystem.art
 
+import android.content.res.Resources
+import android.graphics.BitmapFactory
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
-import kotlin.math.PI
-import kotlin.math.sin
+import kotlin.math.max
 
+/** Where the feet touch the ground in every picture, as a share of its height. */
+private const val GROUND = 0.915f
+private const val FEET_CENTER = 0.49f
+private const val EXCITED_MS = 900L
+private const val BLINK_MS = 110L
+
+/**
+ * The district beast (or its egg): a rendered picture that breathes, blinks and hops when [reactionKey] grows.
+ * All motion is read in the draw phase, so an idle beast does not recompose the screen.
+ */
 @Composable
 fun BeastArt(
     spec: BeastArtSpec,
@@ -37,137 +68,147 @@ fun BeastArt(
     onTap: (() -> Unit)? = null,
 ) {
     val reduceMotion = MBTheme.reduceMotion
-    val transition = rememberInfiniteTransition(label = "beast-art")
+    val isEgg = spec.stage == BeastArtStage.EGG
+    val side = minOf(width, height)
+    val portrait = spec.portrait()
+    val still = rememberPicture(if (isEgg) eggPicture(eggProgress) else portrait.forMood(spec.mood), side)
 
-    val breath = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = if (reduceMotion) 9000 else 2300, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "breath",
-    )
-    val blink = transition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = keyframes {
-                durationMillis = 4600
-                1f at 0
-                1f at 4380
-                0.08f at 4460
-                1f at 4540
-            },
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "blink",
-    )
-    val sway = transition.animateFloat(
-        initialValue = -1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = if (reduceMotion) 11000 else 3200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "sway",
-    )
-    val bounce = remember { Animatable(0f) }
+    val hop = remember { Animatable(0f) }
+    var excited by remember { mutableStateOf(false) }
+    // Only a change while the beast is on screen is a reaction; returning to the screen is not.
+    var seenReaction by remember { mutableStateOf(reactionKey) }
     LaunchedEffect(reactionKey) {
-        if (reactionKey > 0) {
-            bounce.snapTo(0f)
-            bounce.animateTo(
-                targetValue = 1f,
-                animationSpec = keyframes {
-                    durationMillis = 760
-                    1f at 150
-                    0f at 760
-                },
-            )
+        if (reactionKey == seenReaction) return@LaunchedEffect
+        seenReaction = reactionKey
+        excited = true
+        if (reduceMotion) {
+            delay(EXCITED_MS)
+        } else {
+            hop.animateTo(1f, tween(durationMillis = 190, easing = FastOutSlowInEasing))
+            hop.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 380f))
+            delay(EXCITED_MS / 3)
+        }
+        excited = false
+    }
+
+    val canBlink = !isEgg && !reduceMotion && (spec.mood == BeastArtMood.CALM || spec.mood == BeastArtMood.HAPPY)
+    val blinkPicture = rememberLaterPicture(portrait.sleepy.takeIf { canBlink }, side)
+    val excitedPicture = rememberLaterPicture(portrait.excited.takeIf { !isEgg && onTap != null }, side)
+    var blinking by remember { mutableStateOf(false) }
+    LaunchedEffect(canBlink) {
+        blinking = false
+        while (canBlink) {
+            delay((2_600L..5_200L).random())
+            blinking = true
+            delay(BLINK_MS)
+            blinking = false
         }
     }
 
-    val palette = remember(spec) {
-        BeastPalette(
-            primary = parseHexColor(spec.primaryHex, Color(0xFF3F7D5B)),
-            secondary = parseHexColor(spec.secondaryHex, Color(0xFFE7B75B)),
-            accent = parseHexColor(spec.accentHex, Color(0xFFF4E3C1)),
-            glow = parseHexColor(spec.glowHex, Color(0xFF8BD3A8)),
-        )
+    val picture = when {
+        excited && excitedPicture != null -> excitedPicture
+        blinking && blinkPicture != null -> blinkPicture
+        else -> still
     }
+    val idle = rememberIdle(enabled = !reduceMotion)
+    val stageScale = spec.stage.scale
+    val glow = remember(spec.glowHex) { parseHexColor(spec.glowHex, Color(0xFF8BD3A8)) }
+    val shadow = MBTheme.extended.scenery.shadow
+    val currentOnTap by rememberUpdatedState(onTap)
 
     Box(
         modifier = modifier
             .size(width = width, height = height)
             .then(
-                if (onTap != null) {
-                    Modifier.pointerInput(onTap) {
-                        detectTapGestures(onTap = { onTap() })
-                    }
-                } else {
-                    Modifier
-                },
+                if (onTap == null) Modifier else Modifier.pointerInput(Unit) { detectTapGestures { currentOnTap?.invoke() } },
             ),
+        contentAlignment = Alignment.BottomCenter,
     ) {
-        Canvas(modifier = Modifier.matchParentSize()) {
-            val side = minOf(size.width, size.height)
-            val designScale = side / 300f
-            // Animation values are read here, so a frame only redraws the beast and never recomposes the screen.
-            val bounceValue = bounce.value
-            val bob = (breath.value - 0.5f) * if (reduceMotion) 1.2f else 5.5f
-            val lift = -sin(bounceValue * PI).toFloat() * 18f
-            // Every stage and size stands on the same ground line.
-            val feet = if (spec.stage == BeastArtStage.EGG) EGG_BOTTOM * designScale else BEAST_BOTTOM * beastUnit(spec, designScale)
-            val center = Offset(size.width / 2f, size.height * GROUND_LINE - feet)
-            val state = BeastFrameState(
-                breath = breath.value,
-                blink = if (reduceMotion) 1f else blink.value,
-                sway = if (reduceMotion) 0f else sway.value,
-                bounce = bounceValue,
-                bob = bob * designScale,
-                lift = lift * designScale,
+        Box(
+            modifier = Modifier
+                .size(side)
+                .drawBehind {
+                    if (spec.stage == BeastArtStage.ADVANCED) {
+                        val center = Offset(size.width / 2f, size.height * 0.52f)
+                        val radius = size.width * 0.56f
+                        drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), center, radius), radius, center)
+                    }
+                    val shadowWidth = size.width * stageScale * (if (isEgg) 0.42f else 0.56f) * (1f - 0.28f * max(hop.value, 0f))
+                    val shadowHeight = size.height * 0.055f * stageScale
+                    drawOval(
+                        color = shadow,
+                        topLeft = Offset(size.width * FEET_CENTER - shadowWidth / 2f, size.height * GROUND - shadowHeight * 0.62f),
+                        size = Size(shadowWidth, shadowHeight),
+                    )
+                },
+        ) {
+            Image(
+                bitmap = picture,
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        transformOrigin = TransformOrigin(FEET_CENTER, GROUND)
+                        val breath = idle.value
+                        val jump = hop.value
+                        // Stretches on the way up and squashes when the spring lands below zero.
+                        scaleX = stageScale * (1f - 0.006f * breath - 0.05f * jump)
+                        scaleY = stageScale * (1f + 0.014f * breath + 0.07f * jump)
+                        translationY = -max(jump, 0f) * size.height * 0.10f
+                        rotationZ = if (isEgg) breath * (1f + 3f * eggProgress) else breath * 0.7f
+                    },
             )
-            if (spec.stage == BeastArtStage.EGG) {
-                drawEgg(
-                    palette = palette,
-                    progress = eggProgress.coerceIn(0f, 1f),
-                    center = center,
-                    scale = designScale,
-                    state = state,
-                    glow = palette.glow,
-                )
-            } else {
-                drawBeast(
-                    spec = spec,
-                    palette = palette,
-                    center = center,
-                    scale = designScale,
-                    state = state,
-                )
-            }
         }
     }
 }
 
-internal data class BeastPalette(
-    val primary: Color,
-    val secondary: Color,
-    val accent: Color,
-    val glow: Color,
-)
+private val BeastArtStage.scale: Float
+    get() = when (this) {
+        BeastArtStage.EGG -> 0.92f
+        BeastArtStage.BABY -> 0.80f
+        BeastArtStage.YOUNG -> 0.90f
+        BeastArtStage.ADULT, BeastArtStage.ADVANCED -> 1f
+    }
 
-internal data class BeastFrameState(
-    val breath: Float,
-    val blink: Float,
-    val sway: Float,
-    val bounce: Float,
-    val bob: Float,
-    val lift: Float,
-)
+/** Goes between -1 and 1 forever; stays at 0 when motion is reduced. */
+@Composable
+private fun rememberIdle(enabled: Boolean) = if (enabled) {
+    rememberInfiniteTransition(label = "beast-idle").animateFloat(
+        initialValue = -1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1_900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "breath",
+    )
+} else {
+    remember { mutableStateOf(0f) }
+}
 
-/** Share of the canvas height where the feet stand. */
-const val GROUND_LINE = 0.94f
+@Composable
+private fun rememberPicture(@DrawableRes id: Int, side: Dp): ImageBitmap {
+    val resources = LocalContext.current.resources
+    val sidePx = with(LocalDensity.current) { side.roundToPx() }
+    return remember(id, sidePx) { resources.decodeSampled(id, sidePx) }
+}
 
-/** Distance from the drawing center to the lowest point, in drawing units. */
-private const val EGG_BOTTOM = 102f
-private const val BEAST_BOTTOM = 118f
+/** A picture that is not needed for the first frame, decoded off the main thread. */
+@Composable
+private fun rememberLaterPicture(@DrawableRes id: Int?, side: Dp): ImageBitmap? {
+    val resources = LocalContext.current.resources
+    val sidePx = with(LocalDensity.current) { side.roundToPx() }
+    val picture by produceState<ImageBitmap?>(initialValue = null, id, sidePx) {
+        value = null
+        value = id?.let { withContext(Dispatchers.Default) { resources.decodeSampled(it, sidePx) } }
+    }
+    return picture
+}
+
+private fun Resources.decodeSampled(@DrawableRes id: Int, sidePx: Int): ImageBitmap {
+    val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeResource(this, id, options)
+    var sample = 1
+    while (options.outWidth / (sample * 2) >= sidePx) sample *= 2
+    options.inJustDecodeBounds = false
+    options.inSampleSize = sample
+    options.inScaled = false
+    return BitmapFactory.decodeResource(this, id, options).asImageBitmap()
+}
