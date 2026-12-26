@@ -21,7 +21,8 @@ supabase/
 │   ├── 20261226000200_count_open_tasks.sql       # Home counts only the tasks that are still open
 │   ├── 20261227000100_require_confirmed_email.sql # check_request(): no API for an unconfirmed email
 │   ├── 20261227000200_regions.sql                # regions, kinds of cities, search, add_mahalla
-│   └── 20261227000300_places_of_uzbekistan.sql   # 14 regions, 206 cities and districts, 2348 rural mahallas
+│   ├── 20261227000300_places_of_uzbekistan.sql   # 14 regions, 206 cities and districts, 2348 rural mahallas
+│   └── 20261227000400_say_mahalla.sql            # "mahalla" instead of "district" in what residents read
 └── functions/
     ├── finalize-voting/index.ts              # cron: closes voting sessions, hatches beasts
     ├── process-events/index.ts               # cron: finalizes event results + notifications

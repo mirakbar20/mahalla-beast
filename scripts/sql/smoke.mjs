@@ -18,6 +18,7 @@ const files = [
   "migrations/20261227000100_require_confirmed_email.sql",
   "migrations/20261227000200_regions.sql",
   "migrations/20261227000300_places_of_uzbekistan.sql",
+  "migrations/20261227000400_say_mahalla.sql",
   "seed.sql",
 ];
 const db = new PGlite();
@@ -339,6 +340,18 @@ r = await asGuest(`select check_request()`);
 check(!r.error, "a confirmed account can");
 r = await asClient("anon", undefined, `select check_request()`);
 check(!r.error, "guests are not affected");
+
+// --- Words ---------------------------------------------------------------------
+const oldWord = "район|tuman|district";
+const words = (await db.query(`
+  select 'function ' || proname as place from pg_proc
+  where pronamespace = 'public'::regnamespace and prosrc ~* '(ваш|зверь)[а-я]* район|tumaningiz|your district|^район '
+  union all select 'task ' || code from tasks where (title::text || description::text || coalesce(instructions::text, '')) ~* '${oldWord}'
+  union all select 'event ' || code from events where (title::text || description::text) ~* '${oldWord}'
+  union all select 'item ' || code from catalog_items where (name::text || description::text) ~* '${oldWord}'
+  union all select 'achievement ' || code from achievements where (title::text || description::text) ~* '${oldWord}'
+`)).rows;
+check(words.length === 0, "what residents read says mahalla, not district " + words.map((w) => w.place).join(", "));
 
 console.log("\nSMOKE TEST PASSED");
 process.exit(0);
