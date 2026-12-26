@@ -33,6 +33,7 @@
     <string name="onb_load_error_title">Ro‘yxatni yuklab bo‘lmadi</string>
     <string name="onb_district_level">%1$d-daraja</string>
     <string name="onb_district_ky_desc">Tuman sirli tuxumdan boshlanadi. Aholi birgalikda maxluqni ochadi.</string>
+    <string name="onb_district_beast_desc">Bu yerda maxluq allaqachon yashaydi. Qo‘shnilarga uni o‘stirishda yordam bering.</string>
     <string name="onb_district_cooldown">Tumanni 30 kunda bir marta almashtirish mumkin.</string>
     <string name="onb_join_button">Tumanga qo‘shilish</string>
     <string name="onb_change_district">Boshqa tumanni tanlash</string>

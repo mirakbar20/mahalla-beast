@@ -121,7 +121,7 @@ private fun GuestDistrictContent(guest: GuestDistrict, state: GuestDistrictUiSta
             guest.district.description.forLanguage(language).takeIf { it.isNotBlank() }?.let { MBCaption(it) }
             MBStatRow(
                 listOf(
-                    MBStat(MBIllustration.HOUSE, guest.district.membersCount.toString(), stringResource(R.string.guest_stat_members)),
+                    MBStat(MBIllustration.HOUSE, (guest.district.membersCount ?: 0).toString(), stringResource(R.string.guest_stat_members)),
                     MBStat(MBIllustration.TROPHY, guest.district.level.toString(), stringResource(R.string.guest_stat_level)),
                     MBStat(MBIllustration.STAR, guest.district.totalXp.toString(), stringResource(R.string.guest_stat_xp)),
                 ),

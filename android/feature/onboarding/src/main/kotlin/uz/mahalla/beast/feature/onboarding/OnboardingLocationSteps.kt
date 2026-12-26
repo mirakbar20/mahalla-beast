@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +52,7 @@ import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.ui.EggArtSpec
+import uz.mahalla.beast.core.ui.toArtSpec
 import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.Language
 
@@ -154,9 +156,9 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
 
 @Composable
 private fun DistrictCard(district: District, language: Language, onSelect: (District) -> Unit) {
-    val members = pluralStringResource(R.plurals.onb_district_members, district.membersCount, district.membersCount)
+    val members = district.membersCount?.let { pluralStringResource(R.plurals.onb_district_members, it, it) }
     val level = stringResource(R.string.onb_district_level, district.level)
-    PlaceCard(MBIllustration.HOUSE, district.names.forLanguage(language), "$members · $level") { onSelect(district) }
+    PlaceCard(MBIllustration.HOUSE, district.names.forLanguage(language), listOfNotNull(members, level).joinToString(" · ")) { onSelect(district) }
 }
 
 @Composable
@@ -189,19 +191,24 @@ internal fun DistrictStep(state: OnboardingUiState, actions: OnboardingActions) 
         )
         return
     }
-    val progress = if (district.eggThreshold > 0) district.membersCount.toFloat() / district.eggThreshold else 0f
+    val beast = state.selectedBeast
+    val members = district.membersCount
+    val progress = if (district.eggThreshold > 0) (members ?: 0).toFloat() / district.eggThreshold else 0f
     StepLayout(
         title = district.names.forLanguage(state.language),
-        subtitle = stringResource(R.string.onb_district_ky_desc),
+        subtitle = stringResource(if (beast != null) R.string.onb_district_beast_desc else R.string.onb_district_ky_desc),
         top = {
             MeadowHero(height = 250.dp, modifier = Modifier.clip(MBShape.card)) {
-                BeastArt(
-                    spec = EggArtSpec,
-                    eggProgress = progress.coerceIn(0f, 1f),
-                    width = 210.dp,
-                    height = 210.dp,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
+                // Nothing stands on the meadow until it is known whether that is an egg or a beast.
+                if (members != null) {
+                    BeastArt(
+                        spec = remember(beast) { beast?.toArtSpec() ?: EggArtSpec },
+                        eggProgress = progress.coerceIn(0f, 1f),
+                        width = 210.dp,
+                        height = 210.dp,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
             }
         },
         bottom = {
@@ -218,15 +225,15 @@ internal fun DistrictStep(state: OnboardingUiState, actions: OnboardingActions) 
             )
         },
     ) {
-        if (progress < 1f) {
-            Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
+        when {
+            members == null -> Unit
+            beast == null && progress < 1f -> Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
                 MBProgressBar(progress = progress, height = 16.dp, colors = listOf(MBTheme.extended.gold))
-                MBCaption(stringResource(R.string.onb_district_progress, district.membersCount, district.eggThreshold))
+                MBCaption(stringResource(R.string.onb_district_progress, members, district.eggThreshold))
             }
-        } else {
-            MBStatRow(
+            else -> MBStatRow(
                 listOf(
-                    MBStat(MBIllustration.HOUSE, district.membersCount.toString(), stringResource(R.string.onb_stat_members)),
+                    MBStat(MBIllustration.HOUSE, members.toString(), stringResource(R.string.onb_stat_members)),
                     MBStat(MBIllustration.TROPHY, district.level.toString(), stringResource(R.string.onb_stat_level)),
                 ),
             )

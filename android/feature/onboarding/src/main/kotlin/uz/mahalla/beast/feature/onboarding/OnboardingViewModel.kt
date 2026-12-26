@@ -18,6 +18,7 @@ import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.core.common.Validators
 import uz.mahalla.beast.domain.model.City
 import uz.mahalla.beast.domain.model.Country
+import uz.mahalla.beast.domain.model.Beast
 import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.JoinDistrictResult
 import uz.mahalla.beast.domain.model.Language
@@ -26,6 +27,7 @@ import uz.mahalla.beast.domain.repository.PreferencesRepository
 import uz.mahalla.beast.domain.usecase.GetCitiesUseCase
 import uz.mahalla.beast.domain.usecase.GetCountriesUseCase
 import uz.mahalla.beast.domain.usecase.GetDistrictsUseCase
+import uz.mahalla.beast.domain.usecase.GetGuestDistrictUseCase
 import uz.mahalla.beast.domain.usecase.GetMyContextUseCase
 import uz.mahalla.beast.domain.usecase.JoinDistrictUseCase
 import uz.mahalla.beast.domain.usecase.SearchDistrictsUseCase
@@ -49,6 +51,8 @@ data class OnboardingUiState(
     val selectedCountry: Country? = null,
     val selectedCity: City? = null,
     val selectedDistrict: District? = null,
+    /** The beast that already lives in the selected district; without one the district has an egg. */
+    val selectedBeast: Beast? = null,
     val searchQuery: String = "",
     val searchResults: List<District> = emptyList(),
     val searching: Boolean = false,
@@ -69,6 +73,7 @@ class OnboardingViewModel @Inject constructor(
     private val getMyContext: GetMyContextUseCase,
     private val updateProfile: UpdateProfileUseCase,
     private val joinDistrict: JoinDistrictUseCase,
+    private val getGuestDistrict: GetGuestDistrictUseCase,
     private val preferences: PreferencesRepository,
     private val updateSettings: UpdateSettingsUseCase,
     private val analytics: AnalyticsTracker,
@@ -252,9 +257,19 @@ class OnboardingViewModel @Inject constructor(
         _state.update {
             it.copy(
                 selectedDistrict = district,
+                selectedBeast = null,
                 step = OnboardingStep.DISTRICT,
                 error = null,
             )
+        }
+        // The list knows only the name. Who lives there is asked apart, and joining does not wait for the answer.
+        viewModelScope.launch {
+            getGuestDistrict(district.id).onSuccess { found ->
+                _state.update {
+                    if (it.selectedDistrict?.id != district.id) return@update it
+                    it.copy(selectedDistrict = found.district, selectedBeast = found.beast)
+                }
+            }
         }
     }
 

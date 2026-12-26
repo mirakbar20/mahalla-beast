@@ -33,6 +33,7 @@
     <string name="onb_load_error_title">Не удалось загрузить список</string>
     <string name="onb_district_level">Уровень %1$d</string>
     <string name="onb_district_ky_desc">Район начинается с загадочного яйца. Жители вместе открывают зверя.</string>
+    <string name="onb_district_beast_desc">Здесь уже живёт зверь. Помогайте соседям его растить.</string>
     <string name="onb_district_cooldown">Сменить район можно раз в 30 дней.</string>
     <string name="onb_join_button">Присоединиться к району</string>
     <string name="onb_change_district">Выбрать другой район</string>

@@ -33,6 +33,7 @@
     <string name="onb_load_error_title">Could not load the list</string>
     <string name="onb_district_level">Level %1$d</string>
     <string name="onb_district_ky_desc">Every district starts with a mysterious egg. Residents hatch the beast together.</string>
+    <string name="onb_district_beast_desc">A beast already lives here. Help the neighbours raise it.</string>
     <string name="onb_district_cooldown">You can change your district once every 30 days.</string>
     <string name="onb_join_button">Join the district</string>
     <string name="onb_change_district">Choose another district</string>

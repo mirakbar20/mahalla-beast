@@ -25,7 +25,8 @@ data class District(
     val level: Int = 1,
     val totalXp: Int = 0,
     val eggThreshold: Int = 50,
-    val membersCount: Int = 0,
+    /** Null while unknown: the plain list of districts comes without it. */
+    val membersCount: Int? = null,
     val isActive: Boolean = true,
     val createdAt: Instant? = null,
 )

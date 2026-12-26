@@ -15,6 +15,8 @@ import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.core.uitest.ScreenTest
 import uz.mahalla.beast.domain.model.City
 import uz.mahalla.beast.domain.model.Country
+import uz.mahalla.beast.domain.model.Beast
+import uz.mahalla.beast.domain.model.BeastDna
 import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.LocalizedText
 
@@ -114,6 +116,23 @@ class OnboardingContentTest : ScreenTest() {
         show("onboarding-$name", dark) { OnboardingContent(state, actions) }
 
     private fun text(value: String) = LocalizedText(ru = value)
+
+    @Test
+    fun `a district with a beast shows it instead of an egg`() {
+        val beast = Beast(id = "b", districtId = "gulistan", speciesId = "s", name = "Зумрад", dna = BeastDna(hornType = "crown"))
+        val state = location.copy(step = OnboardingStep.DISTRICT, selectedDistrict = gulistan, selectedBeast = beast)
+        show(state, "district-beast")
+        compose.onNodeWithText("Здесь уже живёт зверь. Помогайте соседям его растить.").assertIsDisplayed()
+        compose.onNodeWithText("31").assertIsDisplayed()
+    }
+
+    @Test
+    fun `an unknown number of neighbours is not shown as zero`() {
+        val district = gulistan.copy(membersCount = null)
+        show(location.copy(step = OnboardingStep.DISTRICT, selectedDistrict = district), "district-unknown")
+        compose.onNodeWithText("из 50", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Присоединиться к району").assertIsDisplayed()
+    }
 
     private val gulistan = District("gulistan", "tashkent", "gulistan", text("Махалля Гулистан"), membersCount = 31)
     private val tashkent = City("tashkent", "uz", text("Ташкент"), districtsCount = 12)

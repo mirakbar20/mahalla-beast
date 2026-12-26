@@ -271,14 +271,14 @@ fun TopContributorDto.toDomain(): TopContributor = TopContributor(
 
 fun HomeDashboardDto.toDomain(): HomeDashboard {
     val domainDistrict = district.toDomain().let { d ->
-        if (d.membersCount == 0 && membersCount > 0) d.copy(membersCount = membersCount) else d
+        if ((d.membersCount ?: 0) == 0) d.copy(membersCount = membersCount) else d
     }
     return HomeDashboard(
         district = domainDistrict,
         beast = beast?.toDomain(),
         egg = egg?.toDomain(),
         voting = voting?.toDomain(),
-        membersCount = if (membersCount > 0) membersCount else domainDistrict.membersCount,
+        membersCount = if (membersCount > 0) membersCount else domainDistrict.membersCount ?: 0,
         activeToday = activeToday,
         recentDiary = recentDiary.map { it.toDomain() },
         currentGoal = currentGoal?.toDomain(),

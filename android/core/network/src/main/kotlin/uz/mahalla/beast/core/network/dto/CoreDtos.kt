@@ -73,7 +73,7 @@ data class DistrictDto(
     val level: Int = 1,
     val totalXp: Int = 0,
     val eggThreshold: Int = 50,
-    val membersCount: Int = 0,
+    val membersCount: Int? = null,
     val isActive: Boolean = true,
     val createdAt: String? = null,
 )

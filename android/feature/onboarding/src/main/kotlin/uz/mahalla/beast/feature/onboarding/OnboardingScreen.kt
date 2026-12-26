@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -120,6 +121,7 @@ private fun StepBar(step: OnboardingStep, onBack: () -> Unit) {
                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = stringResource(CommonR.string.core_back),
                 onClick = onBack,
+                modifier = Modifier.offset(x = -MBSpacing.sm),
             )
         }
         MBProgressBar(
