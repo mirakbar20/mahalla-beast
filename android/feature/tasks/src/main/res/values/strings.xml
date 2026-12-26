@@ -22,7 +22,6 @@
     <string name="tasks_verify_photo">с фото</string>
     <string name="tasks_verify_moderation">с проверкой</string>
     <string name="tasks_verify_health">по шагам</string>
-    <string name="tasks_reward_xp">+%1$d XP</string>
     <string name="tasks_collective_progress">Общая цель: %1$d из %2$d</string>
     <string name="tasks_status_pending">На проверке</string>
     <string name="tasks_status_approved">Выполнено</string>
@@ -39,17 +38,9 @@
     <string name="tasks_result_stage_up">Зверь перешёл на новую стадию развития!</string>
     <string name="tasks_result_collective_done">Общая цель района выполнена!</string>
     <string name="tasks_result_dismiss">Понятно</string>
-    <string name="tasks_photo_notice">Прикрепите фото-подтверждение: приложение сожмёт снимок без метаданных и отправит его на проверку.</string>
     <string name="tasks_health_unavailable">Health Connect недоступен на этом устройстве. Установите приложение Health Connect из Play Маркета.</string>
     <string name="tasks_health_update_required">Обновите Health Connect, чтобы отправлять задания по шагам.</string>
     <string name="tasks_health_permission_denied">Без доступа к шагам задание нельзя подтвердить. Разрешите чтение шагов в Health Connect.</string>
     <string name="tasks_health_not_enough">Пока недостаточно шагов: %1$d из %2$d. Пройдите ещё немного и попробуйте снова.</string>
-    <string name="tasks_health_read_failed">Не удалось прочитать шаги из Health Connect. Попробуйте ещё раз.</string>
     <string name="tasks_kind">%1$s, %2$s</string>
-    <plurals name="tasks_reward_coins">
-        <item quantity="one">+%1$d монета</item>
-        <item quantity="few">+%1$d монеты</item>
-        <item quantity="many">+%1$d монет</item>
-        <item quantity="other">+%1$d монеты</item>
-    </plurals>
 </resources>

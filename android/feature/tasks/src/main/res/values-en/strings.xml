@@ -22,7 +22,6 @@
     <string name="tasks_verify_photo">with a photo</string>
     <string name="tasks_verify_moderation">reviewed</string>
     <string name="tasks_verify_health">by steps</string>
-    <string name="tasks_reward_xp">+%1$d XP</string>
     <string name="tasks_collective_progress">Collective goal: %1$d of %2$d</string>
     <string name="tasks_status_pending">In review</string>
     <string name="tasks_status_approved">Done</string>
@@ -39,15 +38,9 @@
     <string name="tasks_result_stage_up">The beast entered a new stage of growth!</string>
     <string name="tasks_result_collective_done">The district collective goal is complete!</string>
     <string name="tasks_result_dismiss">Got it</string>
-    <string name="tasks_photo_notice">Attach a photo proof: the app will re-encode it without metadata and send it for review.</string>
     <string name="tasks_health_unavailable">Health Connect is not available on this device. Install Health Connect from Google Play.</string>
     <string name="tasks_health_update_required">Update Health Connect to submit step tasks.</string>
     <string name="tasks_health_permission_denied">Step access is required to confirm this task. Allow reading steps in Health Connect.</string>
     <string name="tasks_health_not_enough">Not enough steps yet: %1$d of %2$d. Walk a little more and try again.</string>
-    <string name="tasks_health_read_failed">Could not read steps from Health Connect. Please try again.</string>
     <string name="tasks_kind">%1$s, %2$s</string>
-    <plurals name="tasks_reward_coins">
-        <item quantity="one">+%1$d coin</item>
-        <item quantity="other">+%1$d coins</item>
-    </plurals>
 </resources>

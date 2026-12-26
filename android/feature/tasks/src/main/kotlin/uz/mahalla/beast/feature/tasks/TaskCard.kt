@@ -18,15 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.map
-import uz.mahalla.beast.core.designsystem.art.MBIllustration
-import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
-import uz.mahalla.beast.core.designsystem.components.MBCounter
 import uz.mahalla.beast.core.designsystem.components.MBPanel
 import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
@@ -34,6 +30,7 @@ import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.theme.MBSize
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
+import uz.mahalla.beast.core.ui.Rewards
 import uz.mahalla.beast.core.ui.picture
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.Task
@@ -84,22 +81,6 @@ private fun taskKind(task: Task): String {
     val scope = stringResource(task.scope.label)
     val check = task.verificationType.label ?: return scope
     return stringResource(R.string.tasks_kind, scope, stringResource(check))
-}
-
-@Composable
-internal fun Rewards(xp: Int, coins: Int, modifier: Modifier = Modifier) {
-    Column(modifier = modifier) {
-        if (xp > 0) Reward(MBIllustration.STAR, stringResource(R.string.tasks_reward_xp, xp))
-        if (coins > 0) Reward(MBIllustration.COIN, pluralStringResource(R.plurals.tasks_reward_coins, coins, coins))
-    }
-}
-
-@Composable
-private fun Reward(picture: MBIllustration, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.xxs)) {
-        MBPicture(illustration = picture, size = 22.dp)
-        MBCounter(text)
-    }
 }
 
 @Composable

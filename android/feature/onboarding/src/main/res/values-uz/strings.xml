@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="onb_app_section">Mahalla Beast</string>
     <string name="onb_step_counter">%2$d qadamdan %1$d-si</string>
-    <string name="onb_eyebrow_language">1-qadam · Til</string>
-    <string name="onb_eyebrow_profile">2-qadam · Profil</string>
-    <string name="onb_eyebrow_location">3-qadam · Joylashuv</string>
-    <string name="onb_eyebrow_district">4-qadam · Tuman</string>
     <string name="onb_language_title">Tilni tanlang</string>
     <string name="onb_language_subtitle">Interfeys, vazifalar va bildirishnomalar tanlangan tilda bo‘ladi.</string>
     <string name="onb_language_ru">Русский</string>
@@ -29,9 +24,6 @@
     <string name="onb_profile_continue">Tumanni tanlash</string>
     <string name="onb_location_title">Mahallangiz qayerda?</string>
     <string name="onb_location_subtitle">Davlat, shahar va tumanni tanlang. Tumanni 30 kunda bir marta almashtirish mumkin.</string>
-    <string name="onb_location_level_country">Davlat</string>
-    <string name="onb_location_level_city">Shahar</string>
-    <string name="onb_location_level_district">Tuman</string>
     <string name="onb_search_placeholder">Tuman qidirish</string>
     <string name="onb_search_hint">Kamida 2 ta harf kiriting</string>
     <string name="onb_search_empty">Hech narsa topilmadi. Boshqa nomni sinab ko‘ring.</string>
@@ -39,13 +31,19 @@
     <string name="onb_loading">Yuklanmoqda…</string>
     <string name="onb_retry">Qayta urinish</string>
     <string name="onb_load_error_title">Ro‘yxatni yuklab bo‘lmadi</string>
-    <string name="onb_district_members">%1$d aholi</string>
     <string name="onb_district_level">%1$d-daraja</string>
-    <string name="onb_district_ky">Tuman tuxumi</string>
     <string name="onb_district_ky_desc">Tuman sirli tuxumdan boshlanadi. Aholi birgalikda maxluqni ochadi.</string>
-    <string name="onb_district_threshold">Kerakli aholi: %1$d</string>
-    <string name="onb_district_threshold_label">Tuxum chegarasi</string>
     <string name="onb_district_cooldown">Tumanni 30 kunda bir marta almashtirish mumkin.</string>
     <string name="onb_join_button">Tumanga qo‘shilish</string>
     <string name="onb_change_district">Boshqa tumanni tanlash</string>
+    <string name="onb_district_progress">%2$d aholidan %1$d nafari shu yerda</string>
+    <string name="onb_stat_members">Aholi</string>
+    <string name="onb_stat_level">Daraja</string>
+    <string name="onb_empty_hint">Ro‘yxatni qayta yuklab ko‘ring.</string>
+    <plurals name="onb_district_members">
+        <item quantity="other">%1$d aholi</item>
+    </plurals>
+    <plurals name="onb_city_districts">
+        <item quantity="other">%1$d ta tuman</item>
+    </plurals>
 </resources>

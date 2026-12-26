@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSize
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
@@ -48,6 +50,7 @@ fun MBPrimaryButton(
     loading: Boolean = false,
     leadingIcon: ImageVector? = null,
     trailingIcon: ImageVector? = null,
+    picture: MBIllustration? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     RaisedButton(
@@ -57,7 +60,7 @@ fun MBPrimaryButton(
         modifier = modifier,
         enabled = enabled,
         loading = loading,
-        leading = leadingIcon?.let { { ButtonIcon(it) } },
+        leading = leadingIcon?.let { { ButtonIcon(it) } } ?: picture?.let { { MBPicture(it, size = 24.dp) } },
         trailing = trailingIcon?.let { { ButtonIcon(it) } },
     )
 }
@@ -152,7 +155,7 @@ private fun RaisedButton(
                 .graphicsLayer { translationY = sink * MBSize.raise.toPx() }
                 .background(look.face, shape)
                 .then(if (look.outlined) Modifier.border(MBSize.border, look.edge, shape) else Modifier)
-                .padding(horizontal = MBSpacing.lg, vertical = MBSpacing.sm),
+                .padding(horizontal = MBSpacing.sm, vertical = MBSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MBSpacing.xs, Alignment.CenterHorizontally),
         ) {

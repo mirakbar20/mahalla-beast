@@ -112,11 +112,3 @@ val MBTypography = Typography(
         lineHeight = 16.sp,
     ),
 )
-
-val EyebrowStyle = TextStyle(
-    fontFamily = BodyFont,
-    fontWeight = FontWeight.ExtraBold,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
-    letterSpacing = 0.6.sp,
-)

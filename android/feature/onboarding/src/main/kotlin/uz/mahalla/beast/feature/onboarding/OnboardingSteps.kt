@@ -1,299 +1,143 @@
-﻿package uz.mahalla.beast.feature.onboarding
+package uz.mahalla.beast.feature.onboarding
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.AlternateEmail
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.common.userMessage
+import uz.mahalla.beast.core.designsystem.components.MBAvatar
+import uz.mahalla.beast.core.designsystem.components.MBCaption
+import uz.mahalla.beast.core.designsystem.components.MBCardTitle
+import uz.mahalla.beast.core.designsystem.components.MBNotice
+import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
 import uz.mahalla.beast.core.designsystem.components.MBPanel
 import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
 import uz.mahalla.beast.core.designsystem.components.MBTextField
-import uz.mahalla.beast.core.designsystem.theme.DisplayFont
-import uz.mahalla.beast.core.designsystem.theme.EyebrowStyle
+import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
-import uz.mahalla.beast.core.designsystem.theme.MBScreen
-import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.domain.model.Language
 
 @Composable
-internal fun OnboardingLanguageStep(
-    selected: Language,
-    onSelect: (Language) -> Unit,
-    onContinue: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = MBScreen.horizontal),
+internal fun LanguageStep(selected: Language, onSelect: (Language) -> Unit, onContinue: () -> Unit) {
+    StepLayout(
+        title = stringResource(R.string.onb_language_title),
+        subtitle = stringResource(R.string.onb_language_subtitle),
+        bottom = { MBPrimaryButton(text = stringResource(R.string.onb_continue), onClick = onContinue) },
     ) {
-        OnboardingHeader(
-            eyebrow = stringResource(R.string.onb_eyebrow_language),
-            title = stringResource(R.string.onb_language_title),
-            subtitle = stringResource(R.string.onb_language_subtitle),
-        )
-        Spacer(Modifier.height(22.dp))
-
-        LanguageOption(
-            marker = "РУ",
-            title = stringResource(R.string.onb_language_ru),
-            subtitle = stringResource(R.string.onb_language_ru_sub),
-            selected = selected == Language.RU,
-            onClick = { onSelect(Language.RU) },
-        )
-        Spacer(Modifier.height(10.dp))
-        LanguageOption(
-            marker = "UZ",
-            title = stringResource(R.string.onb_language_uz),
-            subtitle = stringResource(R.string.onb_language_uz_sub),
-            selected = selected == Language.UZ,
-            onClick = { onSelect(Language.UZ) },
-        )
-        Spacer(Modifier.height(10.dp))
-        LanguageOption(
-            marker = "EN",
-            title = stringResource(R.string.onb_language_en),
-            subtitle = stringResource(R.string.onb_language_en_sub),
-            selected = selected == Language.EN,
-            onClick = { onSelect(Language.EN) },
-        )
-
-        Spacer(Modifier.height(26.dp))
-        MBPrimaryButton(
-            text = stringResource(R.string.onb_continue),
-            onClick = onContinue,
-        )
-        Spacer(Modifier.height(20.dp))
+        Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
+            Language.entries.forEach { language ->
+                LanguageOption(language, selected = language == selected, onClick = { onSelect(language) })
+            }
+        }
     }
 }
 
 @Composable
-private fun LanguageOption(
-    marker: String,
-    title: String,
-    subtitle: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val extended = MBTheme.extended
-    val container by animateColorAsState(
-        targetValue = if (selected) scheme.primaryContainer.copy(alpha = 0.55f) else scheme.surfaceContainerLow,
-        label = "lang-container",
-    )
-    val border by animateColorAsState(
-        targetValue = if (selected) scheme.primary else scheme.outlineVariant,
-        label = "lang-border",
-    )
-    val shape = RoundedCornerShape(22.dp)
-
-    Row(
+private fun LanguageOption(language: Language, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val fill by animateColorAsState(if (selected) colors.primaryContainer else colors.surfaceContainerLow, label = "language-fill")
+    val border by animateColorAsState(if (selected) colors.primary else colors.outlineVariant, label = "language-border")
+    val (title, subtitle) = when (language) {
+        Language.RU -> R.string.onb_language_ru to R.string.onb_language_ru_sub
+        Language.UZ -> R.string.onb_language_uz to R.string.onb_language_uz_sub
+        Language.EN -> R.string.onb_language_en to R.string.onb_language_en_sub
+    }
+    MBPanel(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(container)
-            .border(if (selected) 1.6.dp else 1.dp, border, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .clip(MBShape.card)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        color = fill,
+        borderColor = border,
     ) {
-        Box(
-            modifier = Modifier
-                .size(54.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(if (selected) scheme.primary else extended.goldSoft),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = marker,
-                style = MaterialTheme.typography.titleMedium.copy(fontFamily = DisplayFont),
-                color = if (selected) scheme.onPrimary else extended.clay,
-            )
-        }
-        Spacer(Modifier.size(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = scheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = scheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Box(
-            modifier = Modifier
-                .size(24.dp)
-                .clip(CircleShape)
-                .border(2.dp, if (selected) scheme.primary else scheme.outline, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (selected) {
-                Box(
-                    modifier = Modifier
-                        .size(12.dp)
-                        .clip(CircleShape)
-                        .background(scheme.primary),
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = if (selected) colors.onPrimaryContainer else colors.onSurface,
                 )
+                MBCaption(stringResource(subtitle))
             }
+            RadioButton(selected = selected, onClick = null)
         }
     }
 }
 
 @Composable
-internal fun OnboardingProfileStep(
-    state: OnboardingUiState,
-    onDisplayNameChange: (String) -> Unit,
-    onUsernameChange: (String) -> Unit,
-    onContinue: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val extended = MBTheme.extended
-    val context = LocalContext.current
-    val previewName = state.username.ifBlank { stringResource(R.string.onb_profile_preview_fallback) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = MBScreen.horizontal),
+internal fun ProfileStep(state: OnboardingUiState, actions: OnboardingActions) {
+    StepLayout(
+        title = stringResource(R.string.onb_profile_title),
+        subtitle = stringResource(R.string.onb_profile_subtitle),
+        bottom = {
+            MBPrimaryButton(
+                text = stringResource(R.string.onb_profile_continue),
+                onClick = actions.profileDone,
+                loading = state.submitting,
+            )
+        },
     ) {
-        OnboardingHeader(
-            eyebrow = stringResource(R.string.onb_eyebrow_profile),
-            title = stringResource(R.string.onb_profile_title),
-            subtitle = stringResource(R.string.onb_profile_subtitle),
-        )
-        Spacer(Modifier.height(20.dp))
-
-        MBPanel(
-            modifier = Modifier.fillMaxWidth(),
-            color = scheme.surfaceContainerLowest,
-            borderColor = extended.gold.copy(alpha = 0.4f),
-            contentPadding = 18.dp,
-        ) {
-            Column {
-                Text(
-                    text = stringResource(R.string.onb_profile_preview_label).uppercase(),
-                    style = EyebrowStyle,
-                    color = extended.clay,
-                )
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(scheme.primaryContainer),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = (state.displayName.trim().firstOrNull() ?: previewName.firstOrNull() ?: 'M').uppercase(),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = scheme.onPrimaryContainer,
-                        )
-                    }
-                    Spacer(Modifier.size(12.dp))
-                    Column {
-                        Text(
-                            text = state.displayName.ifBlank { stringResource(R.string.onb_display_name_placeholder) },
-                            style = MaterialTheme.typography.titleLarge,
-                            color = scheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "@$previewName",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = scheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(Modifier.height(18.dp))
+        ProfilePreview(state.displayName, state.username)
         MBTextField(
             value = state.displayName,
-            onValueChange = onDisplayNameChange,
+            onValueChange = actions.displayName,
             label = stringResource(R.string.onb_display_name_label),
             placeholder = stringResource(R.string.onb_display_name_placeholder),
             leadingIcon = Icons.Outlined.Person,
             enabled = !state.submitting,
             errorText = state.fieldErrors[OnboardingViewModel.DISPLAY_NAME_FIELD]?.let { stringResource(it) },
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
         )
-        Spacer(Modifier.height(10.dp))
         MBTextField(
             value = state.username,
-            onValueChange = onUsernameChange,
+            onValueChange = actions.username,
             label = stringResource(R.string.onb_username_label),
             placeholder = "aziz_1990",
             leadingIcon = Icons.Outlined.AlternateEmail,
             supportingText = stringResource(R.string.onb_username_hint),
             enabled = !state.submitting,
             errorText = state.fieldErrors[OnboardingViewModel.USERNAME_FIELD]?.let { stringResource(it) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { actions.profileDone() }),
         )
+        state.error?.let { MBNotice(it.userMessage(LocalContext.current), tone = MBNoticeTone.ERROR) }
+    }
+}
 
-        if (state.error != null) {
-            Spacer(Modifier.height(12.dp))
-            MBPanel(
-                modifier = Modifier.fillMaxWidth(),
-                color = scheme.errorContainer,
-                borderColor = scheme.error.copy(alpha = 0.25f),
-                contentPadding = 14.dp,
-            ) {
-                Text(
-                    text = state.error?.userMessage(context).orEmpty(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = scheme.onErrorContainer,
-                )
+/** How neighbours will see the person, filled in while they type. */
+@Composable
+private fun ProfilePreview(displayName: String, username: String) {
+    val nick = username.ifBlank { stringResource(R.string.onb_profile_preview_fallback) }
+    MBPanel(modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
+            MBAvatar(displayName.ifBlank { nick }, size = 56.dp)
+            Column(modifier = Modifier.weight(1f)) {
+                MBCardTitle(displayName.ifBlank { stringResource(R.string.onb_profile_preview_label) })
+                MBCaption("@$nick", maxLines = 1)
             }
         }
-
-        Spacer(Modifier.height(20.dp))
-        MBPrimaryButton(
-            text = stringResource(R.string.onb_profile_continue),
-            onClick = onContinue,
-            loading = state.submitting,
-            enabled = !state.submitting,
-        )
-        Spacer(Modifier.height(20.dp))
     }
 }

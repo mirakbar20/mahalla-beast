@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="onb_app_section">Mahalla Beast</string>
     <string name="onb_step_counter">Шаг %1$d из %2$d</string>
-    <string name="onb_eyebrow_language">Шаг 1 · Язык</string>
-    <string name="onb_eyebrow_profile">Шаг 2 · Профиль</string>
-    <string name="onb_eyebrow_location">Шаг 3 · Локация</string>
-    <string name="onb_eyebrow_district">Шаг 4 · Район</string>
     <string name="onb_language_title">Выберите язык</string>
     <string name="onb_language_subtitle">Интерфейс, задания и уведомления будут на выбранном языке.</string>
     <string name="onb_language_ru">Русский</string>
@@ -29,9 +24,6 @@
     <string name="onb_profile_continue">Выбрать район</string>
     <string name="onb_location_title">Где ваша махалля?</string>
     <string name="onb_location_subtitle">Выберите страну, город и район. Район можно сменить раз в 30 дней.</string>
-    <string name="onb_location_level_country">Страна</string>
-    <string name="onb_location_level_city">Город</string>
-    <string name="onb_location_level_district">Район</string>
     <string name="onb_search_placeholder">Поиск района</string>
     <string name="onb_search_hint">Введите минимум 2 буквы</string>
     <string name="onb_search_empty">Ничего не найдено. Попробуйте другое название.</string>
@@ -39,13 +31,25 @@
     <string name="onb_loading">Загружаем…</string>
     <string name="onb_retry">Повторить</string>
     <string name="onb_load_error_title">Не удалось загрузить список</string>
-    <string name="onb_district_members">%1$d жителей</string>
     <string name="onb_district_level">Уровень %1$d</string>
-    <string name="onb_district_ky">Яйцо района</string>
     <string name="onb_district_ky_desc">Район начинается с загадочного яйца. Жители вместе открывают зверя.</string>
-    <string name="onb_district_threshold">Нужно жителей: %1$d</string>
-    <string name="onb_district_threshold_label">Порог яйца</string>
     <string name="onb_district_cooldown">Сменить район можно раз в 30 дней.</string>
     <string name="onb_join_button">Присоединиться к району</string>
     <string name="onb_change_district">Выбрать другой район</string>
+    <string name="onb_district_progress">%1$d из %2$d жителей уже здесь</string>
+    <string name="onb_stat_members">Жителей</string>
+    <string name="onb_stat_level">Уровень</string>
+    <string name="onb_empty_hint">Попробуйте загрузить список ещё раз.</string>
+    <plurals name="onb_district_members">
+        <item quantity="one">%1$d житель</item>
+        <item quantity="few">%1$d жителя</item>
+        <item quantity="many">%1$d жителей</item>
+        <item quantity="other">%1$d жителя</item>
+    </plurals>
+    <plurals name="onb_city_districts">
+        <item quantity="one">%1$d район</item>
+        <item quantity="few">%1$d района</item>
+        <item quantity="many">%1$d районов</item>
+        <item quantity="other">%1$d района</item>
+    </plurals>
 </resources>

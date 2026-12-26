@@ -40,6 +40,14 @@ enum class MBIllustration(@DrawableRes internal val res: Int) {
     STAR(R.drawable.illo_star),
     MAIL(R.drawable.illo_mail),
     LOCK(R.drawable.illo_lock),
+    SCARF(R.drawable.illo_scarf),
+    CROWN(R.drawable.illo_crown),
+    SPARKLES(R.drawable.illo_sparkles),
+    LANTERN(R.drawable.illo_lantern),
+    FLAME(R.drawable.illo_flame),
+    MOON(R.drawable.illo_moon),
+    GLOBE(R.drawable.illo_globe),
+    CITY(R.drawable.illo_city),
 }
 
 @Composable

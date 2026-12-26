@@ -16,7 +16,6 @@ object MBShape {
     val tag = RoundedCornerShape(MBRadius.tag)
     val control = RoundedCornerShape(MBRadius.control)
     val card = RoundedCornerShape(MBRadius.card)
-    val sheet = RoundedCornerShape(topStart = MBRadius.card, topEnd = MBRadius.card)
     val pill = CircleShape
 }
 
@@ -56,5 +55,5 @@ object MBScreen {
     val bottomBarHeight = 68.dp
 
     /** Bottom padding that lets the last item scroll clear of the floating bottom bar. */
-    val bottomBarClearance = 112.dp
+    val bottomBarClearance = 132.dp
 }

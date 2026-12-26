@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="profile_eyebrow">Personal cabinet</string>
     <string name="profile_title">Profile</string>
     <string name="profile_refresh">Refresh</string>
     <string name="profile_loading">Opening your profile…</string>
@@ -10,19 +9,12 @@
     <string name="profile_role_admin">Administrator</string>
     <string name="profile_role_moderator">Moderator</string>
     <string name="profile_stat_xp">Experience</string>
-    <string name="profile_stat_tasks">Tasks completed</string>
+    <string name="profile_stat_tasks">Tasks</string>
     <string name="profile_stat_streak">Day streak</string>
-    <string name="profile_coins">%1$d coins</string>
-    <string name="profile_crystals">%1$d crystals</string>
     <string name="profile_dismiss">Dismiss</string>
-    <string name="profile_achievements_eyebrow">Collection</string>
     <string name="profile_achievements_title">Achievements</string>
     <string name="profile_achievements_empty">Achievements appear once you start completing tasks.</string>
-    <string name="profile_achievement_locked">Locked</string>
-    <string name="profile_achievement_unlocked">Earned %1$s</string>
-    <string name="profile_achievement_unlocked_short">Earned</string>
-    <string name="profile_settings_eyebrow">Settings</string>
-    <string name="profile_settings_title">Comfort and privacy</string>
+    <string name="profile_settings_title">Settings</string>
     <string name="profile_language">Language</string>
     <string name="profile_language_ru">Русский</string>
     <string name="profile_language_uz">O‘zbekcha</string>
@@ -43,11 +35,11 @@
     <string name="profile_logout">Sign out</string>
     <string name="profile_version_footer">Mahalla Beast · version 0.1.0</string>
     <string name="profile_registered">With us since %1$s</string>
-    <string name="profile_activity_eyebrow">History</string>
-    <string name="profile_activity_title">30-day activity</string>
+    <string name="profile_activity_title">Activity</string>
     <string name="profile_activity_empty">No activity yet. Complete your first task to start your history.</string>
-    <string name="profile_activity_max">Peak: %1$d XP</string>
+    <string name="profile_activity_max">Best day: %1$d XP</string>
     <string name="profile_notify_tasks">Tasks</string>
     <string name="profile_notify_events">Events</string>
     <string name="profile_notify_district">District news</string>
+    <string name="profile_activity_period">Last 14 days</string>
 </resources>

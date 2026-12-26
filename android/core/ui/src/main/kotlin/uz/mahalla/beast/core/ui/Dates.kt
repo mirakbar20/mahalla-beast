@@ -2,6 +2,7 @@ package uz.mahalla.beast.core.ui
 
 import uz.mahalla.beast.domain.model.Language
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -15,3 +16,8 @@ private fun format(instant: Instant?, pattern: String, language: Language): Stri
     return DateTimeFormatter.ofPattern(pattern, Locale.forLanguageTag(language.code))
         .format(instant.atZone(ZoneId.systemDefault()))
 }
+
+fun formatFullDate(instant: Instant, language: Language): String = format(instant, "d MMM yyyy", language)
+
+fun formatDay(day: LocalDate, language: Language): String =
+    DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag(language.code)).format(day)

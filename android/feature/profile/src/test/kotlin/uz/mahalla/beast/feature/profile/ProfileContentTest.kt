@@ -1,0 +1,120 @@
+package uz.mahalla.beast.feature.profile
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.robolectric.annotation.Config
+import uz.mahalla.beast.core.common.AppError
+import uz.mahalla.beast.core.common.AppErrorKey
+import uz.mahalla.beast.core.uitest.ScreenTest
+import uz.mahalla.beast.domain.model.Achievement
+import uz.mahalla.beast.domain.model.ActivityDay
+import uz.mahalla.beast.domain.model.District
+import uz.mahalla.beast.domain.model.LocalizedText
+import uz.mahalla.beast.domain.model.MyContext
+import uz.mahalla.beast.domain.model.ProfileStats
+import uz.mahalla.beast.domain.model.UserProfile
+import uz.mahalla.beast.domain.model.UserSettings
+import uz.mahalla.beast.domain.model.Wallet
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+class ProfileContentTest : ScreenTest() {
+
+    private val done = mutableListOf<String>()
+    private val actions = ProfileActions(
+        refresh = { done += "refresh" },
+        retry = { done += "retry" },
+        dismissError = { done += "dismiss" },
+        logout = { done += "logout" },
+        settings = SettingsActions(
+            language = { done += it.name },
+            theme = { done += it.name },
+            graphics = { done += it.name },
+            profilePublic = { done += "public $it" },
+            notifications = { done += "notifications $it" },
+            notifyTasks = { done += "tasks $it" },
+            notifyEvents = { done += "events $it" },
+            notifyDistrict = { done += "district $it" },
+        ),
+    )
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w390dp-h2400dp-xhdpi")
+    fun `the whole profile is on one page and settings answer`() {
+        show(state, "full")
+        compose.onNodeWithText("Малика Каримова").assertIsDisplayed()
+        compose.onNodeWithText("Русский").assertIsSelected()
+        compose.onNodeWithText("O‘zbekcha").performClick()
+        compose.onNodeWithText("Тёмная").performClick()
+        compose.onNodeWithText("Публичный профиль").assertIsOn().performClick()
+        compose.onNodeWithText("Новости района").performClick()
+        compose.onNodeWithText("Выйти из аккаунта").performClick()
+        assertEquals(listOf("UZ", "DARK", "public false", "district false", "logout"), done)
+    }
+
+    @Test
+    fun `a refused change is explained above the page`() {
+        show(state.copy(error = AppError(AppErrorKey.NETWORK)), "error", dark = true)
+        compose.onNodeWithText("Скрыть").performClick()
+        assertEquals(listOf("dismiss"), done)
+    }
+
+    @Test
+    fun `a new person sees what will appear here`() {
+        show(state.copy(stats = null), "new")
+        compose.onNodeWithText("Достижения появятся, когда вы начнёте выполнять задания.").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "uz-w320dp-h1600dp-xhdpi", fontScale = 1.3f)
+    fun `narrow phone with large text reaches the end`() {
+        show(state, "narrow")
+        compose.onNodeWithText("English").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `days without tasks are part of the chart`() {
+        val today = LocalDate.of(2026, 12, 26)
+        val days = lastDays(listOf(ActivityDay("2026-12-24", 40, 1), ActivityDay("2026-11-01", 90, 2)), today, count = 3)
+        assertEquals(listOf(40, 0, 0), days.map { it.xp })
+        assertEquals(today, days.last().date)
+    }
+
+    private fun show(state: ProfileUiState, name: String, dark: Boolean = false) =
+        show("profile-$name", dark) { ProfileContent(state, actions) }
+
+    private fun text(value: String) = LocalizedText(ru = value)
+
+    private val state = ProfileUiState(
+        loading = false,
+        context = MyContext(
+            profile = UserProfile(
+                id = "u",
+                username = "malika",
+                displayName = "Малика Каримова",
+                registeredAt = Instant.parse("2026-11-12T09:00:00Z"),
+            ),
+            settings = UserSettings(),
+            wallet = Wallet(coins = 241, crystals = 12),
+            district = District(id = "d", cityId = "c", slug = "gulistan", names = text("Махалля Гулистан")),
+        ),
+        stats = ProfileStats(
+            totalXp = 1240,
+            tasksCompleted = 32,
+            currentStreakDays = 5,
+            achievements = listOf(
+                Achievement("a1", "a1", text("Первый шаг"), text("Выполнить первое задание."), unlockedAt = Instant.parse("2026-11-13T09:00:00Z")),
+                Achievement("a2", "a2", text("Добрый сосед"), text("Помочь соседям 10 раз.")),
+            ),
+            activity = listOf(0 to 60, 1 to 40, 2 to 90, 4 to 30, 6 to 120, 9 to 20)
+                .map { (back, xp) -> ActivityDay(LocalDate.now(ZoneOffset.UTC).minusDays(back.toLong()).toString(), xp, 1) },
+        ),
+    )
+}

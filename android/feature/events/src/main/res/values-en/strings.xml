@@ -8,22 +8,7 @@
     <string name="events_retry">Retry</string>
     <string name="events_empty_title">No events yet</string>
     <string name="events_empty_message">As soon as the district announces a new challenge, it will appear here.</string>
-    <string name="events_type_daily">Day</string>
-    <string name="events_type_weekly">Week</string>
-    <string name="events_type_monthly">Month</string>
-    <string name="events_type_seasonal">Season</string>
-    <string name="events_type_special">Special</string>
-    <string name="events_ended">Finished</string>
-    <string name="events_join">Join</string>
-    <string name="events_joined">You are in</string>
     <string name="events_joined_toast">You joined the event</string>
-    <string name="events_claim">Claim reward</string>
     <string name="events_reward_claimed">Reward credited</string>
-    <string name="events_reward_received">Reward received</string>
-    <string name="events_progress">%1$d / %2$d XP</string>
-    <string name="events_reward_xp">+%1$d XP</string>
-    <string name="events_reward_coins">+%1$d coins</string>
-    <string name="events_dates">%1$s — %2$s</string>
-    <string name="events_goal">Goal: %1$d XP</string>
     <string name="events_dismiss">Dismiss</string>
 </resources>

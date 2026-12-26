@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_event_daily">Kun voqeasi</string>
+    <string name="ui_event_weekly">Hafta voqeasi</string>
+    <string name="ui_event_monthly">Oy voqeasi</string>
+    <string name="ui_event_seasonal">Mavsum voqeasi</string>
+    <string name="ui_event_special">Maxsus voqea</string>
+    <string name="ui_event_ended">Tugadi</string>
+    <string name="ui_event_join">Qatnashish</string>
+    <string name="ui_event_joined">Siz qatnashmoqdasiz</string>
+    <string name="ui_event_claim">Olish</string>
+    <string name="ui_event_goal">Maqsad: %1$d XP</string>
+    <string name="ui_event_reward_received">Mukofot olindi</string>
+    <string name="ui_event_progress">%1$d / %2$d XP</string>
+    <string name="ui_event_dates">%1$s · %2$s — %3$s</string>
+    <string name="ui_reward_xp">+%1$d XP</string>
+    <string name="ui_reward">+%1$s</string>
+    <string name="ui_achievement_unlocked">%1$s olindi</string>
+    <plurals name="ui_coins">
+        <item quantity="other">%1$d tanga</item>
+    </plurals>
+    <plurals name="ui_crystals">
+        <item quantity="other">%1$d kristall</item>
+    </plurals>
+    <plurals name="ui_coin_name">
+        <item quantity="other">tanga</item>
+    </plurals>
+    <plurals name="ui_crystal_name">
+        <item quantity="other">kristall</item>
+    </plurals>
+</resources>

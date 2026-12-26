@@ -23,7 +23,6 @@ data class MBExtendedColors(
     val gold: Color,
     val goldSoft: Color,
     val clay: Color,
-    val jade: Color,
     val sky: Color,
     val glow: Color,
     val scenery: MBSceneryColors,
@@ -51,7 +50,6 @@ val LightExtendedColors = MBExtendedColors(
     gold = Color(0xFFFFC21F),
     goldSoft = Color(0xFFFFF1C9),
     clay = Color(0xFFC2410C),
-    jade = Color(0xFF1F8A4C),
     sky = Color(0xFF1478B8),
     glow = Color(0xFF9BE1FF),
     scenery = MBSceneryColors(
@@ -86,7 +84,6 @@ val DarkExtendedColors = MBExtendedColors(
     gold = Color(0xFFFFC93D),
     goldSoft = Color(0xFF4A3808),
     clay = Color(0xFFFF9B6A),
-    jade = Color(0xFF5FD38A),
     sky = Color(0xFF6CC4FF),
     glow = Color(0xFF3C7FA8),
     scenery = MBSceneryColors(

@@ -1,5 +1,6 @@
 package uz.mahalla.beast
 
+import android.animation.ValueAnimator
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -40,7 +41,7 @@ class MainActivity : AppCompatActivity() {
             }
             MahallaBeastTheme(
                 darkTheme = darkTheme,
-                reduceMotion = graphicsMode == GraphicsMode.PERFORMANCE,
+                reduceMotion = graphicsMode == GraphicsMode.PERFORMANCE || !ValueAnimator.areAnimatorsEnabled(),
             ) {
                 MahallaBeastRoot(viewModel = viewModel)
             }

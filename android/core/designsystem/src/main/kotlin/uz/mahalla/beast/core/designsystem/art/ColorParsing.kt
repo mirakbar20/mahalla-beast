@@ -13,16 +13,3 @@ fun parseHexColor(value: String?, fallback: Color): Color {
     }
     return parsed?.let { Color(it) } ?: fallback
 }
-
-fun Color.mix(other: Color, amount: Float): Color {
-    val t = amount.coerceIn(0f, 1f)
-    return Color(
-        red = red + (other.red - red) * t,
-        green = green + (other.green - green) * t,
-        blue = blue + (other.blue - blue) * t,
-        alpha = alpha + (other.alpha - alpha) * t,
-    )
-}
-
-fun Color.darken(amount: Float): Color = mix(Color(0xFF101512), amount)
-fun Color.lighten(amount: Float): Color = mix(Color(0xFFFFFBF2), amount)

@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.core.common.LanguageManager
@@ -34,7 +36,6 @@ data class ProfileUiState(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val graphics: GraphicsMode = GraphicsMode.BALANCED,
     val error: AppError? = null,
-    val settingsBusy: Boolean = false,
     val profileBusy: Boolean = false,
     val savedRes: Int? = null,
     val loggingOut: Boolean = false,
@@ -53,6 +54,9 @@ class ProfileViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(ProfileUiState())
     val state: StateFlow<ProfileUiState> = _state.asStateFlow()
+
+    private val settingsLock = Mutex()
+    private var confirmedSettings: UserSettings? = null
 
     init {
         viewModelScope.launch {
@@ -91,6 +95,7 @@ class ProfileViewModel @Inject constructor(
             _state.update { it.copy(loading = false, refreshing = false, error = error) }
             return
         }
+        confirmedSettings = context.settings
         val stats = getProfileStats().getOrNull()
         _state.update {
             it.copy(
@@ -132,37 +137,36 @@ class ProfileViewModel @Inject constructor(
 
     fun setNotifyDistrict(enabled: Boolean) = applySettings { it.copy(notifyDistrict = enabled) }
 
+    /** The switch moves at once; the server is asked in turn and a refused change is taken back. */
     private fun applySettings(transform: (UserSettings) -> UserSettings) {
         val context = _state.value.context ?: return
-        if (_state.value.settingsBusy) return
-        val desired = transform(context.settings)
-        _state.update { it.copy(settingsBusy = true, savedRes = null, error = null) }
+        showSettings(transform(context.settings))
+        _state.update { it.copy(savedRes = null, error = null) }
         viewModelScope.launch {
-            updateSettings(desired).fold(
-                onSuccess = { saved ->
-                    _state.update { current ->
-                        current.copy(
-                            settingsBusy = false,
-                            savedRes = R.string.profile_saved,
-                            context = current.context?.copy(settings = saved),
-                        )
-                    }
-                },
-                onFailure = { error ->
-                    _state.update {
-                        it.copy(
-                            settingsBusy = false,
-                            error = error as? AppError ?: AppError(AppErrorKey.UNKNOWN, error.message),
-                        )
-                    }
-                },
-            )
+            settingsLock.withLock {
+                val desired = _state.value.context?.settings ?: return@withLock
+                if (desired == confirmedSettings) return@withLock
+                updateSettings(desired).fold(
+                    onSuccess = {
+                        confirmedSettings = desired
+                        _state.update { it.copy(savedRes = R.string.profile_saved) }
+                    },
+                    onFailure = { error ->
+                        confirmedSettings?.let(::showSettings)
+                        _state.update { it.copy(error = error.toAppError()) }
+                    },
+                )
+            }
         }
     }
 
+    private fun showSettings(settings: UserSettings) = _state.update { current ->
+        current.copy(context = current.context?.copy(settings = settings))
+    }
+
     fun setProfilePublic(isPublic: Boolean) {
-        val context = _state.value.context ?: return
-        if (_state.value.profileBusy) return
+        if (_state.value.context == null || _state.value.profileBusy) return
+        showProfilePublic(isPublic)
         _state.update { it.copy(profileBusy = true, savedRes = null, error = null) }
         viewModelScope.launch {
             updateProfile(isProfilePublic = isPublic).fold(
@@ -176,16 +180,18 @@ class ProfileViewModel @Inject constructor(
                     }
                 },
                 onFailure = { error ->
-                    _state.update {
-                        it.copy(
-                            profileBusy = false,
-                            error = error as? AppError ?: AppError(AppErrorKey.UNKNOWN, error.message),
-                        )
-                    }
+                    showProfilePublic(!isPublic)
+                    _state.update { it.copy(profileBusy = false, error = error.toAppError()) }
                 },
             )
         }
     }
+
+    private fun showProfilePublic(isPublic: Boolean) = _state.update { current ->
+        current.copy(context = current.context?.let { it.copy(profile = it.profile.copy(isProfilePublic = isPublic)) })
+    }
+
+    private fun Throwable.toAppError() = this as? AppError ?: AppError(AppErrorKey.UNKNOWN, message)
 
     fun logout() {
         if (_state.value.loggingOut) return

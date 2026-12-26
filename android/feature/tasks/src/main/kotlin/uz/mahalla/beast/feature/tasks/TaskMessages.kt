@@ -20,6 +20,7 @@ import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBSecondaryButton
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
+import uz.mahalla.beast.core.ui.Rewards
 import uz.mahalla.beast.domain.model.TaskSubmitResult
 
 internal val TasksUiState.hasMessages: Boolean

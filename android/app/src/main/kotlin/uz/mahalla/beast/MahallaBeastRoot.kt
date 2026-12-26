@@ -11,13 +11,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
@@ -39,11 +34,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import uz.mahalla.beast.core.designsystem.art.BackdropVariant
-import uz.mahalla.beast.core.designsystem.art.MahallaBackdrop
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
-import uz.mahalla.beast.core.designsystem.theme.DisplayFont
-import uz.mahalla.beast.core.designsystem.theme.EyebrowStyle
 import uz.mahalla.beast.core.navigation.MBBottomBar
 import uz.mahalla.beast.core.navigation.MainTab
 import uz.mahalla.beast.core.navigation.Routes
@@ -95,26 +86,8 @@ fun MahallaBeastRoot(viewModel: MainViewModel) {
 
 @Composable
 private fun BrandedLoading() {
-    MahallaBackdrop(variant = BackdropVariant.DAWN, modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Spacer(Modifier.height(120.dp))
-            Text(
-                text = "MAHALLA BEAST",
-                style = EyebrowStyle,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.app_tagline),
-                style = MaterialTheme.typography.headlineSmall.copy(fontFamily = DisplayFont),
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Spacer(Modifier.height(24.dp))
-            MBLoadingState(modifier = Modifier.height(180.dp))
-        }
+    Surface(modifier = Modifier.fillMaxSize()) {
+        MBLoadingState(label = stringResource(R.string.app_tagline))
     }
 }
 

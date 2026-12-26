@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -157,6 +158,15 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 
+    fun retryLocations() {
+        val current = _state.value
+        when (current.locationLevel) {
+            LocationLevel.COUNTRY -> loadCountries()
+            LocationLevel.CITY -> current.selectedCountry?.let(::selectCountry)
+            LocationLevel.DISTRICT -> current.selectedCity?.let(::selectCity)
+        }
+    }
+
     fun selectCountry(country: Country) {
         _state.update {
             it.copy(
@@ -214,6 +224,7 @@ class OnboardingViewModel @Inject constructor(
         }
         searchJob = viewModelScope.launch {
             _state.update { it.copy(searching = true) }
+            delay(SEARCH_DELAY_MILLIS)
             searchDistricts(value).fold(
                 onSuccess = { results -> _state.update { it.copy(searching = false, searchResults = results) } },
                 onFailure = { error ->
@@ -299,6 +310,8 @@ class OnboardingViewModel @Inject constructor(
     }
 
     companion object {
+        /** Waits until the person stops typing, instead of asking the server for every letter. */
+        private const val SEARCH_DELAY_MILLIS = 300L
         const val DISPLAY_NAME_FIELD = "display_name"
         const val USERNAME_FIELD = "username"
     }
