@@ -2,11 +2,14 @@ package uz.mahalla.beast.core.designsystem.art
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -35,10 +38,12 @@ fun MeadowHero(
 ) {
     val extended = MBTheme.extended
     val scenery = outfit.scenery.colors(extended.scenery, extended.isDark)
+    // A meadow with a height of its own ends above the details; a full one goes down to the edge of the screen.
+    val ground = if (height == null) WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp
     CompositionLocalProvider(LocalMBExtendedColors provides extended.copy(scenery = scenery)) {
         Box(modifier = modifier.fillMaxWidth()) {
-            MeadowScene(modifier = Modifier.matchParentSize(), stars = outfit.scenery == SceneryLook.NIGHT)
-            Box(modifier = Modifier.statusBarsPadding().fillMaxWidth().then(if (height != null) Modifier.height(height) else Modifier.navigationBarsPadding().fillMaxHeight())) {
+            MeadowScene(modifier = Modifier.matchParentSize(), stars = outfit.scenery == SceneryLook.NIGHT, scale = scale, ground = ground)
+            Box(modifier = Modifier.statusBarsPadding().fillMaxWidth().then(if (height != null) Modifier.height(height) else Modifier.fillMaxHeight().padding(bottom = ground))) {
                 MBPicture(
                     illustration = MBIllustration.HOUSE,
                     size = scale * 92.dp,

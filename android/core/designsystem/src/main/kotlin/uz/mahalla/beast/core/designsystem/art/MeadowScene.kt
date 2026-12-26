@@ -10,22 +10,27 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.times
 import uz.mahalla.beast.core.designsystem.theme.MBSceneryColors
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 
-/** Sky, two clouds and the green hill the beast sits on. The hill keeps its height whatever the status bar is. */
+/**
+ * Sky, two clouds and the green hill the beast sits on. The hill keeps its height whatever the status bar is, grows with
+ * [scale] together with the house and the tree, and starts [ground] higher when something covers the bottom.
+ */
 @Composable
-fun MeadowScene(modifier: Modifier = Modifier, stars: Boolean = false) {
+fun MeadowScene(modifier: Modifier = Modifier, stars: Boolean = false, scale: Float = 1f, ground: Dp = 0.dp) {
     val colors = MBTheme.extended.scenery
     Spacer(
         modifier = modifier.clipToBounds().drawBehind {
             drawRect(colors.sky)
-            drawClouds(colors, top = size.height - 254.dp.toPx())
+            drawClouds(colors, top = size.height - (ground + scale * 254.dp).toPx())
             if (stars) drawStars()
-            val hillTop = size.height - 104.dp.toPx()
-            drawOval(colors.hillFar, Offset(-size.width * 0.3f, hillTop), Size(size.width * 1.6f, 300.dp.toPx()))
-            drawOval(colors.hillNear, Offset(-size.width * 0.64f, hillTop + 38.dp.toPx()), Size(size.width * 1.33f, 260.dp.toPx()))
+            val hillTop = size.height - (ground + scale * 104.dp).toPx()
+            drawOval(colors.hillFar, Offset(-size.width * 0.3f, hillTop), Size(size.width * 1.6f, (ground + scale * 300.dp).toPx()))
+            drawOval(colors.hillNear, Offset(-size.width * 0.64f, hillTop + (scale * 38.dp).toPx()), Size(size.width * 1.33f, (ground + scale * 260.dp).toPx()))
         },
     )
 }
