@@ -3,6 +3,17 @@ package uz.mahalla.beast.core.designsystem.theme
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
+/** Colors of the illustrated courtyard behind the beast. */
+data class MBSceneryColors(
+    val sky: Color,
+    val sun: Color,
+    val domes: Color,
+    val wall: Color,
+    val arches: Color,
+    val hillFar: Color,
+    val hillNear: Color,
+)
+
 data class MBExtendedColors(
     val heroStart: Color,
     val heroEnd: Color,
@@ -15,6 +26,7 @@ data class MBExtendedColors(
     val backdropFar: Color,
     val backdropMid: Color,
     val backdropNear: Color,
+    val scenery: MBSceneryColors,
     val rarityCommon: Color,
     val rarityRare: Color,
     val rarityEpic: Color,
@@ -31,17 +43,26 @@ data class MBExtendedColors(
 )
 
 val LightExtendedColors = MBExtendedColors(
-    heroStart = Color(0xFFF3E9D2),
-    heroEnd = Color(0xFFD9EBE2),
+    heroStart = Color(0xFFDCEFE9),
+    heroEnd = Color(0xFFD9EEEA),
     gold = Color(0xFFD89B2E),
     goldSoft = Color(0xFFF6E3BC),
     clay = Color(0xFFB65A3C),
     jade = Color(0xFF3F7D5B),
     sky = Color(0xFF3E8FA3),
     glow = Color(0xFF7CC9B4),
-    backdropFar = Color(0xFFE8E0CE),
-    backdropMid = Color(0xFFD5E3D7),
-    backdropNear = Color(0xFFC7D9CB),
+    backdropFar = Color(0xFFD6E8E0),
+    backdropMid = Color(0xFFC6DFD6),
+    backdropNear = Color(0xFFB9D6C6),
+    scenery = MBSceneryColors(
+        sky = Color(0xFFDCEFE9),
+        sun = Color(0xFFF7DFA6),
+        domes = Color(0xFFC6DFD6),
+        wall = Color(0xFFAFD0C3),
+        arches = Color(0xFF93BEAE),
+        hillFar = Color(0xFFA9CBA4),
+        hillNear = Color(0xFF7FB08F),
+    ),
     rarityCommon = Color(0xFF8C9A8F),
     rarityRare = Color(0xFF3E8FA3),
     rarityEpic = Color(0xFF7C5BB8),
@@ -69,6 +90,15 @@ val DarkExtendedColors = MBExtendedColors(
     backdropFar = Color(0xFF14201C),
     backdropMid = Color(0xFF1A2B26),
     backdropNear = Color(0xFF20362F),
+    scenery = MBSceneryColors(
+        sky = Color(0xFF14262A),
+        sun = Color(0xFFE9DDB4),
+        domes = Color(0xFF1B3435),
+        wall = Color(0xFF21403D),
+        arches = Color(0xFF18302F),
+        hillFar = Color(0xFF1C3A30),
+        hillNear = Color(0xFF24493A),
+    ),
     rarityCommon = Color(0xFF9AA8A0),
     rarityRare = Color(0xFF7BC4D6),
     rarityEpic = Color(0xFFB99AE8),

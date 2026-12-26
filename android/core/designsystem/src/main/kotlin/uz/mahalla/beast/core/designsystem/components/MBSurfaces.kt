@@ -1,13 +1,12 @@
 ﻿package uz.mahalla.beast.core.designsystem.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -32,19 +32,32 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.designsystem.theme.EyebrowStyle
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
+import uz.mahalla.beast.core.designsystem.theme.MBShape
+import uz.mahalla.beast.core.designsystem.theme.MBSize
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 
@@ -106,9 +119,8 @@ fun MBSectionHeader(
     val extended = MBTheme.extended
     Row(
         modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Bottom,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).alignBy(LastBaseline)) {
             if (eyebrow != null) {
                 Text(
                     text = eyebrow.uppercase(),
@@ -124,7 +136,12 @@ fun MBSectionHeader(
             )
         }
         if (actionText != null && onAction != null) {
-            MBTextButton(text = actionText, onClick = onAction, color = accent ?: colors.primary)
+            MBTextButton(
+                text = actionText,
+                onClick = onAction,
+                color = accent ?: colors.primary,
+                modifier = Modifier.alignBy(LastBaseline),
+            )
         }
     }
 }
@@ -140,7 +157,6 @@ fun MBTag(
         modifier = modifier
             .clip(RoundedCornerShape(50))
             .background(color.copy(alpha = 0.14f))
-            .border(1.dp, color.copy(alpha = 0.28f), RoundedCornerShape(50))
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -166,35 +182,49 @@ fun MBTag(
 fun MBProgressBar(
     progress: Float,
     modifier: Modifier = Modifier,
-    height: Dp = 10.dp,
+    height: Dp = MBSize.progress,
     colors: List<Color>? = null,
     trackColor: Color? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val extended = MBTheme.extended
-    val animated by animateFloatAsState(
-        targetValue = progress.coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 700, easing = FastOutSlowInEasing),
-        label = "mb-progress",
-    )
-    val brush = Brush.horizontalGradient(
-        colors ?: listOf(extended.jade, scheme.primary, extended.glow),
-    )
-    Box(
+    val reduceMotion = MBTheme.reduceMotion
+    val target = progress.coerceIn(0f, 1f)
+    // The bar fills up once, when it first appears; scrolling back to it does not replay that.
+    var shown by rememberSaveable { mutableStateOf(reduceMotion) }
+    val filled = remember { Animatable(if (shown) target else 0f) }
+    LaunchedEffect(target) {
+        shown = true
+        if (reduceMotion) {
+            filled.snapTo(target)
+        } else {
+            filled.animateTo(target, tween(durationMillis = 700, easing = FastOutSlowInEasing))
+        }
+    }
+    val brush = when {
+        colors == null -> SolidColor(scheme.primary)
+        colors.size == 1 -> SolidColor(colors.single())
+        else -> Brush.horizontalGradient(colors)
+    }
+    val track = trackColor ?: scheme.surfaceContainerHighest
+    Spacer(
         modifier = modifier
+            .progressSemantics(target)
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(50))
-            .background(trackColor ?: scheme.surfaceContainerHighest),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(animated)
-                .height(height)
-                .clip(RoundedCornerShape(50))
-                .background(brush),
-        )
-    }
+            .drawBehind {
+                val radius = CornerRadius(size.height / 2f)
+                drawRoundRect(track, cornerRadius = radius)
+                val width = size.width * filled.value
+                if (width > 0f) {
+                    drawRoundRect(
+                        brush = brush,
+                        topLeft = Offset.Zero,
+                        size = Size(width.coerceAtLeast(size.height), size.height),
+                        cornerRadius = radius,
+                    )
+                }
+            },
+    )
 }
 
 @Composable
@@ -223,10 +253,10 @@ fun MBStatBlock(
 @Composable
 fun MBPanel(
     modifier: Modifier = Modifier,
-    shape: RoundedCornerShape = RoundedCornerShape(26.dp),
+    shape: RoundedCornerShape = MBShape.card,
     color: Color? = null,
     borderColor: Color? = null,
-    contentPadding: Dp = 18.dp,
+    contentPadding: Dp = MBSpacing.lg,
     content: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -234,7 +264,7 @@ fun MBPanel(
         modifier = modifier
             .clip(shape)
             .background(color ?: colors.surfaceContainerLow)
-            .border(1.dp, borderColor ?: colors.outlineVariant, shape),
+            .then(if (borderColor != null) Modifier.border(1.dp, borderColor, shape) else Modifier),
     ) {
         Box(modifier = Modifier.padding(contentPadding)) {
             content()
@@ -432,7 +462,7 @@ fun MBClickableRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(MBShape.control)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -444,7 +474,7 @@ fun MBClickableRow(
 fun MBInlineBadge(text: String, color: Color, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(MBShape.tag)
             .background(color.copy(alpha = 0.15f))
             .padding(horizontal = 8.dp, vertical = 3.dp),
     ) {

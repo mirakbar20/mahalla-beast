@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -40,7 +39,7 @@ fun BeastArt(
     val reduceMotion = MBTheme.reduceMotion
     val transition = rememberInfiniteTransition(label = "beast-art")
 
-    val breath by transition.animateFloat(
+    val breath = transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -49,7 +48,7 @@ fun BeastArt(
         ),
         label = "breath",
     )
-    val blink by transition.animateFloat(
+    val blink = transition.animateFloat(
         initialValue = 1f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -64,7 +63,7 @@ fun BeastArt(
         ),
         label = "blink",
     )
-    val sway by transition.animateFloat(
+    val sway = transition.animateFloat(
         initialValue = -1f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -97,10 +96,6 @@ fun BeastArt(
         )
     }
 
-    val bounceValue = bounce.value
-    val bob = (breath - 0.5f) * if (reduceMotion) 1.2f else 5.5f
-    val lift = -sin(bounceValue * PI).toFloat() * 18f
-
     Box(
         modifier = modifier
             .size(width = width, height = height)
@@ -116,12 +111,18 @@ fun BeastArt(
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
             val side = minOf(size.width, size.height)
-            val center = Offset(size.width / 2f, size.height * 0.54f)
             val designScale = side / 300f
+            // Animation values are read here, so a frame only redraws the beast and never recomposes the screen.
+            val bounceValue = bounce.value
+            val bob = (breath.value - 0.5f) * if (reduceMotion) 1.2f else 5.5f
+            val lift = -sin(bounceValue * PI).toFloat() * 18f
+            // Every stage and size stands on the same ground line.
+            val feet = if (spec.stage == BeastArtStage.EGG) EGG_BOTTOM * designScale else BEAST_BOTTOM * beastUnit(spec, designScale)
+            val center = Offset(size.width / 2f, size.height * GROUND_LINE - feet)
             val state = BeastFrameState(
-                breath = breath.lerp(0f, 1f),
-                blink = if (reduceMotion) 1f else blink,
-                sway = if (reduceMotion) 0f else sway,
+                breath = breath.value,
+                blink = if (reduceMotion) 1f else blink.value,
+                sway = if (reduceMotion) 0f else sway.value,
                 bounce = bounceValue,
                 bob = bob * designScale,
                 lift = lift * designScale,
@@ -164,4 +165,9 @@ internal data class BeastFrameState(
     val lift: Float,
 )
 
-private fun Float.lerp(a: Float, b: Float): Float = a + (b - a) * this
+/** Share of the canvas height where the feet stand. */
+const val GROUND_LINE = 0.94f
+
+/** Distance from the drawing center to the lowest point, in drawing units. */
+private const val EGG_BOTTOM = 102f
+private const val BEAST_BOTTOM = 118f

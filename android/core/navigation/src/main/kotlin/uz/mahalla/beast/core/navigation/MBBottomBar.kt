@@ -4,7 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 
 @Composable
@@ -42,7 +41,7 @@ fun MBBottomBar(
 ) {
     val scheme = MaterialTheme.colorScheme
     val extended = MBTheme.extended
-    val shape = RoundedCornerShape(30.dp)
+    val shape = MBShape.card
 
     Box(
         modifier = modifier
@@ -57,12 +56,11 @@ fun MBBottomBar(
                 .shadow(
                     elevation = 14.dp,
                     shape = shape,
-                    ambientColor = Color.Black.copy(alpha = 0.18f),
-                    spotColor = Color.Black.copy(alpha = 0.22f),
+                    ambientColor = Color.Black.copy(alpha = 0.10f),
+                    spotColor = Color.Black.copy(alpha = 0.12f),
                 )
                 .clip(shape)
-                .background(scheme.surfaceContainerLowest.copy(alpha = 0.97f))
-                .border(1.dp, scheme.outlineVariant, shape)
+                .background(scheme.surfaceContainerLowest)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceEvenly,
@@ -108,7 +106,7 @@ private fun BottomBarItem(
         modifier = modifier
             .padding(horizontal = 3.dp)
             .height(48.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(MBShape.control)
             .background(background)
             .clickable(
                 interactionSource = interactionSource,

@@ -41,7 +41,7 @@ internal fun DrawScope.drawEgg(
     // shadow
     drawOval(
         color = Color.Black.copy(alpha = 0.15f),
-        topLeft = canvas.o(150f - 64f, 266f - 11f),
+        topLeft = canvas.o(150f - 64f, 251f - 11f),
         size = Size(canvas.u(128f), canvas.u(22f)),
     )
 
@@ -173,13 +173,8 @@ internal fun DrawScope.drawEgg(
     }
 }
 
-internal fun DrawScope.drawBeast(
-    spec: BeastArtSpec,
-    palette: BeastPalette,
-    center: Offset,
-    scale: Float,
-    state: BeastFrameState,
-) {
+/** Size of one drawing unit: beasts grow with their stage and differ by their DNA. */
+internal fun beastUnit(spec: BeastArtSpec, scale: Float): Float {
     val stageFactor = when (spec.stage) {
         BeastArtStage.EGG -> 1f
         BeastArtStage.BABY -> 0.78f
@@ -187,7 +182,17 @@ internal fun DrawScope.drawBeast(
         BeastArtStage.ADULT -> 0.95f
         BeastArtStage.ADVANCED -> 1.0f
     }
-    val unit = scale * stageFactor * spec.size.coerceIn(0.7f, 1.3f)
+    return scale * stageFactor * spec.size.coerceIn(0.7f, 1.3f)
+}
+
+internal fun DrawScope.drawBeast(
+    spec: BeastArtSpec,
+    palette: BeastPalette,
+    center: Offset,
+    scale: Float,
+    state: BeastFrameState,
+) {
+    val unit = beastUnit(spec, scale)
     val canvas = BeastCanvas(this, center, unit, state.bob, state.lift)
 
     val primary = palette.primary

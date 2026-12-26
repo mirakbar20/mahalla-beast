@@ -1,17 +1,34 @@
 package uz.mahalla.beast.core.designsystem.theme
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
+/** The only corner radii of the app. */
+object MBRadius {
+    val tag = 8.dp
+    val control = 16.dp
+    val card = 24.dp
+}
+
+object MBShape {
+    val tag = RoundedCornerShape(MBRadius.tag)
+    val control = RoundedCornerShape(MBRadius.control)
+    val card = RoundedCornerShape(MBRadius.card)
+    val sheet = RoundedCornerShape(topStart = MBRadius.card, topEnd = MBRadius.card)
+    val pill = CircleShape
+}
+
 val MBShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    extraSmall = MBShape.tag,
+    small = MBShape.tag,
+    medium = MBShape.control,
+    large = MBShape.card,
+    extraLarge = MBShape.card,
 )
 
+/** The only gaps of the app. */
 object MBSpacing {
     val xxs = 4.dp
     val xs = 8.dp
@@ -20,10 +37,20 @@ object MBSpacing {
     val lg = 20.dp
     val xl = 28.dp
     val xxl = 40.dp
-    val xxxl = 56.dp
+}
+
+object MBSize {
+    val button = 56.dp
+    val touch = 48.dp
+    val icon = 24.dp
+    val iconSmall = 20.dp
+    val progress = 8.dp
 }
 
 object MBScreen {
     val horizontal = 20.dp
     val bottomBarHeight = 68.dp
+
+    /** Bottom padding that lets the last item scroll clear of the floating bottom bar. */
+    val bottomBarClearance = 112.dp
 }

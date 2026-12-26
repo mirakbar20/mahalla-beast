@@ -1,6 +1,7 @@
 package uz.mahalla.beast.core.designsystem.art
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,9 +14,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 enum class BackdropVariant { DAWN, DUSK, PAPER, NIGHT }
 
@@ -27,7 +25,11 @@ fun MahallaBackdrop(
 ) {
     val extended = MBTheme.extended
     val scheme = MBTheme.colorScheme
-    val calm = MBTheme.reduceMotion
+    if (variant == BackdropVariant.PAPER) {
+        // Lists and forms sit on a calm page; the illustration is for hero screens only.
+        Box(modifier = modifier.background(scheme.background), content = content)
+        return
+    }
     val topColor: Color
     val bottomColor: Color
     val farColor: Color
@@ -36,8 +38,8 @@ fun MahallaBackdrop(
     val accentColor: Color
     when (variant) {
         BackdropVariant.DAWN -> {
-            topColor = if (extended.isDark) Color(0xFF1B2B2B) else Color(0xFFF7EBD2)
-            bottomColor = if (extended.isDark) Color(0xFF10201C) else Color(0xFFE3EDE2)
+            topColor = if (extended.isDark) Color(0xFF1B2B2B) else extended.scenery.sky
+            bottomColor = if (extended.isDark) Color(0xFF10201C) else scheme.background
             farColor = extended.backdropFar
             midColor = extended.backdropMid
             nearColor = extended.backdropNear
@@ -45,8 +47,8 @@ fun MahallaBackdrop(
         }
 
         BackdropVariant.DUSK -> {
-            topColor = if (extended.isDark) Color(0xFF181F2C) else Color(0xFFF1DFD2)
-            bottomColor = if (extended.isDark) Color(0xFF101916) else Color(0xFFE4E8DC)
+            topColor = if (extended.isDark) Color(0xFF181F2C) else extended.scenery.sky
+            bottomColor = if (extended.isDark) Color(0xFF101916) else scheme.background
             farColor = extended.backdropMid
             midColor = extended.backdropNear
             nearColor = extended.jade
@@ -62,14 +64,7 @@ fun MahallaBackdrop(
             accentColor = extended.gold
         }
 
-        BackdropVariant.PAPER -> {
-            topColor = scheme.background
-            bottomColor = scheme.surfaceContainer
-            farColor = extended.backdropFar
-            midColor = extended.backdropMid
-            nearColor = extended.backdropNear
-            accentColor = extended.gold
-        }
+        BackdropVariant.PAPER -> return
     }
 
     Box(modifier = modifier) {
@@ -200,20 +195,6 @@ fun MahallaBackdrop(
                 close()
             }
             drawPath(ground, nearColor.copy(alpha = 0.5f))
-
-            // floating dust / stars
-            val phase = if (calm) 0.4f else ((System.nanoTime() % 1_000_000_000L) / 1_000_000_000f)
-            for (i in 0..11) {
-                val angle = i * 0.53f + phase * 0.25f
-                val x = (w * (0.08f + (i * 137 % 100) / 140f)) % w
-                val y = h * (0.18f + (i * 53 % 100) / 320f) + sin(angle) * h * 0.012f
-                val radius = (1.4f + (i % 3) * 0.8f)
-                drawCircle(
-                    color = accentColor.copy(alpha = 0.22f + 0.14f * sin(angle * 1.7f)),
-                    radius = radius,
-                    center = Offset(x, y),
-                )
-            }
         }
         content()
     }
