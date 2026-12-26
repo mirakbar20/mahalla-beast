@@ -43,4 +43,5 @@
     <string name="tasks_health_permission_denied">Step access is required to confirm this task. Allow reading steps in Health Connect.</string>
     <string name="tasks_health_not_enough">Not enough steps yet: %1$d of %2$d. Walk a little more and try again.</string>
     <string name="tasks_kind">%1$s, %2$s</string>
+    <string name="tasks_from_cache">No connection. These are the last saved tasks.</string>
 </resources>

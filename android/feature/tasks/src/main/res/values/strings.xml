@@ -43,4 +43,5 @@
     <string name="tasks_health_permission_denied">Без доступа к шагам задание нельзя подтвердить. Разрешите чтение шагов в Health Connect.</string>
     <string name="tasks_health_not_enough">Пока недостаточно шагов: %1$d из %2$d. Пройдите ещё немного и попробуйте снова.</string>
     <string name="tasks_kind">%1$s, %2$s</string>
+    <string name="tasks_from_cache">Нет связи. Показаны последние сохранённые задания.</string>
 </resources>

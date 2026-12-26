@@ -25,6 +25,7 @@ import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
+import uz.mahalla.beast.core.designsystem.components.MBPullToRefresh
 import uz.mahalla.beast.core.designsystem.components.MBTopBar
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
@@ -72,29 +73,31 @@ internal fun EventsContent(state: EventsUiState, actions: EventsActions) {
             )
         }
         when {
-            state.events.isNotEmpty() -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = MBScreen.horizontal, vertical = MBSpacing.sm),
-                verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
-            ) {
-                val message = state.infoRes
-                if (message != null) {
-                    item(key = "info") { Notice(stringResource(message), MBNoticeTone.SUCCESS, actions.dismissMessages) }
-                }
-                if (error != null) {
-                    item(key = "error") {
-                        Notice(error.userMessage(LocalContext.current), MBNoticeTone.ERROR, actions.dismissMessages)
+            state.events.isNotEmpty() -> MBPullToRefresh(state.refreshing, actions.refresh) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = MBScreen.horizontal, vertical = MBSpacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
+                ) {
+                    val message = state.infoRes
+                    if (message != null) {
+                        item(key = "info") { Notice(stringResource(message), MBNoticeTone.SUCCESS, actions.dismissMessages) }
                     }
-                }
-                items(state.events, key = { it.id }) { event ->
-                    EventCard(
-                        event = event,
-                        language = state.language,
-                        busy = state.busyEventId == event.id,
-                        enabled = state.busyEventId == null,
-                        onJoin = { actions.join(event) },
-                        onClaim = { actions.claim(event) },
-                    )
+                    if (error != null) {
+                        item(key = "error") {
+                            Notice(error.userMessage(LocalContext.current), MBNoticeTone.ERROR, actions.dismissMessages)
+                        }
+                    }
+                    items(state.events, key = { it.id }) { event ->
+                        EventCard(
+                            event = event,
+                            language = state.language,
+                            busy = state.busyEventId == event.id,
+                            enabled = state.busyEventId == null,
+                            onJoin = { actions.join(event) },
+                            onClaim = { actions.claim(event) },
+                        )
+                    }
                 }
             }
             state.loading -> MBLoadingState(label = stringResource(R.string.events_loading))

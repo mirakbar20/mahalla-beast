@@ -12,7 +12,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.AppErrorKey
-import uz.mahalla.beast.core.common.LanguageManager
 import uz.mahalla.beast.domain.model.GraphicsMode
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.MyContext
@@ -49,7 +48,6 @@ class ProfileViewModel @Inject constructor(
     private val updateProfile: UpdateProfileUseCase,
     private val signOutUseCase: SignOutUseCase,
     private val preferences: PreferencesRepository,
-    private val languageManager: LanguageManager,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileUiState())
@@ -112,7 +110,6 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun setLanguage(language: Language) {
-        languageManager.apply(language.code)
         viewModelScope.launch { preferences.setLanguage(language) }
         applySettings { it.copy(language = language) }
     }

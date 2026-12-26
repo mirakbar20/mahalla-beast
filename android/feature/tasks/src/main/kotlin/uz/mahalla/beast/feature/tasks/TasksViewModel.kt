@@ -1,6 +1,7 @@
 package uz.mahalla.beast.feature.tasks
 
 import android.content.Context
+import androidx.annotation.StringRes
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,8 +42,9 @@ data class TasksUiState(
     val submittingTaskId: String? = null,
     val lastResult: TaskSubmitResult? = null,
     val error: AppError? = null,
-    val infoRes: Int? = null,
-    val infoText: String? = null,
+    val info: TasksInfo? = null,
+    /** The tasks are the last known ones: the server could not be reached. */
+    val fromCache: Boolean = false,
     val pendingCount: Int = 0,
     val rejectedCount: Int = 0,
 ) {
@@ -51,6 +53,9 @@ data class TasksUiState(
             .filter { selectedCategory == null || it.category == selectedCategory }
             .sortedWith(compareBy<Task> { statusOrder(it) }.thenBy { it.scope.ordinal })
 }
+
+/** A message for the screen, which knows the language the user reads. */
+data class TasksInfo(@StringRes val text: Int, val args: List<Any> = emptyList())
 
 private fun statusOrder(task: Task): Int = when (task.userState.status) {
     uz.mahalla.beast.domain.model.TaskPeriodStatus.AVAILABLE -> 0
@@ -112,7 +117,13 @@ class TasksViewModel @Inject constructor(
                 return@launch
             }
             _state.update { it.copy(districtId = district.id) }
-            fetchFeed(district.id, force = true)
+            // The last known tasks at once, the current ones right after.
+            fetchFeed(district.id, force = false)
+            if (_state.value.fromCache) {
+                _state.update { it.copy(refreshing = true) }
+                fetchFeed(district.id, force = true)
+                _state.update { it.copy(refreshing = false) }
+            }
         }
     }
 
@@ -132,7 +143,8 @@ class TasksViewModel @Inject constructor(
                 _state.update {
                     it.copy(
                         loading = false,
-                        tasks = feed.tasks,
+                        tasks = feed.value.tasks,
+                        fromCache = feed.fromCache,
                         error = null,
                     )
                 }
@@ -193,7 +205,7 @@ class TasksViewModel @Inject constructor(
                 _state.update {
                     it.copy(
                         submittingTaskId = null,
-                        infoText = context.getString(R.string.tasks_health_not_enough, steps, task.targetValue),
+                        info = TasksInfo(R.string.tasks_health_not_enough, listOf(steps, task.targetValue)),
                     )
                 }
                 return@launchSubmit null
@@ -217,8 +229,7 @@ class TasksViewModel @Inject constructor(
                 it.copy(
                     submittingTaskId = task.id,
                     error = null,
-                    infoRes = null,
-                    infoText = null,
+                    info = null,
                     lastResult = null,
                 )
             }
@@ -269,8 +280,9 @@ class TasksViewModel @Inject constructor(
         _state.update {
             it.copy(
                 error = null,
-                infoText = null,
-                infoRes = if (updateRequired) R.string.tasks_health_update_required else R.string.tasks_health_unavailable,
+                info = TasksInfo(
+                    if (updateRequired) R.string.tasks_health_update_required else R.string.tasks_health_unavailable,
+                ),
             )
         }
     }
@@ -279,8 +291,7 @@ class TasksViewModel @Inject constructor(
         _state.update {
             it.copy(
                 error = null,
-                infoText = null,
-                infoRes = R.string.tasks_health_permission_denied,
+                info = TasksInfo(R.string.tasks_health_permission_denied),
             )
         }
     }
@@ -290,5 +301,5 @@ class TasksViewModel @Inject constructor(
     }
 
     fun dismissResult() = _state.update { it.copy(lastResult = null) }
-    fun dismissMessages() = _state.update { it.copy(error = null, infoRes = null, infoText = null) }
+    fun dismissMessages() = _state.update { it.copy(error = null, info = null) }
 }

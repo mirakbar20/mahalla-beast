@@ -24,9 +24,11 @@ import uz.mahalla.beast.core.network.dto.TaskSubmitResultDto
 import uz.mahalla.beast.core.network.safeSupabaseCall
 import uz.mahalla.beast.core.network.toAppError
 import uz.mahalla.beast.data.mapper.toDomain
+import uz.mahalla.beast.data.session.CONNECTION_ERRORS
 import uz.mahalla.beast.data.sync.PendingProofStore
 import uz.mahalla.beast.data.sync.PendingSyncScheduler
 import uz.mahalla.beast.domain.model.BeastStage
+import uz.mahalla.beast.domain.model.CachedValue
 import uz.mahalla.beast.domain.model.PendingSyncResult
 import uz.mahalla.beast.domain.model.SubmissionStatus
 import uz.mahalla.beast.domain.model.TaskFeed
@@ -52,11 +54,11 @@ class TaskRepositoryImpl @Inject constructor(
 
     private val syncMutex = Mutex()
 
-    override suspend fun getFeed(districtId: String, forceRefresh: Boolean): Result<TaskFeed> {
-        val cached = taskFeedDao.get(districtId)
-        if (!forceRefresh && cached != null) {
-            decodeFeed(cached.payload)?.let { return Result.success(it) }
+    override suspend fun getFeed(districtId: String, forceRefresh: Boolean): Result<CachedValue<TaskFeed>> {
+        val cached = taskFeedDao.get(districtId)?.let { entity ->
+            decodeFeed(entity.payload)?.let { CachedValue(it, fromCache = true, Instant.ofEpochMilli(entity.updatedAt)) }
         }
+        if (!forceRefresh && cached != null) return Result.success(cached)
         return safeSupabaseCall {
             val raw = gateway.rpcRaw(
                 "get_tasks_feed",
@@ -70,14 +72,8 @@ class TaskRepositoryImpl @Inject constructor(
                     updatedAt = System.currentTimeMillis(),
                 ),
             )
-            feed
-        }.fold(
-            onSuccess = { Result.success(it) },
-            onFailure = { error ->
-                val fallback = cached?.let { decodeFeed(it.payload) }
-                if (fallback != null) Result.success(fallback) else Result.failure(error)
-            },
-        )
+            CachedValue(feed, fromCache = false, Instant.now())
+        }.recoverCatching { error -> cached ?: throw error }
     }
 
     override suspend fun submitTask(
@@ -134,7 +130,7 @@ class TaskRepositoryImpl @Inject constructor(
         queue: suspend (userId: String) -> TaskSubmitResult,
     ): Result<TaskSubmitResult> {
         val error = exceptionOrNull() ?: return this
-        if (error.toAppError().key !in WAIT_FOR_CONNECTION) return this
+        if (error.toAppError().key !in CONNECTION_ERRORS) return this
         val userId = gateway.currentUserId() ?: return this
         return safeSupabaseCall { queue(userId) }
     }
@@ -202,7 +198,7 @@ class TaskRepositoryImpl @Inject constructor(
                     result = result.copy(sent = result.sent + 1)
                 }
 
-                error.key in WAIT_FOR_CONNECTION || error.key == AppErrorKey.RATE_LIMITED ->
+                error.key in CONNECTION_ERRORS || error.key == AppErrorKey.RATE_LIMITED ->
                     return@withLock result.copy(retryLater = true)
 
                 // Already counted by the server for this period, so there is nothing to tell the user.
@@ -251,9 +247,6 @@ class TaskRepositoryImpl @Inject constructor(
 
     private companion object {
         const val MAX_ATTEMPTS = 5
-
-        /** UNAUTHORIZED is here because an offline device cannot refresh an expired token. */
-        val WAIT_FOR_CONNECTION = setOf(AppErrorKey.NETWORK, AppErrorKey.TIMEOUT, AppErrorKey.UNAUTHORIZED)
         val MAY_BE_TEMPORARY = setOf(AppErrorKey.SERVER, AppErrorKey.UNKNOWN)
     }
 }

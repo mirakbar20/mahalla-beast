@@ -12,12 +12,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,8 +28,10 @@ import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
+import uz.mahalla.beast.core.designsystem.components.MBPullToRefresh
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
+import uz.mahalla.beast.core.ui.toOutfit
 import uz.mahalla.beast.domain.model.HomeDashboard
 
 @Composable
@@ -56,7 +57,7 @@ fun HomeScreen(
             openEvents = onOpenEvents,
             openShop = onOpenShop,
             refresh = viewModel::pullRefresh,
-            retry = { viewModel.refresh(initial = true) },
+            retry = viewModel::retry,
         ),
     )
 }
@@ -100,18 +101,14 @@ private fun HomeError(message: String, onRetry: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeDashboardContent(state: HomeUiState, dashboard: HomeDashboard, actions: HomeActions) {
-    PullToRefreshBox(
-        isRefreshing = state.refreshing,
-        onRefresh = actions.refresh,
-        modifier = Modifier.fillMaxSize(),
-    ) {
+    MBPullToRefresh(refreshing = state.refreshing, onRefresh = actions.refresh, edgeToEdge = true) {
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             HomeScene(
                 dashboard = dashboard,
                 language = state.language,
+                outfit = remember(state.outfit) { state.outfit.toOutfit() },
                 onOpenBeast = actions.openBeast,
                 onOpenEvents = actions.openEvents,
                 onOpenShop = actions.openShop,

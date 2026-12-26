@@ -35,6 +35,7 @@ import uz.mahalla.beast.core.designsystem.components.MBEmptyState
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
+import uz.mahalla.beast.core.designsystem.components.MBPullToRefresh
 import uz.mahalla.beast.core.designsystem.components.MBScreenTitle
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
@@ -113,54 +114,56 @@ private fun rememberSubmit(viewModel: TasksViewModel): (Task) -> Unit {
 
 @Composable
 internal fun TasksContent(state: TasksUiState, actions: TasksActions) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(top = MBSpacing.sm, bottom = MBSpacing.xl),
-        verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
-    ) {
-        item(key = "title") {
-            MBScreenTitle(stringResource(R.string.tasks_title), Modifier.padding(horizontal = MBScreen.horizontal)) {
-                MBIconCircleButton(
-                    icon = Icons.Rounded.Refresh,
-                    contentDescription = stringResource(R.string.tasks_refresh),
-                    onClick = actions.refresh,
-                )
+    MBPullToRefresh(state.refreshing, actions.refresh, Modifier.statusBarsPadding()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = MBSpacing.sm, bottom = MBSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(MBSpacing.sm),
+        ) {
+            item(key = "title") {
+                MBScreenTitle(stringResource(R.string.tasks_title), Modifier.padding(horizontal = MBScreen.horizontal)) {
+                    MBIconCircleButton(
+                        icon = Icons.Rounded.Refresh,
+                        contentDescription = stringResource(R.string.tasks_refresh),
+                        onClick = actions.refresh,
+                    )
+                }
             }
-        }
-        if (state.hasMessages) {
-            item(key = "messages") { TaskMessages(state, actions, Modifier.padding(horizontal = MBScreen.horizontal)) }
-        }
-        item(key = "categories") { CategoryChips(state.selectedCategory, actions.selectCategory) }
+            if (state.hasMessages) {
+                item(key = "messages") { TaskMessages(state, actions, Modifier.padding(horizontal = MBScreen.horizontal)) }
+            }
+            item(key = "categories") { CategoryChips(state.selectedCategory, actions.selectCategory) }
 
-        val tasks = state.visibleTasks
-        val error = state.error
-        when {
-            tasks.isNotEmpty() -> items(tasks, key = { it.id }) { task ->
-                TaskCard(
-                    task = task,
-                    language = state.language,
-                    submitting = state.submittingTaskId == task.id,
-                    enabled = state.submittingTaskId == null,
-                    onSubmit = { actions.submit(task) },
-                    modifier = Modifier.padding(horizontal = MBScreen.horizontal),
-                )
-            }
-            state.loading && state.tasks.isEmpty() -> item(key = "loading") {
-                MBLoadingState(stringResource(R.string.tasks_loading), Modifier.fillParentMaxHeight(STATE_HEIGHT))
-            }
-            error != null && state.tasks.isEmpty() -> item(key = "error") {
-                MBErrorState(
-                    title = stringResource(R.string.tasks_error_title),
-                    message = error.userMessage(LocalContext.current),
-                    retryText = stringResource(R.string.tasks_retry),
-                    onRetry = actions.retry,
-                )
-            }
-            else -> item(key = "empty") {
-                MBEmptyState(
-                    title = stringResource(R.string.tasks_empty_title),
-                    message = stringResource(R.string.tasks_empty_message),
-                )
+            val tasks = state.visibleTasks
+            val error = state.error
+            when {
+                tasks.isNotEmpty() -> items(tasks, key = { it.id }) { task ->
+                    TaskCard(
+                        task = task,
+                        language = state.language,
+                        submitting = state.submittingTaskId == task.id,
+                        enabled = state.submittingTaskId == null,
+                        onSubmit = { actions.submit(task) },
+                        modifier = Modifier.padding(horizontal = MBScreen.horizontal),
+                    )
+                }
+                state.loading && state.tasks.isEmpty() -> item(key = "loading") {
+                    MBLoadingState(stringResource(R.string.tasks_loading), Modifier.fillParentMaxHeight(STATE_HEIGHT))
+                }
+                error != null && state.tasks.isEmpty() -> item(key = "error") {
+                    MBErrorState(
+                        title = stringResource(R.string.tasks_error_title),
+                        message = error.userMessage(LocalContext.current),
+                        retryText = stringResource(R.string.tasks_retry),
+                        onRetry = actions.retry,
+                    )
+                }
+                else -> item(key = "empty") {
+                    MBEmptyState(
+                        title = stringResource(R.string.tasks_empty_title),
+                        message = stringResource(R.string.tasks_empty_message),
+                    )
+                }
             }
         }
     }

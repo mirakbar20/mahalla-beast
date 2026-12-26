@@ -3,6 +3,7 @@ package uz.mahalla.beast.feature.ranking
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,6 +43,7 @@ class RankingViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(RankingUiState())
     val state: StateFlow<RankingUiState> = _state.asStateFlow()
+    private var loading: Job? = null
 
     init {
         analytics.screen("ranking")
@@ -58,28 +60,28 @@ class RankingViewModel @Inject constructor(
 
     fun selectScope(scope: RankingScope) {
         if (_state.value.scope == scope) return
-        _state.update { it.copy(scope = scope, board = null) }
+        _state.update { it.copy(scope = scope, board = null, refreshing = false) }
         loadRankings()
     }
 
     fun selectPeriod(period: RankingPeriod) {
         if (_state.value.period == period) return
-        _state.update { it.copy(period = period, board = null) }
+        _state.update { it.copy(period = period, board = null, refreshing = false) }
         loadRankings()
     }
 
     fun refresh() {
-        viewModelScope.launch {
-            if (_state.value.refreshing) return@launch
-            _state.update { it.copy(refreshing = true) }
-            loadRankings(keepLoading = true)
-        }
+        if (_state.value.refreshing) return
+        _state.update { it.copy(refreshing = true) }
+        loadRankings()
     }
 
-    private fun loadRankings(keepLoading: Boolean = false) {
-        viewModelScope.launch {
+    /** Only the latest choice counts: an answer for the previous tab must not replace it. */
+    private fun loadRankings() {
+        loading?.cancel()
+        loading = viewModelScope.launch {
             val current = _state.value
-            if (!keepLoading) _state.update { it.copy(loading = it.board == null, error = null) }
+            _state.update { it.copy(loading = it.board == null, error = null) }
             getRankings(
                 scope = current.scope,
                 period = current.period,

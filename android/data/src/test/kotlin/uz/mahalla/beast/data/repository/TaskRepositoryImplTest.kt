@@ -14,6 +14,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,6 +22,8 @@ import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.core.database.PendingSubmissionDao
 import uz.mahalla.beast.core.database.PendingSubmissionEntity
+import uz.mahalla.beast.core.database.TaskFeedCacheEntity
+import uz.mahalla.beast.core.database.TaskFeedDao
 import uz.mahalla.beast.core.network.SupabaseGateway
 import uz.mahalla.beast.data.sync.PendingProofStore
 import uz.mahalla.beast.data.sync.PendingSyncScheduler
@@ -45,6 +48,17 @@ class TaskRepositoryImplTest {
     }
     private val dao = FakePendingDao()
     private val proofs = FakeProofStore()
+    private val feeds = object : TaskFeedDao {
+        var row: TaskFeedCacheEntity? = null
+        override suspend fun get(districtId: String) = row
+        override suspend fun upsert(entity: TaskFeedCacheEntity) {
+            row = entity
+        }
+
+        override suspend fun clear() {
+            row = null
+        }
+    }
     private val upload = object : ProofUploadRepository {
         override suspend fun uploadTaskProof(jpegBytes: ByteArray): Result<String> =
             uploadError?.let { Result.failure(AppError(it)) } ?: Result.success("user-1/photo.jpg")
@@ -55,7 +69,7 @@ class TaskRepositoryImplTest {
             ignoreUnknownKeys = true
             namingStrategy = JsonNamingStrategy.SnakeCase
         },
-        taskFeedDao = mockk(),
+        taskFeedDao = feeds,
         pendingDao = dao,
         proofUpload = upload,
         proofStore = proofs,
@@ -69,6 +83,22 @@ class TaskRepositoryImplTest {
     private suspend fun submitOffline() {
         serverError = AppErrorKey.NETWORK
         assertTrue(repository.submitTask("task-1", null, emptyMap(), "key-1").getOrThrow().pendingSync)
+    }
+
+    @Test
+    fun `saved tasks are marked as saved, and only they survive a lost connection`() = runTest {
+        coEvery { gateway.rpcRaw("get_tasks_feed", any()) } answers {
+            serverError?.let { throw AppError(it) }
+            """{"tasks":[]}"""
+        }
+        serverError = AppErrorKey.NETWORK
+        assertTrue(repository.getFeed("d1", forceRefresh = true).isFailure)
+
+        serverError = null
+        assertFalse(repository.getFeed("d1", forceRefresh = true).getOrThrow().fromCache)
+
+        serverError = AppErrorKey.NETWORK
+        assertTrue(repository.getFeed("d1", forceRefresh = true).getOrThrow().fromCache)
     }
 
     @Test

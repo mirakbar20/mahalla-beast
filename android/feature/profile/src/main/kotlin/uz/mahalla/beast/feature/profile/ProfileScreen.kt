@@ -34,6 +34,7 @@ import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
+import uz.mahalla.beast.core.designsystem.components.MBPullToRefresh
 import uz.mahalla.beast.core.designsystem.components.MBScreenTitle
 import uz.mahalla.beast.core.designsystem.components.MBSecondaryButton
 import uz.mahalla.beast.core.designsystem.components.MBSectionHeader
@@ -96,7 +97,7 @@ internal fun ProfileContent(state: ProfileUiState, actions: ProfileActions) {
     Box(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
         when {
             account != null -> {
-                Account(account, state, actions)
+                MBPullToRefresh(state.refreshing, actions.refresh) { Account(account, state, actions) }
                 ProfileMessages(state, actions.dismissError)
             }
             error != null && !state.loading -> MBErrorState(

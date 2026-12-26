@@ -16,11 +16,14 @@ import uz.mahalla.beast.core.analytics.AnalyticsTracker
 import uz.mahalla.beast.core.common.AppDispatchers
 import uz.mahalla.beast.core.network.SupabaseGateway
 import uz.mahalla.beast.core.network.safeSupabaseCall
+import uz.mahalla.beast.core.network.toAppError
 import uz.mahalla.beast.data.session.AccountCache
+import uz.mahalla.beast.data.session.CONNECTION_ERRORS
 import uz.mahalla.beast.data.session.toAuthSessionStates
 import uz.mahalla.beast.domain.model.AuthSessionState
 import uz.mahalla.beast.domain.model.SignUpOutcome
 import uz.mahalla.beast.domain.repository.AuthRepository
+import uz.mahalla.beast.domain.repository.PushRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -29,6 +32,7 @@ class SupabaseAuthRepository @Inject constructor(
     private val gateway: SupabaseGateway,
     private val analytics: AnalyticsTracker,
     private val accountCache: AccountCache,
+    private val pushRepository: PushRepository,
 ) : AuthRepository {
 
     override val sessionState: Flow<AuthSessionState> = flow {
@@ -104,7 +108,14 @@ class SupabaseAuthRepository @Inject constructor(
     }
 
     override suspend fun signOut(): Result<Unit> = safeSupabaseCall {
-        gateway.requireClient().auth.signOut()
+        val auth = gateway.requireClient().auth
+        // While the session is still valid: afterwards the server would keep sending pushes to this phone.
+        pushRepository.unregisterCurrentToken()
+        safeSupabaseCall { auth.signOut() }.onFailure { error ->
+            // The server could not be told, but leaving the account on this phone must work without a connection.
+            if (error.toAppError().key !in CONNECTION_ERRORS) throw error
+            auth.clearSession()
+        }
         analytics.track(AnalyticsEvents.SIGNED_OUT)
         analytics.reset()
     }

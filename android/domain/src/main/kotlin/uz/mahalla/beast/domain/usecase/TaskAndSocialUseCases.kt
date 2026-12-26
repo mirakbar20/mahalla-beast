@@ -7,6 +7,7 @@ import uz.mahalla.beast.domain.model.RankingBoard
 import uz.mahalla.beast.domain.model.RankingPeriod
 import uz.mahalla.beast.domain.model.RankingScope
 import uz.mahalla.beast.domain.model.TaskFeed
+import uz.mahalla.beast.domain.model.CachedValue
 import uz.mahalla.beast.domain.model.TaskSubmitResult
 import uz.mahalla.beast.domain.model.UserSettings
 import uz.mahalla.beast.domain.repository.RankingRepository
@@ -19,7 +20,7 @@ class UpdateSettingsUseCase @Inject constructor(private val repository: UserRepo
 }
 
 class GetTasksFeedUseCase @Inject constructor(private val repository: TaskRepository) {
-    suspend operator fun invoke(districtId: String, forceRefresh: Boolean = false): Result<TaskFeed> =
+    suspend operator fun invoke(districtId: String, forceRefresh: Boolean = false): Result<CachedValue<TaskFeed>> =
         repository.getFeed(districtId, forceRefresh)
 }
 

@@ -15,13 +15,13 @@ import uz.mahalla.beast.core.analytics.AnalyticsEvents
 import uz.mahalla.beast.core.analytics.AnalyticsTracker
 import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.AppErrorKey
-import uz.mahalla.beast.core.common.LanguageManager
 import uz.mahalla.beast.core.common.Validators
 import uz.mahalla.beast.domain.model.City
 import uz.mahalla.beast.domain.model.Country
 import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.JoinDistrictResult
 import uz.mahalla.beast.domain.model.Language
+import uz.mahalla.beast.domain.model.UserSettings
 import uz.mahalla.beast.domain.repository.PreferencesRepository
 import uz.mahalla.beast.domain.usecase.GetCitiesUseCase
 import uz.mahalla.beast.domain.usecase.GetCountriesUseCase
@@ -30,6 +30,7 @@ import uz.mahalla.beast.domain.usecase.GetMyContextUseCase
 import uz.mahalla.beast.domain.usecase.JoinDistrictUseCase
 import uz.mahalla.beast.domain.usecase.SearchDistrictsUseCase
 import uz.mahalla.beast.domain.usecase.UpdateProfileUseCase
+import uz.mahalla.beast.domain.usecase.UpdateSettingsUseCase
 import javax.inject.Inject
 
 enum class OnboardingStep { LANGUAGE, PROFILE, LOCATION, DISTRICT }
@@ -69,19 +70,21 @@ class OnboardingViewModel @Inject constructor(
     private val updateProfile: UpdateProfileUseCase,
     private val joinDistrict: JoinDistrictUseCase,
     private val preferences: PreferencesRepository,
-    private val languageManager: LanguageManager,
+    private val updateSettings: UpdateSettingsUseCase,
     private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(OnboardingUiState())
     val state: StateFlow<OnboardingUiState> = _state.asStateFlow()
     private var searchJob: Job? = null
+    private var settings = UserSettings()
 
     init {
         viewModelScope.launch {
             val storedLanguage = preferences.language.first()
             _state.update { it.copy(language = storedLanguage, displayName = it.displayName) }
             runCatching { getMyContext() }.getOrNull()?.onSuccess { context ->
+                settings = context.settings
                 _state.update {
                     it.copy(
                         displayName = context.profile.displayName.takeUnless { name -> name == context.profile.username } ?: "",
@@ -93,7 +96,6 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun selectLanguage(language: Language) {
-        languageManager.apply(language.code)
         viewModelScope.launch { preferences.setLanguage(language) }
         _state.update { it.copy(language = language) }
     }
@@ -122,7 +124,7 @@ class OnboardingViewModel @Inject constructor(
         }
         viewModelScope.launch {
             _state.update { it.copy(submitting = true, error = null, fieldErrors = emptyMap()) }
-            updateProfile(username = current.username, displayName = current.displayName.trim()).fold(
+            saveProfile(current).fold(
                 onSuccess = {
                     _state.update { it.copy(submitting = false, step = OnboardingStep.LOCATION) }
                     if (_state.value.countries.isEmpty()) loadCountries() else Unit
@@ -142,6 +144,13 @@ class OnboardingViewModel @Inject constructor(
                 },
             )
         }
+    }
+
+    /** The server keeps the language as well: other phones and pushes take it from there. */
+    private suspend fun saveProfile(current: OnboardingUiState): Result<Unit> {
+        updateProfile(username = current.username, displayName = current.displayName.trim())
+            .onFailure { return Result.failure(it) }
+        return updateSettings(settings.copy(language = current.language)).map { }
     }
 
     fun loadCountries() {

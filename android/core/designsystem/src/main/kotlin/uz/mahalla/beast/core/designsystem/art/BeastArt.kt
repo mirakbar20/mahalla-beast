@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -52,6 +53,7 @@ private const val GROUND = 0.915f
 private const val FEET_CENTER = 0.49f
 private const val EXCITED_MS = 900L
 private const val BLINK_MS = 110L
+private val EmeraldAura = listOf(Color(0xE65CFFB0), Color(0x665CFFB0), Color(0x005CFFB0))
 
 /**
  * The district beast (or its egg): a rendered picture that breathes, blinks and hops when [reactionKey] grows.
@@ -65,6 +67,7 @@ fun BeastArt(
     reactionKey: Int = 0,
     width: Dp = 280.dp,
     height: Dp = 300.dp,
+    outfit: Outfit = Outfit.None,
     onTap: (() -> Unit)? = null,
 ) {
     val reduceMotion = MBTheme.reduceMotion
@@ -72,6 +75,11 @@ fun BeastArt(
     val side = minOf(width, height)
     val portrait = spec.portrait()
     val still = rememberPicture(if (isEgg) eggPicture(eggProgress) else portrait.forMood(spec.mood), side)
+
+    val worn = remember(outfit, portrait, isEgg) { if (isEgg) null else outfit.pictures(portrait) }
+    val behind = worn?.behind?.let { rememberPicture(it, side) }
+    val fur = worn?.fur?.let { rememberPicture(if (spec.mood == BeastArtMood.EXCITED) it.excited else it.calm, side) }
+    val front = worn?.front.orEmpty().map { id -> key(id) { rememberPicture(id, side) } }
 
     val hop = remember { Animatable(0f) }
     var excited by remember { mutableStateOf(false) }
@@ -94,6 +102,7 @@ fun BeastArt(
     val canBlink = !isEgg && !reduceMotion && (spec.mood == BeastArtMood.CALM || spec.mood == BeastArtMood.HAPPY)
     val blinkPicture = rememberLaterPicture(portrait.sleepy.takeIf { canBlink }, side)
     val excitedPicture = rememberLaterPicture(portrait.excited.takeIf { !isEgg && onTap != null }, side)
+    val excitedFur = rememberLaterPicture(worn?.fur?.excited.takeIf { onTap != null }, side)
     var blinking by remember { mutableStateOf(false) }
     LaunchedEffect(canBlink) {
         blinking = false
@@ -133,6 +142,11 @@ fun BeastArt(
                         val radius = size.width * 0.56f
                         drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), center, radius), radius, center)
                     }
+                    if (outfit.fur == FurPattern.EMERALD && !isEgg) {
+                        val center = Offset(size.width / 2f, size.height * 0.5f)
+                        val radius = size.width * 0.54f
+                        drawCircle(Brush.radialGradient(EmeraldAura, center, radius), radius, center)
+                    }
                     val shadowWidth = size.width * stageScale * (if (isEgg) 0.42f else 0.56f) * (1f - 0.28f * max(hop.value, 0f))
                     val shadowHeight = size.height * 0.055f * stageScale
                     drawOval(
@@ -142,9 +156,8 @@ fun BeastArt(
                     )
                 },
         ) {
-            Image(
-                bitmap = picture,
-                contentDescription = null,
+            // One layer moves the beast together with everything it wears.
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
@@ -157,9 +170,20 @@ fun BeastArt(
                         translationY = -max(jump, 0f) * size.height * 0.10f
                         rotationZ = if (isEgg) breath * (1f + 3f * eggProgress) else breath * 0.7f
                     },
-            )
+            ) {
+                behind?.let { Layer(it) }
+                Layer(picture)
+                (if (picture === excitedPicture) excitedFur ?: fur else fur)?.let { Layer(it) }
+                front.forEach { Layer(it) }
+            }
+            if (!isEgg) outfit.effect?.let { BeastEffectLayer(it, Modifier.fillMaxSize()) }
         }
     }
+}
+
+@Composable
+private fun Layer(picture: ImageBitmap) {
+    Image(bitmap = picture, contentDescription = null, modifier = Modifier.fillMaxSize())
 }
 
 private val BeastArtStage.scale: Float

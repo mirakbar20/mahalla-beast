@@ -54,4 +54,6 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(project(":core:uitest"))
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
 }

@@ -72,6 +72,14 @@ class TasksContentTest : ScreenTest() {
     }
 
     @Test
+    fun `saved tasks say that they are saved, and a step count is explained`() {
+        val info = TasksInfo(R.string.tasks_health_not_enough, listOf(4200, 6000))
+        show(TasksUiState(loading = false, tasks = tasks(), fromCache = true, info = info), "saved")
+        compose.onNodeWithText("Нет связи. Показаны последние сохранённые задания.").assertIsDisplayed()
+        compose.onNodeWithText("Пока недостаточно шагов: 4200 из 6000. Пройдите ещё немного и попробуйте снова.").assertIsDisplayed()
+    }
+
+    @Test
     fun `without tasks an error offers to try again`() {
         show(TasksUiState(loading = false, error = AppError(AppErrorKey.NETWORK)), "error")
         compose.onNodeWithText("Повторить").performClick()

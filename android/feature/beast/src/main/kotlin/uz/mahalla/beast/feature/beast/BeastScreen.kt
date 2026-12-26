@@ -27,12 +27,14 @@ import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
+import uz.mahalla.beast.core.designsystem.components.MBPullToRefresh
 import uz.mahalla.beast.core.designsystem.components.MBScreenTitle
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.ui.EggArtSpec
 import uz.mahalla.beast.core.ui.toArtSpec
+import uz.mahalla.beast.core.ui.toOutfit
 
 @Composable
 fun BeastScreen(viewModel: BeastViewModel = hiltViewModel()) {
@@ -73,21 +75,23 @@ internal fun BeastContent(state: BeastUiState, actions: BeastActions) {
                 onRetry = actions.retry,
             )
         }
-        else -> Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            BeastHero(state, actions)
-            Column(
-                modifier = Modifier.padding(
-                    start = MBScreen.horizontal,
-                    top = MBSpacing.md,
-                    end = MBScreen.horizontal,
-                    bottom = MBSpacing.xl,
-                ),
-                verticalArrangement = Arrangement.spacedBy(MBSpacing.md),
-            ) {
-                state.noticeRes?.let { MBNotice(stringResource(it), tone = MBNoticeTone.SUCCESS) }
-                if (error != null) MBNotice(error.userMessage(LocalContext.current), tone = MBNoticeTone.ERROR)
-                val beast = state.beastDetail?.beast
-                if (beast != null) BeastDetails(beast, state, actions) else EggVoting(state, actions.vote)
+        else -> MBPullToRefresh(state.refreshing, actions.refresh, edgeToEdge = true) {
+            Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                BeastHero(state, actions)
+                Column(
+                    modifier = Modifier.padding(
+                        start = MBScreen.horizontal,
+                        top = MBSpacing.md,
+                        end = MBScreen.horizontal,
+                        bottom = MBSpacing.xl,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(MBSpacing.md),
+                ) {
+                    state.noticeRes?.let { MBNotice(stringResource(it), tone = MBNoticeTone.SUCCESS) }
+                    if (error != null) MBNotice(error.userMessage(LocalContext.current), tone = MBNoticeTone.ERROR)
+                    val beast = state.beastDetail?.beast
+                    if (beast != null) BeastDetails(beast, state, actions) else EggVoting(state, actions.vote)
+                }
             }
         }
     }
@@ -96,13 +100,15 @@ internal fun BeastContent(state: BeastUiState, actions: BeastActions) {
 @Composable
 private fun BeastHero(state: BeastUiState, actions: BeastActions) {
     val beast = state.beastDetail?.beast
-    MeadowHero(height = 420.dp) {
+    val outfit = remember(state.outfit) { state.outfit.toOutfit() }
+    MeadowHero(height = 420.dp, outfit = outfit) {
         BeastArt(
             spec = remember(beast) { beast?.toArtSpec() ?: EggArtSpec },
             eggProgress = state.egg?.fraction ?: 0f,
             reactionKey = state.reactionKey,
             width = 330.dp,
             height = 330.dp,
+            outfit = outfit,
             onTap = actions.pet.takeIf { beast != null },
             modifier = Modifier.align(Alignment.BottomCenter),
         )

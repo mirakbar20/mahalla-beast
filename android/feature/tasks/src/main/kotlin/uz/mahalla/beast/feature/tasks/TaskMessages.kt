@@ -24,8 +24,8 @@ import uz.mahalla.beast.core.ui.Rewards
 import uz.mahalla.beast.domain.model.TaskSubmitResult
 
 internal val TasksUiState.hasMessages: Boolean
-    get() = lastResult != null || pendingCount > 0 || rejectedCount > 0 || infoText != null || infoRes != null ||
-        (error != null && tasks.isNotEmpty())
+    get() = lastResult != null || pendingCount > 0 || rejectedCount > 0 || info != null ||
+        fromCache || (error != null && tasks.isNotEmpty())
 
 /** What happened to the last task and to the ones that were done without a network. */
 @Composable
@@ -42,8 +42,14 @@ internal fun TaskMessages(state: TasksUiState, actions: TasksActions, modifier: 
                 onDismiss = actions.dismissRejected,
             )
         }
-        val info = state.infoText ?: state.infoRes?.let { stringResource(it) }
-        if (info != null) MBNotice(text = info, dismissText = dismiss, onDismiss = actions.dismissMessages)
+        if (state.fromCache && !state.loading && !state.refreshing) MBNotice(stringResource(R.string.tasks_from_cache))
+        state.info?.let { info ->
+            MBNotice(
+                text = stringResource(info.text, *info.args.toTypedArray()),
+                dismissText = dismiss,
+                onDismiss = actions.dismissMessages,
+            )
+        }
         // Without tasks the error takes the whole screen.
         state.error?.takeIf { state.tasks.isNotEmpty() }?.let { error ->
             MBNotice(

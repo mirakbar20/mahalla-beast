@@ -26,6 +26,7 @@ import uz.mahalla.beast.domain.usecase.GetBeastUseCase
 import uz.mahalla.beast.domain.usecase.GetMyContextUseCase
 import uz.mahalla.beast.domain.usecase.GetVotingUseCase
 import uz.mahalla.beast.domain.usecase.InteractWithBeastUseCase
+import uz.mahalla.beast.domain.usecase.ObserveOutfitUseCase
 import javax.inject.Inject
 
 data class BeastUiState(
@@ -46,7 +47,10 @@ data class BeastUiState(
     val votingBusySpeciesId: String? = null,
     val noticeRes: Int? = null,
     val refreshing: Boolean = false,
+    val outfit: Set<String> = emptySet(),
 )
+
+private const val FIRST_DIARY_PAGE = 10
 
 @HiltViewModel
 class BeastViewModel @Inject constructor(
@@ -57,6 +61,7 @@ class BeastViewModel @Inject constructor(
     private val castVote: CastVoteUseCase,
     private val interactWithBeast: InteractWithBeastUseCase,
     private val getBeastDiary: GetBeastDiaryUseCase,
+    private val observeOutfit: ObserveOutfitUseCase,
     private val preferences: PreferencesRepository,
     private val analytics: AnalyticsTracker,
 ) : ViewModel() {
@@ -68,6 +73,9 @@ class BeastViewModel @Inject constructor(
         analytics.screen("beast")
         viewModelScope.launch {
             preferences.language.collect { language -> _state.update { it.copy(language = language) } }
+        }
+        viewModelScope.launch {
+            observeOutfit().collect { outfit -> _state.update { it.copy(outfit = outfit) } }
         }
         load()
     }
@@ -121,6 +129,8 @@ class BeastViewModel @Inject constructor(
                             refreshing = false,
                             beastDetail = detail,
                             diary = detail.recentDiary,
+                            // The first page comes with the beast; a full one means there may be more.
+                            diaryHasMore = detail.recentDiary.size >= FIRST_DIARY_PAGE,
                             voting = null,
                             error = null,
                             noticeRes = null,

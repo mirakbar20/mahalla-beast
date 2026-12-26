@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,6 +36,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
+import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.navigation.MBBottomBar
 import uz.mahalla.beast.core.navigation.MainTab
 import uz.mahalla.beast.core.navigation.Routes
@@ -97,9 +99,15 @@ private fun AuthNavHost(
     onRecoveryCompleted: () -> Unit = {},
 ) {
     val navController = rememberNavController()
+    val reduceMotion = MBTheme.reduceMotion
+    val transitions = remember(reduceMotion) { Transitions(reduceMotion) }
     NavHost(
         navController = navController,
         startDestination = startDestination,
+        enterTransition = transitions.enter,
+        exitTransition = transitions.exit,
+        popEnterTransition = transitions.popEnter,
+        popExitTransition = transitions.popExit,
     ) {
         composable(Routes.WELCOME) {
             WelcomeScreen(
@@ -152,6 +160,8 @@ private fun AuthNavHost(
 @Composable
 private fun MainNavHost() {
     val navController = rememberNavController()
+    val reduceMotion = MBTheme.reduceMotion
+    val transitions = remember(reduceMotion) { Transitions(reduceMotion) }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val selectedTab = MainTab.fromRoute(currentRoute)
@@ -162,6 +172,10 @@ private fun MainNavHost() {
         NavHost(
             navController = navController,
             startDestination = Routes.HOME,
+            enterTransition = transitions.enter,
+            exitTransition = transitions.exit,
+            popEnterTransition = transitions.popEnter,
+            popExitTransition = transitions.popExit,
         ) {
             mainTabs(navController)
         }

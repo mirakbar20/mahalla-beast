@@ -43,4 +43,5 @@
     <string name="tasks_health_permission_denied">Qadamlarga ruxsat bo‘lmasa, vazifani tasdiqlab bo‘lmaydi. Health Connect’da qadamlarni o‘qishga ruxsat bering.</string>
     <string name="tasks_health_not_enough">Hozircha qadamlar yetarli emas: %2$d dan %1$d. Yana biroz yurib, qayta urinib ko‘ring.</string>
     <string name="tasks_kind">%1$s, %2$s</string>
+    <string name="tasks_from_cache">Aloqa yo‘q. Oxirgi saqlangan vazifalar ko‘rsatilmoqda.</string>
 </resources>

@@ -39,6 +39,7 @@ import uz.mahalla.beast.core.designsystem.art.BeastArt
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.art.MeadowHero
+import uz.mahalla.beast.core.designsystem.art.Outfit
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSize
@@ -56,14 +57,16 @@ private val BeastSize = 300.dp
 internal fun HomeScene(
     dashboard: HomeDashboard,
     language: Language,
+    outfit: Outfit,
     onOpenBeast: () -> Unit,
     onOpenEvents: () -> Unit,
     onOpenShop: () -> Unit,
 ) {
-    MeadowHero(height = SceneHeight) {
+    MeadowHero(height = SceneHeight, outfit = outfit) {
         DistrictBeast(
             dashboard = dashboard,
             language = language,
+            outfit = outfit,
             onOpenBeast = onOpenBeast,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
@@ -134,7 +137,13 @@ private fun PictureButton(picture: MBIllustration, contentDescription: String, o
 
 /** The first touch pets the beast; its own screen is one tab away. */
 @Composable
-private fun DistrictBeast(dashboard: HomeDashboard, language: Language, onOpenBeast: () -> Unit, modifier: Modifier = Modifier) {
+private fun DistrictBeast(
+    dashboard: HomeDashboard,
+    language: Language,
+    outfit: Outfit,
+    onOpenBeast: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val haptics = LocalHapticFeedback.current
     var reaction by remember { mutableIntStateOf(0) }
     val beast = dashboard.beast
@@ -159,6 +168,7 @@ private fun DistrictBeast(dashboard: HomeDashboard, language: Language, onOpenBe
         reactionKey = reaction,
         width = BeastSize,
         height = BeastSize,
+        outfit = outfit,
         onTap = { react() },
         modifier = modifier.semantics {
             contentDescription = description

@@ -7,14 +7,16 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
+        AccountContextEntity::class,
         DashboardCacheEntity::class,
         TaskFeedCacheEntity::class,
         PendingSubmissionEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class MahallaBeastDatabase : RoomDatabase() {
+    abstract fun accountContextDao(): AccountContextDao
     abstract fun dashboardDao(): DashboardDao
     abstract fun taskFeedDao(): TaskFeedDao
     abstract fun pendingSubmissionDao(): PendingSubmissionDao
@@ -46,5 +48,19 @@ internal val MIGRATION_1_2 = object : Migration(1, 2) {
         )
         db.execSQL("DELETE FROM dashboard_cache")
         db.execSQL("DELETE FROM task_feed_cache")
+    }
+}
+
+internal val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE account_context_cache (
+                userId TEXT NOT NULL PRIMARY KEY,
+                payload TEXT NOT NULL,
+                updatedAt INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
     }
 }

@@ -4,6 +4,14 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+/** Last known profile, settings and district of an account, so that the app opens without a connection. */
+@Entity(tableName = "account_context_cache")
+data class AccountContextEntity(
+    @PrimaryKey val userId: String,
+    val payload: String,
+    val updatedAt: Long,
+)
+
 @Entity(tableName = "dashboard_cache")
 data class DashboardCacheEntity(
     @PrimaryKey val districtId: String,

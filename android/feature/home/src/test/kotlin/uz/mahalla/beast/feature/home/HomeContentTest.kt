@@ -55,6 +55,20 @@ class HomeContentTest : ScreenTest() {
     }
 
     @Test
+    fun `beast wears what the user has put on`() {
+        val outfit = setOf("skin_sand", "acc_crown", "effect_fireflies", "decor_lantern", "theme_night", "from_the_future")
+        show(HomeUiState(loading = false, dashboard = grown(), outfit = outfit), "beast-dressed")
+        compose.onNodeWithText("Зумрад рад").assertIsDisplayed()
+    }
+
+    @Test
+    fun `cloak, scarf and paper meadow render`() {
+        val outfit = setOf("skin_sky", "acc_scarf", "effect_sparkle", "decor_tree", "theme_paper")
+        show(HomeUiState(loading = false, dashboard = grown(), outfit = outfit), "beast-cloak")
+        compose.onNodeWithText("Зумрад рад").assertIsDisplayed()
+    }
+
+    @Test
     fun `dark theme renders`() {
         show(HomeUiState(loading = false, dashboard = grown()), "beast-dark", dark = true)
         compose.onNodeWithText("Зумрад рад").assertIsDisplayed()

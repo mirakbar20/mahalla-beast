@@ -17,8 +17,11 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): MahallaBeastDatabase =
         Room.databaseBuilder(context, MahallaBeastDatabase::class.java, "mahalla_beast.db")
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
+
+    @Provides
+    fun provideAccountContextDao(database: MahallaBeastDatabase): AccountContextDao = database.accountContextDao()
 
     @Provides
     fun provideDashboardDao(database: MahallaBeastDatabase): DashboardDao = database.dashboardDao()

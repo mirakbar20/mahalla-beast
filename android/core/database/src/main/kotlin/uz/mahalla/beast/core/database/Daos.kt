@@ -7,6 +7,18 @@ import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
 @Dao
+interface AccountContextDao {
+    @Query("SELECT * FROM account_context_cache WHERE userId = :userId")
+    suspend fun get(userId: String): AccountContextEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(entity: AccountContextEntity)
+
+    @Query("DELETE FROM account_context_cache")
+    suspend fun clear()
+}
+
+@Dao
 interface DashboardDao {
     @Query("SELECT * FROM dashboard_cache WHERE districtId = :districtId")
     suspend fun get(districtId: String): DashboardCacheEntity?

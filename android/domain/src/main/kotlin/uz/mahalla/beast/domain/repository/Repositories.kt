@@ -33,7 +33,9 @@ import uz.mahalla.beast.domain.model.UserSettings
 import uz.mahalla.beast.domain.model.VotingState
 
 interface UserRepository {
+    /** Without a connection this is the last known context of the signed-in account. */
     suspend fun getMyContext(): Result<MyContext>
+    suspend fun getCachedContext(): MyContext?
     suspend fun updateProfile(
         username: String? = null,
         displayName: String? = null,
@@ -69,7 +71,7 @@ interface BeastRepository {
 }
 
 interface TaskRepository {
-    suspend fun getFeed(districtId: String, forceRefresh: Boolean = false): Result<TaskFeed>
+    suspend fun getFeed(districtId: String, forceRefresh: Boolean = false): Result<CachedValue<TaskFeed>>
     suspend fun submitTask(
         taskId: String,
         proofUrl: String? = null,
@@ -108,6 +110,8 @@ interface EventRepository {
 }
 
 interface InventoryRepository {
+    /** Codes of the items the user has put on, as far as this phone knows. */
+    val outfit: Flow<Set<String>>
     suspend fun getShop(): Result<ShopData>
     suspend fun buyItem(itemId: String, idempotencyKey: String): Result<PurchaseResult>
     suspend fun equipItem(inventoryId: String, slot: String? = null): Result<List<InventoryItem>>

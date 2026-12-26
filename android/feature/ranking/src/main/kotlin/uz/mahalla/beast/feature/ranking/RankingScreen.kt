@@ -42,6 +42,7 @@ import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBPanel
+import uz.mahalla.beast.core.designsystem.components.MBPullToRefresh
 import uz.mahalla.beast.core.designsystem.components.MBScreenTitle
 import uz.mahalla.beast.core.designsystem.components.MBSegmented
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
@@ -102,7 +103,9 @@ internal fun RankingContent(state: RankingUiState, actions: RankingActions) {
         val board = state.board
         val error = state.error
         when {
-            board != null && board.entries.isNotEmpty() -> Board(board, state.scope, actions.openDistrict)
+            board != null && board.entries.isNotEmpty() -> MBPullToRefresh(state.refreshing, actions.refresh) {
+                Board(board, state.scope, actions.openDistrict)
+            }
             state.loading && board == null -> MBLoadingState(label = stringResource(R.string.ranking_loading))
             error != null && board == null -> MBErrorState(
                 title = stringResource(R.string.ranking_error_title),
