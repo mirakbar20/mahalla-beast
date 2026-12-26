@@ -160,7 +160,7 @@ try {
   await rpc("update_profile", { p_username: admUsername, p_display_name: "Accept Admin" }, adminToken);
   await rpc("update_profile", { p_username: memUsername, p_display_name: "Accept Member" }, memberToken);
 
-  const cities = await selectRows("cities", "select=id&limit=1");
+  const cities = await selectRows("cities", "select=id&is_active=eq.true&limit=1");
   if (cities.length === 0) throw new Error("No cities found — run supabase/seed.sql first");
   const cityId = cities[0].id;
 

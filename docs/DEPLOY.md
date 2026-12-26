@@ -22,7 +22,7 @@
 ```bash
 supabase login
 supabase link --project-ref <project-ref>
-supabase db push                                   # 9 миграций из supabase/migrations
+supabase db push                                   # все миграции из supabase/migrations
 psql "$DATABASE_URL" -f supabase/seed.sql          # или SQL Editor: содержимое seed.sql
 supabase functions deploy finalize-voting --no-verify-jwt
 supabase functions deploy process-events --no-verify-jwt
@@ -146,7 +146,7 @@ node scripts/live-acceptance.mjs
 Локальные проверки без Supabase:
 
 ```bash
-cd scripts/sql && npm install && npm test     # 9 миграций + seed + 75+ проверок в PGlite
+cd scripts/sql && npm install && npm test     # все миграции + seed + проверки в PGlite
 cd admin && npm run build                     # tsc + vite
 cd android && ./gradlew --no-daemon :domain:test :core:common:testDebugUnitTest :data:testDebugUnitTest :app:assembleDebug :app:assembleRelease
 ```
@@ -156,7 +156,7 @@ CI (`.github/workflows/ci.yml`) выполняет все три набора н
 ## 7. Чек-лист готовности (по ТЗ, раздел 31)
 
 - [x] Авторизация: Email, Google, сброс пароля, deep link, подтверждение email (код и конфигурация готовы; живая проверка — после деплоя).
-- [x] Выбор района: страна → город → район с поиском, кулдаун 30 дней.
+- [x] Выбор махалли: страна → область → город или район → махалля с поиском, кулдаун 30 дней.
 - [x] Районная система: яйцо, прогресс, участники, уровень, XP, достижения, дневник.
 - [x] Голосование: автостарт при пороге, смена голоса, финализация cron/админом, вылупление с DNA.
 - [x] Зверь: развитие по XP, стадии, настроение/энергия, взаимодействие, черты, дневник.

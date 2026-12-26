@@ -18,7 +18,10 @@ supabase/
 │   ├── 20261224000200_push_notifications.sql # push token RPCs, notifications.push_sent_at queue marker
 │   ├── 20261224000300_guest_mode.sql        # events.guest_allowed, public get_guest_district, guest events
 │   ├── 20261226000100_lock_internal_functions.sql # internal functions closed to API clients, purchase crediting
-│   └── 20261226000200_count_open_tasks.sql       # Home counts only the tasks that are still open
+│   ├── 20261226000200_count_open_tasks.sql       # Home counts only the tasks that are still open
+│   ├── 20261227000100_require_confirmed_email.sql # check_request(): no API for an unconfirmed email
+│   ├── 20261227000200_regions.sql                # regions, kinds of cities, search, add_mahalla
+│   └── 20261227000300_places_of_uzbekistan.sql   # 14 regions, 206 cities and districts, 2348 rural mahallas
 └── functions/
     ├── finalize-voting/index.ts              # cron: closes voting sessions, hatches beasts
     ├── process-events/index.ts               # cron: finalizes event results + notifications
@@ -45,6 +48,20 @@ Configure cron (Dashboard → Integrations → Cron, or `pg_cron`):
 - `process-events` — every hour
 - `send-push-notifications` — every 5 minutes
 - All three accept `x-cron-secret: <CRON_SECRET>`; set `CRON_SECRET` in function secrets.
+
+### Confirmed email
+
+Two locks, so that one wrong setting does not open the game to addresses nobody owns:
+
+1. Supabase Auth: Authentication → Sign In / Providers → Email: "Confirm email" must be on and "Allow unverified email sign-ins" must be off.
+2. The database: PostgREST calls `check_request()` before every request (`pgrst.db_pre_request` of the role `authenticator`) and answers `EMAIL_NOT_CONFIRMED` to an account without a confirmed email. It works whatever the first setting is.
+
+If the setting of the role is ever lost, bring it back with `alter role authenticator set pgrst.db_pre_request = 'public.check_request'; notify pgrst, 'reload config';`.
+
+### Places
+
+Country → region → city or district → mahalla. In the tables a mahalla is a row of `districts` (the old name), and an administrative district is a row of `cities` with `kind = 'district'`.
+Regions, cities, districts and rural mahallas come from open MIT data (`supabase/licenses/open-data.txt`). There is no open list of the mahallas inside cities, so residents add theirs with `add_mahalla`; such rows have `created_by` and are marked in the admin panel. `search_districts` ignores case, apostrophes and hyphens.
 
 ### Function secrets
 
