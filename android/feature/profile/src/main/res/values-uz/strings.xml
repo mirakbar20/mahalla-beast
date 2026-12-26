@@ -42,4 +42,5 @@
     <string name="profile_notify_events">Voqealar</string>
     <string name="profile_notify_district">Tuman yangiliklari</string>
     <string name="profile_activity_period">So‘nggi 14 kun</string>
+    <string name="profile_stats_unknown">Aloqa yo‘q. Tajriba va yutuqlar aloqa tiklanganda chiqadi.</string>
 </resources>

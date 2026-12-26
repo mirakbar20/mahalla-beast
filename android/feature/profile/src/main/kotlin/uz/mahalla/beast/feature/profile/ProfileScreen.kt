@@ -48,7 +48,6 @@ import uz.mahalla.beast.core.ui.WalletRow
 import uz.mahalla.beast.core.ui.formatFullDate
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.MyContext
-import uz.mahalla.beast.domain.model.ProfileStats
 import uz.mahalla.beast.domain.model.UserRole
 
 @Composable
@@ -115,13 +114,13 @@ internal fun ProfileContent(state: ProfileUiState, actions: ProfileActions) {
 
 @Composable
 private fun Account(account: MyContext, state: ProfileUiState, actions: ProfileActions) {
-    val stats = state.stats ?: ProfileStats()
+    val stats = state.stats
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = MBScreen.horizontal)
-            .padding(top = MBSpacing.md, bottom = MBScreen.bottomBarClearance),
+            .padding(top = MBSpacing.sm, bottom = MBScreen.bottomBarClearance),
         verticalArrangement = Arrangement.spacedBy(MBSpacing.md),
     ) {
         MBScreenTitle(title = stringResource(R.string.profile_title)) {
@@ -132,20 +131,26 @@ private fun Account(account: MyContext, state: ProfileUiState, actions: ProfileA
             )
         }
         Person(account, state.language)
-        MBStatRow(
-            listOf(
-                MBStat(MBIllustration.STAR, stats.totalXp.toString(), stringResource(R.string.profile_stat_xp)),
-                MBStat(MBIllustration.CLIPBOARD, stats.tasksCompleted.toString(), stringResource(R.string.profile_stat_tasks)),
-                MBStat(MBIllustration.FLAME, stats.currentStreakDays.toString(), stringResource(R.string.profile_stat_streak)),
-            ),
-        )
+        if (stats != null) {
+            MBStatRow(
+                listOf(
+                    MBStat(MBIllustration.STAR, stats.totalXp.toString(), stringResource(R.string.profile_stat_xp)),
+                    MBStat(MBIllustration.CLIPBOARD, stats.tasksCompleted.toString(), stringResource(R.string.profile_stat_tasks)),
+                    MBStat(MBIllustration.FLAME, stats.currentStreakDays.toString(), stringResource(R.string.profile_stat_streak)),
+                ),
+            )
+        } else {
+            MBNotice(stringResource(R.string.profile_stats_unknown), tone = MBNoticeTone.INFO)
+        }
         WalletRow(account.wallet)
 
-        MBSectionHeader(title = stringResource(R.string.profile_achievements_title))
-        AchievementList(stats.achievements, state.language, stringResource(R.string.profile_achievements_empty))
+        if (stats != null) {
+            MBSectionHeader(title = stringResource(R.string.profile_achievements_title))
+            AchievementList(stats.achievements, state.language, stringResource(R.string.profile_achievements_empty))
 
-        MBSectionHeader(title = stringResource(R.string.profile_activity_title))
-        ActivityChart(stats.activity, state.language)
+            MBSectionHeader(title = stringResource(R.string.profile_activity_title))
+            ActivityChart(stats.activity, state.language)
+        }
 
         MBSectionHeader(title = stringResource(R.string.profile_settings_title))
         Settings(account, state, actions.settings)

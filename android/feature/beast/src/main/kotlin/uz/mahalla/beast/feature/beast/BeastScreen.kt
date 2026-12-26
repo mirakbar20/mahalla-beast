@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.BeastArt
 import uz.mahalla.beast.core.designsystem.art.MeadowHero
@@ -66,9 +67,10 @@ internal class BeastActions(
 @Composable
 internal fun BeastContent(state: BeastUiState, actions: BeastActions) {
     val error = state.error
-    val empty = state.beastDetail == null && state.voting == null && state.egg == null
+    // The egg alone proves nothing: it is also known for a beast that has long hatched.
+    val empty = state.beastDetail == null && state.voting == null
     when {
-        empty && state.loading -> MBLoadingState(label = stringResource(R.string.beast_loading))
+        empty && error == null -> MBLoadingState(label = stringResource(R.string.beast_loading))
         empty && error != null -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             MBErrorState(
                 title = stringResource(R.string.beast_error_title),
@@ -90,7 +92,12 @@ internal fun BeastContent(state: BeastUiState, actions: BeastActions) {
                     verticalArrangement = Arrangement.spacedBy(MBSpacing.md),
                 ) {
                     state.noticeRes?.let { MBNotice(stringResource(it), tone = MBNoticeTone.SUCCESS) }
-                    if (error != null) MBNotice(error.userMessage(LocalContext.current), tone = MBNoticeTone.ERROR)
+                    when {
+                        error == null -> Unit
+                        error.key == AppErrorKey.NETWORK ->
+                            MBNotice(stringResource(R.string.beast_from_cache), tone = MBNoticeTone.INFO)
+                        else -> MBNotice(error.userMessage(LocalContext.current), tone = MBNoticeTone.ERROR)
+                    }
                     val beast = state.beastDetail?.beast
                     if (beast != null) BeastDetails(beast, state, actions) else EggVoting(state, actions.vote)
                 }

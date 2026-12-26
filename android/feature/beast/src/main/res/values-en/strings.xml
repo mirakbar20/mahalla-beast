@@ -71,4 +71,5 @@
         <item quantity="one">%1$d vote</item>
         <item quantity="other">%1$d votes</item>
     </plurals>
+    <string name="beast_from_cache">No connection. This is the last saved data.</string>
 </resources>

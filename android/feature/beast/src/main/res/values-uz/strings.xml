@@ -70,4 +70,5 @@
     <plurals name="beast_votes_count">
         <item quantity="other">%1$d ovoz</item>
     </plurals>
+    <string name="beast_from_cache">Aloqa yo‘q. Oxirgi saqlangan ma’lumotlar ko‘rsatilmoqda.</string>
 </resources>

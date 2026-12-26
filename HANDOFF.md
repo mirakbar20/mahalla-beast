@@ -68,7 +68,7 @@ SUPABASE_ACCESS_TOKEN=... CRON_SECRET=<new> node scripts/setup-cron.mjs
 - **Релиз**: R8 + shrinkResources, опциональная подпись из `local.properties` (`RELEASE_*`). `assembleRelease` проходит: ~4.7 МБ unsigned APK, mapping.txt.
 
 ### Supabase backend
-- **9 миграций** (`supabase/migrations/`): схема (37 таблиц), RLS на всех таблицах, SECURITY DEFINER RPC с `set search_path`, бакет `task-proofs` + проверка proof-пути и наличия объекта, валидация Health Connect (`source`, `value >= target`, верхний предел), push-токены, гостевой режим (`events.guest_allowed`, публичный `get_guest_district`).
+- **10 миграций** (`supabase/migrations/`): схема (37 таблиц), RLS на всех таблицах, SECURITY DEFINER RPC с `set search_path`, бакет `task-proofs` + проверка proof-пути и наличия объекта, валидация Health Connect (`source`, `value >= target`, верхний предел), push-токены, гостевой режим (`events.guest_allowed`, публичный `get_guest_district`).
 - **48 публичных RPC** (контракт в `docs/BACKEND.md`): контекст, профиль/настройки, поиск/вступление в район, дашборд, зверь/взаимодействие, голосование/финализация, дневник, задания/отправка/модерация, рейтинги, статистика, события/награды, магазин/покупка/экипировка, жалобы, push-токены, админские CRUD + роли + обзор.
 - **Безопасность**: RLS везде, клиентам разрешены только чтение и узкие own-row записи; rate limits (10/час и 30/день на задания, 30/день и 1/3с на зверя, 5/час на жалобы); идемпотентность отправок/покупок/наград; `service_role` только в Edge Functions.
 - **4 Edge Functions**: `finalize-voting` (голосование → детерминированный победитель, DNA, дневник), `process-events` (итоги событий + уведомления), `verify-play-purchase` (Google Play Developer API, идемпотентное начисление кристаллов, затем consume), `send-push-notifications` (FCM HTTP v1, локализация, учёт `enabled/tasks/events/district`, удаление невалидных токенов).
@@ -145,7 +145,7 @@ npx supabase secrets set FCM_PROJECT_ID=<project-id> \
 - В админке нет CRUD достижений и `task_rewards` (backend RPC `admin_upsert_achievement` есть; для `task_rewards` отдельного RPC нет).
 - Supabase Realtime не используется (обновление по кнопкам/экранам; плагин установлен).
 - Health Connect закреплён на `1.1.0-alpha10`: стабильная 1.1.0 требует compileSdk 36 + AGP 8.9.1; при обновлении AGP/SDK можно перейти.
-- **Ещё не применено на живом проекте:** миграция `20261226000100_lock_internal_functions.sql` и новая версия `verify-play-purchase`. Порядок: миграция, `supabase functions deploy verify-play-purchase`, затем `scripts/live-acceptance.mjs`.
+- **Ещё не применено на живом проекте:** миграции `20261226000100_lock_internal_functions.sql` и `20261226000200_count_open_tasks.sql`, новая версия `verify-play-purchase`. Порядок: миграции, `supabase functions deploy verify-play-purchase`, затем `scripts/live-acceptance.mjs`.
 - `process-events` вставляет уведомления один раз (по отсутствию `event_results`), без уникального ограничения по уведомлениям.
 - `supabase config.toml` обновлён под CLI 3.x (удалён `inbucket`, `auth.email.enabled`), но config не пушился в hosted-проект.
 - На хосте сборки путь содержит кириллицу: Gradle запускался через junction `D:\work\mahalla-beast` + `android.overridePathCheck=true`; на латинском пути это не нужно.

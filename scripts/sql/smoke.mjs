@@ -14,6 +14,7 @@ const files = [
   "migrations/20261224000200_push_notifications.sql",
   "migrations/20261224000300_guest_mode.sql",
   "migrations/20261226000100_lock_internal_functions.sql",
+  "migrations/20261226000200_count_open_tasks.sql",
   "seed.sql",
 ];
 const db = new PGlite();
@@ -102,6 +103,7 @@ check(r.rows[0].j.recent_diary.length >= 1, "diary entry created on hatch");
 r = await db.query(`select get_home_dashboard('${DISTRICT_ID}') as j`);
 check(r.rows[0].j.beast.id !== undefined, "home dashboard includes beast");
 check(r.rows[0].j.viewer_is_member === true, "dashboard viewer_is_member");
+const openTasks = r.rows[0].j.tasks_available_count;
 
 r = await db.query(`select get_beast('${DISTRICT_ID}') as j`);
 const beastId = r.rows[0].j.beast.id;
@@ -136,6 +138,7 @@ check(!!groupNow.collective && groupNow.collective.progress === 1 && groupNow.co
 
 r = await db.query(`select get_home_dashboard('${DISTRICT_ID}') as j`);
 check(!!r.rows[0].j.current_goal && r.rows[0].j.current_goal.code === "group_steps", "home dashboard current goal");
+check(r.rows[0].j.tasks_available_count === openTasks - 2, "two finished tasks are no longer counted as available");
 
 let feed = (await db.query(`select get_tasks_feed('${DISTRICT_ID}') as j`)).rows[0].j.tasks;
 const hcTask = feed.find((t) => t.verification_type === "health_connect");

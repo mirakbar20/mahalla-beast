@@ -42,4 +42,5 @@
     <string name="profile_notify_events">События</string>
     <string name="profile_notify_district">Новости района</string>
     <string name="profile_activity_period">Последние 14 дней</string>
+    <string name="profile_stats_unknown">Нет связи. Опыт и достижения появятся, когда она вернётся.</string>
 </resources>

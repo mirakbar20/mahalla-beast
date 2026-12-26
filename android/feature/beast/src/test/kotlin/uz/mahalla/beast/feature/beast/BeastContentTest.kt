@@ -1,5 +1,7 @@
 package uz.mahalla.beast.feature.beast
 
+import uz.mahalla.beast.core.common.AppErrorKey
+import uz.mahalla.beast.core.common.AppError
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -67,6 +69,20 @@ class BeastContentTest : ScreenTest() {
     fun `narrow phone with large text reaches the diary`() {
         show(grown(BeastMood.PROUD), "narrow")
         compose.onNodeWithText("Соседи посадили деревья").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `without a connection the last known beast stays`() {
+        show(grown(BeastMood.HAPPY).copy(error = AppError(AppErrorKey.NETWORK)), "offline")
+        compose.onNodeWithText("Нет связи. Показаны последние сохранённые данные.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `an unknown beast is not shown as an egg`() {
+        val egg = DistrictEgg("d", 50, 50)
+        show(BeastUiState(loading = false, egg = egg, error = AppError(AppErrorKey.NETWORK)), "unknown")
+        compose.onNodeWithText("Кто вылупится?").assertDoesNotExist()
+        compose.onNodeWithText("Повторить").assertIsDisplayed()
     }
 
     private fun show(state: BeastUiState, name: String, dark: Boolean = false) =

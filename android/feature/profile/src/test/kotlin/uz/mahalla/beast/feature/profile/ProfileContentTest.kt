@@ -68,8 +68,15 @@ class ProfileContentTest : ScreenTest() {
 
     @Test
     fun `a new person sees what will appear here`() {
-        show(state.copy(stats = null), "new")
+        show(state.copy(stats = ProfileStats()), "new")
         compose.onNodeWithText("Достижения появятся, когда вы начнёте выполнять задания.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `without a connection unknown numbers are not shown as zeros`() {
+        show(state.copy(stats = null), "offline")
+        compose.onNodeWithText("Нет связи. Опыт и достижения появятся, когда она вернётся.").assertIsDisplayed()
+        compose.onNodeWithText("Достижения появятся, когда вы начнёте выполнять задания.").assertDoesNotExist()
     }
 
     @Test

@@ -23,6 +23,7 @@ import uz.mahalla.beast.domain.usecase.CastVoteUseCase
 import uz.mahalla.beast.domain.usecase.EnsureVotingSessionUseCase
 import uz.mahalla.beast.domain.usecase.GetBeastDiaryUseCase
 import uz.mahalla.beast.domain.usecase.GetBeastUseCase
+import uz.mahalla.beast.domain.usecase.GetHomeDashboardUseCase
 import uz.mahalla.beast.domain.usecase.GetMyContextUseCase
 import uz.mahalla.beast.domain.usecase.GetVotingUseCase
 import uz.mahalla.beast.domain.usecase.InteractWithBeastUseCase
@@ -56,6 +57,7 @@ private const val FIRST_DIARY_PAGE = 10
 class BeastViewModel @Inject constructor(
     private val getMyContext: GetMyContextUseCase,
     private val getBeast: GetBeastUseCase,
+    private val getHomeDashboard: GetHomeDashboardUseCase,
     private val getVoting: GetVotingUseCase,
     private val ensureVotingSession: EnsureVotingSessionUseCase,
     private val castVote: CastVoteUseCase,
@@ -104,7 +106,22 @@ class BeastViewModel @Inject constructor(
                     eggThreshold = context.egg?.threshold ?: district.eggThreshold,
                 )
             }
+            showLastKnown(district.id)
             loadBeastAndVoting(district.id, context.egg)
+        }
+    }
+
+    /** Home has the same beast saved: it is on the screen at once and stays there without a connection. */
+    private suspend fun showLastKnown(districtId: String) {
+        if (_state.value.beastDetail != null) return
+        val known = getHomeDashboard(districtId, forceRefresh = false).getOrNull()?.value ?: return
+        val beast = known.beast
+        _state.update {
+            if (beast != null) {
+                it.copy(loading = false, beastDetail = BeastDetail(beast, known.recentDiary), diary = known.recentDiary)
+            } else {
+                it.copy(voting = known.voting)
+            }
         }
     }
 

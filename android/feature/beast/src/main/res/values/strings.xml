@@ -73,4 +73,5 @@
         <item quantity="many">%1$d голосов</item>
         <item quantity="other">%1$d голоса</item>
     </plurals>
+    <string name="beast_from_cache">Нет связи. Показаны последние сохранённые данные.</string>
 </resources>

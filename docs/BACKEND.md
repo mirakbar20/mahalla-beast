@@ -17,7 +17,8 @@ supabase/
 │   ├── 20261224000100_proof_storage_and_validation.sql # private task-proofs bucket, RLS, proof/health triggers
 │   ├── 20261224000200_push_notifications.sql # push token RPCs, notifications.push_sent_at queue marker
 │   ├── 20261224000300_guest_mode.sql        # events.guest_allowed, public get_guest_district, guest events
-│   └── 20261226000100_lock_internal_functions.sql # internal functions closed to API clients, purchase crediting
+│   ├── 20261226000100_lock_internal_functions.sql # internal functions closed to API clients, purchase crediting
+│   └── 20261226000200_count_open_tasks.sql       # Home counts only the tasks that are still open
 └── functions/
     ├── finalize-voting/index.ts              # cron: closes voting sessions, hatches beasts
     ├── process-events/index.ts               # cron: finalizes event results + notifications

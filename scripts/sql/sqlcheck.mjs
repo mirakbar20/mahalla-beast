@@ -14,6 +14,7 @@ const files = [
   "migrations/20261224000200_push_notifications.sql",
   "migrations/20261224000300_guest_mode.sql",
   "migrations/20261226000100_lock_internal_functions.sql",
+  "migrations/20261226000200_count_open_tasks.sql",
   "seed.sql",
 ];
 
