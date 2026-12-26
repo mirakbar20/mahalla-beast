@@ -54,7 +54,7 @@ Configure cron (Dashboard → Integrations → Cron, or `pg_cron`):
 Two locks, so that one wrong setting does not open the game to addresses nobody owns:
 
 1. Supabase Auth: Authentication → Sign In / Providers → Email: "Confirm email" must be on and "Allow unverified email sign-ins" must be off.
-2. The database: PostgREST calls `check_request()` before every request (`pgrst.db_pre_request` of the role `authenticator`) and answers `EMAIL_NOT_CONFIRMED` to an account without a confirmed email. It works whatever the first setting is.
+2. The database: PostgREST calls `check_request()` before every request (`pgrst.db_pre_request` of the role `authenticator`) and refuses an account without a confirmed email. It works whatever the first setting is.
 
 If the setting of the role is ever lost, bring it back with `alter role authenticator set pgrst.db_pre_request = 'public.check_request'; notify pgrst, 'reload config';`.
 

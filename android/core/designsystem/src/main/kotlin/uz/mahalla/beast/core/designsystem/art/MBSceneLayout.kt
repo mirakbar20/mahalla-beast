@@ -6,12 +6,15 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -51,10 +54,11 @@ fun MBSceneLayout(
     val inset = Modifier
         .padding(start = MBScreen.horizontal, top = MBSpacing.md, end = MBScreen.horizontal, bottom = MBSpacing.xl)
         .navigationBarsPadding()
+    val bars = WindowInsets.systemBars.asPaddingValues()
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val paneHeight = maxHeight
         if (MBWindow.fitsTwoPanes(maxWidth, paneHeight)) {
-            val size = min(SCENE_SHARE * maxWidth, paneHeight - HeaderRoom).coerceIn(160.dp, MAX_GROWTH * beastSize)
+            val size = min(SCENE_SHARE * maxWidth, paneHeight - bars.calculateTopPadding() - bars.calculateBottomPadding() - HeaderRoom).coerceIn(160.dp, MAX_GROWTH * beastSize)
             Row(modifier = Modifier.fillMaxSize()) {
                 MeadowHero(height = null, modifier = Modifier.weight(SCENE_SHARE).fillMaxHeight(), outfit = outfit, scale = (size / beastSize).coerceAtLeast(1f)) {
                     scene(size)

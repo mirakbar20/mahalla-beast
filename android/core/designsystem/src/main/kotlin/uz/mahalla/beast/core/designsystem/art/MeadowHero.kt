@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
@@ -37,7 +38,7 @@ fun MeadowHero(
     CompositionLocalProvider(LocalMBExtendedColors provides extended.copy(scenery = scenery)) {
         Box(modifier = modifier.fillMaxWidth()) {
             MeadowScene(modifier = Modifier.matchParentSize(), stars = outfit.scenery == SceneryLook.NIGHT)
-            Box(modifier = Modifier.statusBarsPadding().fillMaxWidth().then(if (height != null) Modifier.height(height) else Modifier.fillMaxHeight())) {
+            Box(modifier = Modifier.statusBarsPadding().fillMaxWidth().then(if (height != null) Modifier.height(height) else Modifier.navigationBarsPadding().fillMaxHeight())) {
                 MBPicture(
                     illustration = MBIllustration.HOUSE,
                     size = scale * 92.dp,

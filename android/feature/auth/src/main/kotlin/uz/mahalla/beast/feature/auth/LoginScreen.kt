@@ -22,7 +22,7 @@ fun LoginScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.needsEmailConfirmation) {
         if (state.needsEmailConfirmation) {
-            onVerifyEmail(state.email)
+            onVerifyEmail(state.email.trim())
             viewModel.clearMessages()
         }
     }

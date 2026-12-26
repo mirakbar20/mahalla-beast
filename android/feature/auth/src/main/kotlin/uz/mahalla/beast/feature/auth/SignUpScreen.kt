@@ -21,6 +21,7 @@ fun SignUpScreen(
     LaunchedEffect(state.needsEmailConfirmation) {
         if (state.needsEmailConfirmation) {
             onVerifyEmail(state.email.trim())
+            viewModel.clearMessages()
         }
     }
 
