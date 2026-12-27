@@ -115,7 +115,8 @@ fun MBSectionHeader(
     actionText: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
-    Row(modifier = modifier.fillMaxWidth()) {
+    // A text button brings its own space above; a plain title needs some to stand apart from the card before it.
+    Row(modifier = modifier.fillMaxWidth().padding(top = if (actionText == null) MBSpacing.xs else 0.dp)) {
         Text(
             text = title,
             style = MaterialTheme.typography.headlineSmall,

@@ -1,6 +1,7 @@
 package uz.mahalla.beast.core.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -31,10 +32,9 @@ fun RewardFooter(xp: Int, coins: Int, action: @Composable () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(MBSpacing.xs),
-        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Rewards(xp, coins)
-        action()
+        Rewards(xp, coins, Modifier.align(Alignment.CenterVertically))
+        Box(Modifier.align(Alignment.CenterVertically)) { action() }
     }
 }
 
