@@ -52,7 +52,7 @@ fun MBPullToRefresh(
             state = pull,
             isRefreshing = shown,
             color = MaterialTheme.colorScheme.primary,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             modifier = Modifier.align(Alignment.TopCenter).then(if (edgeToEdge) Modifier.statusBarsPadding() else Modifier),
         )
     }

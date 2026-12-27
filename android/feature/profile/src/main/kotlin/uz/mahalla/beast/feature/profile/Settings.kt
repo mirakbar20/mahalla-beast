@@ -19,11 +19,9 @@ import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.domain.model.GraphicsMode
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.MyContext
-import uz.mahalla.beast.domain.model.ThemeMode
 
 internal class SettingsActions(
     val language: (Language) -> Unit,
-    val theme: (ThemeMode) -> Unit,
     val graphics: (GraphicsMode) -> Unit,
     val profilePublic: (Boolean) -> Unit,
     val notifications: (Boolean) -> Unit,
@@ -38,7 +36,6 @@ internal fun Settings(account: MyContext, state: ProfileUiState, actions: Settin
     MBPanel(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.md)) {
             Choice(R.string.profile_language, Language.entries, state.language, { it.label }, actions.language)
-            Choice(R.string.profile_theme, ThemeMode.entries, state.theme, { it.label }, actions.theme)
             Choice(R.string.profile_graphics, GraphicsMode.entries, state.graphics, { it.label }, actions.graphics)
         }
     }
@@ -95,14 +92,6 @@ private val Language.label: Int
         Language.RU -> R.string.profile_language_ru
         Language.UZ -> R.string.profile_language_uz
         Language.EN -> R.string.profile_language_en
-    }
-
-@get:StringRes
-private val ThemeMode.label: Int
-    get() = when (this) {
-        ThemeMode.SYSTEM -> R.string.profile_theme_system
-        ThemeMode.LIGHT -> R.string.profile_theme_light
-        ThemeMode.DARK -> R.string.profile_theme_dark
     }
 
 @get:StringRes

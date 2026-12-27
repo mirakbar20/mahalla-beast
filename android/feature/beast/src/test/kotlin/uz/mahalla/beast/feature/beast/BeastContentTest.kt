@@ -68,7 +68,7 @@ class BeastContentTest : ScreenTest() {
 
     @Test
     fun `a sleeping beast can be woken`() {
-        show(grown(BeastMood.SLEEPY), "sleepy", dark = true)
+        show(grown(BeastMood.SLEEPY), "sleepy")
         compose.onNodeWithText("Разбудить").performClick()
         assertEquals(listOf("wake"), done)
     }
@@ -103,8 +103,8 @@ class BeastContentTest : ScreenTest() {
         compose.onNodeWithText("Повторить").assertIsDisplayed()
     }
 
-    private fun show(state: BeastUiState, name: String, dark: Boolean = false) =
-        show("beast-$name", dark) { BeastContent(state, actions) }
+    private fun show(state: BeastUiState, name: String) =
+        show("beast-$name") { BeastContent(state, actions) }
 
     private fun grown(mood: BeastMood) = BeastUiState(
         loading = false,

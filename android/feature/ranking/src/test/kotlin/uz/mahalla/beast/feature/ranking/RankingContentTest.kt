@@ -52,7 +52,7 @@ class RankingContentTest : ScreenTest() {
     @Test
     fun `my place outside the top is shown separately`() {
         val mine = RankingEntry(rank = 27, id = "me", title = "Вы", score = 40)
-        show(board(RankingScope.USERS).copy(myEntry = mine), "users", dark = true)
+        show(board(RankingScope.USERS).copy(myEntry = mine), "users")
         compose.onNodeWithText("Ваша позиция").assertIsDisplayed()
         compose.onNodeWithText("27").assertIsDisplayed()
         compose.onNodeWithText("Гулистан").performClick()
@@ -82,7 +82,7 @@ class RankingContentTest : ScreenTest() {
         compose.onNodeWithText("Рейтинг пока пуст").assertIsDisplayed()
     }
 
-    private fun show(board: RankingBoard, name: String, dark: Boolean = false) = show("ranking-$name", dark) {
+    private fun show(board: RankingBoard, name: String) = show("ranking-$name") {
         RankingContent(RankingUiState(loading = false, scope = board.scope, period = board.period, board = board), actions)
     }
 

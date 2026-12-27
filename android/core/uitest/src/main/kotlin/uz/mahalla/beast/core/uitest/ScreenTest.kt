@@ -2,8 +2,11 @@ package uz.mahalla.beast.core.uitest
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -12,6 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import uz.mahalla.beast.core.designsystem.art.backdrop
 import uz.mahalla.beast.core.designsystem.theme.MahallaBeastTheme
 import java.io.File
 
@@ -24,10 +28,12 @@ abstract class ScreenTest {
     @get:Rule
     val compose = createComposeRule()
 
-    protected fun show(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
+    protected fun show(name: String, content: @Composable () -> Unit) {
         compose.setContent {
             // A breathing beast never comes to rest, and the test would wait for it forever.
-            MahallaBeastTheme(darkTheme = dark, reduceMotion = true) { Surface { content() } }
+            MahallaBeastTheme(reduceMotion = true) {
+                Surface(Modifier.backdrop(), color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground) { content() }
+            }
         }
         compose.waitForIdle()
         val dir = System.getProperty("screenshots") ?: return

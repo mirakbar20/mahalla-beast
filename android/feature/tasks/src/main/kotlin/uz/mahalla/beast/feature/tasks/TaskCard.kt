@@ -3,36 +3,27 @@ package uz.mahalla.beast.feature.tasks
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.map
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardBody
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
+import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBPanel
-import uz.mahalla.beast.core.designsystem.components.MBPictureRow
-import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
-import uz.mahalla.beast.core.designsystem.theme.MBSize
+import uz.mahalla.beast.core.designsystem.components.MBSmallButton
+import uz.mahalla.beast.core.designsystem.components.MBStatus
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
-import uz.mahalla.beast.core.ui.Rewards
-import uz.mahalla.beast.core.ui.picture
+import uz.mahalla.beast.core.ui.RewardFooter
+import uz.mahalla.beast.core.ui.color
+import uz.mahalla.beast.core.ui.icon
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.Task
 import uz.mahalla.beast.domain.model.TaskCategory
@@ -52,8 +43,7 @@ internal fun TaskCard(
     MBPanel(modifier = modifier.fillMaxWidth()) {
         MBCardBody(
             footer = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-                    Rewards(task.xpReward, task.coinReward, Modifier.weight(1f))
+                RewardFooter(task.xpReward, task.coinReward) {
                     TaskAction(task.userState.status, submitting, enabled, onSubmit)
                 }
                 task.userState.rejectionReason?.takeIf { it.isNotBlank() }?.let { reason ->
@@ -61,7 +51,7 @@ internal fun TaskCard(
                 }
             },
         ) {
-            MBPictureRow(task.category.picture, pictureSize = 48.dp) {
+            MBIconRow(task.category.icon, tint = task.category.color) {
                 MBCardTitle(task.title.forLanguage(language))
                 MBCaption(taskKind(task))
             }
@@ -91,23 +81,14 @@ private fun taskKind(task: Task): String {
 private fun TaskAction(status: TaskPeriodStatus, submitting: Boolean, enabled: Boolean, onSubmit: () -> Unit) {
     val extended = MBTheme.extended
     when (status) {
-        TaskPeriodStatus.PENDING_REVIEW -> TaskStatus(Icons.Rounded.Schedule, R.string.tasks_status_pending, extended.warning)
-        TaskPeriodStatus.APPROVED -> TaskStatus(Icons.Rounded.CheckCircle, R.string.tasks_status_approved, extended.success)
-        TaskPeriodStatus.AVAILABLE, TaskPeriodStatus.REJECTED -> MBPrimaryButton(
+        TaskPeriodStatus.PENDING_REVIEW -> MBStatus(MBIcon.CLOCK, stringResource(R.string.tasks_status_pending), extended.warning)
+        TaskPeriodStatus.APPROVED -> MBStatus(MBIcon.CHECK_CIRCLE, stringResource(R.string.tasks_status_approved), extended.success)
+        TaskPeriodStatus.AVAILABLE, TaskPeriodStatus.REJECTED -> MBSmallButton(
             text = stringResource(if (status == TaskPeriodStatus.REJECTED) R.string.tasks_action_retry else R.string.tasks_action_do),
             onClick = onSubmit,
-            modifier = Modifier.width(148.dp),
             loading = submitting,
             enabled = enabled || submitting,
         )
-    }
-}
-
-@Composable
-private fun TaskStatus(icon: ImageVector, @StringRes text: Int, color: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.xxs)) {
-        Icon(imageVector = icon, contentDescription = null, tint = color, modifier = Modifier.size(MBSize.iconSmall))
-        Text(text = stringResource(text), style = MaterialTheme.typography.labelLarge, color = color)
     }
 }
 

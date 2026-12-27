@@ -20,7 +20,6 @@ import javax.inject.Singleton
 
 data class StoredPreferences(
     val language: String = SupportedLanguages.ofDevice(),
-    val theme: String = "system",
     val graphicsMode: String = "balanced",
     val onboardingCompleted: Boolean = false,
     val lastDistrictId: String? = null,
@@ -47,7 +46,6 @@ class UserPreferencesStore @Inject constructor(
         .map { prefs ->
             StoredPreferences(
                 language = prefs[KEY_LANGUAGE] ?: SupportedLanguages.ofDevice(),
-                theme = prefs[KEY_THEME] ?: "system",
                 graphicsMode = prefs[KEY_GRAPHICS] ?: "balanced",
                 onboardingCompleted = prefs[KEY_ONBOARDING] ?: false,
                 lastDistrictId = prefs[KEY_DISTRICT],
@@ -57,10 +55,6 @@ class UserPreferencesStore @Inject constructor(
 
     suspend fun setLanguage(code: String) {
         dataStore.edit { it[KEY_LANGUAGE] = code }
-    }
-
-    suspend fun setTheme(mode: String) {
-        dataStore.edit { it[KEY_THEME] = mode }
     }
 
     suspend fun setGraphicsMode(mode: String) {
@@ -83,7 +77,6 @@ class UserPreferencesStore @Inject constructor(
 
     private companion object {
         val KEY_LANGUAGE = stringPreferencesKey("language")
-        val KEY_THEME = stringPreferencesKey("theme")
         val KEY_GRAPHICS = stringPreferencesKey("graphics_mode")
         val KEY_ONBOARDING = booleanPreferencesKey("onboarding_completed")
         val KEY_OUTFIT = stringSetPreferencesKey("outfit")

@@ -4,10 +4,9 @@
     <string name="home_error_title">Mahallani ochib bo‘lmadi</string>
     <string name="home_retry">Qayta urinish</string>
     <string name="home_offline">Tarmoq yo‘q, saqlangan ma’lumotlar ko‘rsatilmoqda.</string>
-    <string name="home_members_active">%1$s, bugun faol: %2$d</string>
     <string name="home_quick_events">Voqealar</string>
     <string name="home_quick_shop">Do‘kon</string>
-    <string name="home_beast_level">%1$d-daraja</string>
+    <string name="home_beast_level">%1$s, %2$d-daraja</string>
     <string name="home_beast_name_fallback">Mahalla maxluqi</string>
     <string name="home_mood_sleepy">%1$s uxlayapti</string>
     <string name="home_mood_calm">%1$s xotirjam</string>
@@ -25,14 +24,18 @@
     <string name="home_invite_text">Mahalla Beast ilovasida «%1$s» mahallasiga qo‘shiling: maxluqni birga o‘stiramiz.</string>
     <string name="home_tasks_title">Vazifalar</string>
     <string name="home_tasks_done">Bugungi vazifalar bajarildi</string>
-    <string name="home_help_button">Mahallaga yordam berish</string>
+    <string name="home_help_button">Yaxshi ish qilish</string>
     <string name="home_goal_eyebrow">Mahalla maqsadi</string>
     <string name="home_goal_completed">Mahalla maqsadi bajarildi</string>
     <string name="home_last_day">oxirgi kun</string>
     <string name="home_diary_title">Maxluq kundaligi</string>
     <string name="home_diary_all">Hammasi</string>
     <string name="home_contributors_title">Bugun kim yordam berdi</string>
-    <string name="home_contributors_xp">%1$d XP</string>
+    <string name="home_xp">%1$d XP</string>
+    <string name="home_helped_title">Bugun yordam berdi</string>
+    <string name="home_helped_nobody">Hali hech kim</string>
+    <string name="home_egg_neighbours">Yig‘ilgan qo‘shnilar</string>
+    <string name="home_all_neighbours">Mahalladagi qo‘shnilar</string>
     <plurals name="home_members">
         <item quantity="other">%1$d qo‘shni</item>
     </plurals>

@@ -16,17 +16,16 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.designsystem.art.BeastArt
-import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBCounter
+import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBPanel
-import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.components.MBSecondaryButton
 import uz.mahalla.beast.core.designsystem.components.MBSectionHeader
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
-import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.ui.formatDateTime
 import uz.mahalla.beast.core.ui.toArtSpec
 import uz.mahalla.beast.domain.model.Language
@@ -49,7 +48,7 @@ internal fun EggVoting(state: BeastUiState, onVote: (String) -> Unit) {
                 Modifier.alignByBaseline(),
             )
         }
-        MBProgressBar(progress = egg?.fraction ?: 0f, height = 16.dp, colors = listOf(MBTheme.extended.gold))
+        MBProgressBar(progress = egg?.fraction ?: 0f)
         MBCaption(stringResource(R.string.beast_egg_hint, state.eggThreshold))
     }
 
@@ -57,7 +56,7 @@ internal fun EggVoting(state: BeastUiState, onVote: (String) -> Unit) {
     val voting = state.voting
     val session = voting?.session
     MBPanel(modifier = Modifier.fillMaxWidth()) {
-        MBPictureRow(MBIllustration.BALLOT) {
+        MBIconRow(MBIcon.CLOCK) {
             if (voting != null && session != null) {
                 MBCardTitle(stringResource(R.string.beast_voting_ends, formatDateTime(session.endsAt, state.language)))
                 MBCaption(stringResource(R.string.beast_voting_subtitle))
@@ -90,12 +89,10 @@ private fun CandidateCard(
     enabled: Boolean,
     onVote: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
     val species = candidate.species
     MBPanel(
         modifier = Modifier.fillMaxWidth(),
-        color = if (candidate.isMyVote) colors.primaryContainer else null,
-        borderColor = if (candidate.isMyVote) colors.primary else null,
+        selected = candidate.isMyVote,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {

@@ -68,7 +68,7 @@ class GuestContentTest : ScreenTest() {
     @Test
     fun `a district with an egg shows how many people it needs`() {
         val guest = GuestDistrict(district = district, egg = DistrictEgg("d", 31, 50), viewerIsMember = true)
-        show(GuestDistrictUiState(loading = false, guest = guest), "egg", dark = true)
+        show(GuestDistrictUiState(loading = false, guest = guest), "egg")
         compose.onNodeWithText("31 из 50 жителей").assertIsDisplayed()
         compose.onNodeWithText("Сейчас нет событий, открытых для гостей.").assertIsDisplayed()
     }
@@ -87,8 +87,8 @@ class GuestContentTest : ScreenTest() {
         compose.onNodeWithText("Maxluq kundaligi").performScrollTo().assertIsDisplayed()
     }
 
-    private fun show(state: GuestDistrictUiState, name: String, dark: Boolean = false) =
-        show("guest-$name", dark) { GuestContent(state, actions) }
+    private fun show(state: GuestDistrictUiState, name: String) =
+        show("guest-$name") { GuestContent(state, actions) }
 
     private fun text(value: String) = LocalizedText(ru = value)
 

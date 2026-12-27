@@ -3,9 +3,9 @@ package uz.mahalla.beast.core.ui
 import uz.mahalla.beast.core.designsystem.art.BeastEffect
 import uz.mahalla.beast.core.designsystem.art.Clothes
 import uz.mahalla.beast.core.designsystem.art.FurPattern
-import uz.mahalla.beast.core.designsystem.art.MeadowDecor
 import uz.mahalla.beast.core.designsystem.art.Outfit
 import uz.mahalla.beast.core.designsystem.art.SceneryLook
+import uz.mahalla.beast.core.designsystem.art.StageDecor
 
 /** Item codes from the server as something that can be drawn. An item this version does not know is skipped. */
 fun Set<String>.toOutfit(): Outfit = fold(Outfit.None) { outfit, code ->
@@ -18,8 +18,8 @@ fun Set<String>.toOutfit(): Outfit = fold(Outfit.None) { outfit, code ->
         "acc_crown" -> outfit.copy(clothes = Clothes.CROWN)
         "effect_fireflies" -> outfit.copy(effect = BeastEffect.FIREFLIES)
         "effect_sparkle" -> outfit.copy(effect = BeastEffect.SPARKLES)
-        "decor_lantern" -> outfit.copy(decor = MeadowDecor.LANTERN)
-        "decor_tree" -> outfit.copy(decor = MeadowDecor.TREE)
+        "decor_lantern" -> outfit.copy(decor = StageDecor.LANTERN)
+        "decor_tree" -> outfit.copy(decor = StageDecor.TREE)
         "theme_night" -> outfit.copy(scenery = SceneryLook.NIGHT)
         "theme_paper" -> outfit.copy(scenery = SceneryLook.PAPER)
         else -> outfit

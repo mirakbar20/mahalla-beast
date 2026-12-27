@@ -17,10 +17,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
-import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import uz.mahalla.beast.core.designsystem.theme.MBTheme
 
 /** Starting angle, distance from the middle, size and speed of a particle; whole speeds keep the loop seamless. */
 private class Particle(val angle: Float, val distance: Float, val size: Float, val speed: Int)

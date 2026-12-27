@@ -8,7 +8,7 @@ data class Outfit(
     val fur: FurPattern? = null,
     val clothes: Clothes? = null,
     val effect: BeastEffect? = null,
-    val decor: MeadowDecor? = null,
+    val decor: StageDecor? = null,
     val scenery: SceneryLook? = null,
 ) {
     companion object {
@@ -22,7 +22,7 @@ enum class Clothes { SCARF, EARRING, CROWN }
 
 enum class BeastEffect { FIREFLIES, SPARKLES }
 
-enum class MeadowDecor { LANTERN, TREE }
+enum class StageDecor { LANTERN, TREE }
 
 enum class SceneryLook { NIGHT, PAPER }
 

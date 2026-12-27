@@ -20,4 +20,6 @@
     <string name="core_error_conflict">Amal allaqachon bajarilgan yoki eskirgan.</string>
     <string name="core_error_server">Server xatosi. Keyinroq urinib ko‘ring.</string>
     <string name="core_error_unknown">Nimadir xato ketdi. Qaytadan urinib ko‘ring.</string>
+    <string name="core_password_show">Parolni ko‘rsatish</string>
+    <string name="core_password_hide">Parolni yashirish</string>
 </resources>

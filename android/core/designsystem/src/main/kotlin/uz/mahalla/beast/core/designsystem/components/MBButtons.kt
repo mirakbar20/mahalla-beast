@@ -1,9 +1,8 @@
 package uz.mahalla.beast.core.designsystem.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -14,9 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,10 +27,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIconImage
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.theme.MBShape
@@ -41,6 +40,7 @@ import uz.mahalla.beast.core.designsystem.theme.MBSize
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 
+/** The one thing to do on a screen: a white pill as wide as the content. */
 @Composable
 fun MBPrimaryButton(
     text: String,
@@ -48,21 +48,8 @@ fun MBPrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
-    leadingIcon: ImageVector? = null,
-    trailingIcon: ImageVector? = null,
-    picture: MBIllustration? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
-    RaisedButton(
-        text = text,
-        onClick = onClick,
-        look = RaisedLook(face = colors.primary, edge = MBTheme.extended.primaryEdge, content = colors.onPrimary),
-        modifier = modifier,
-        enabled = enabled,
-        loading = loading,
-        leading = leadingIcon?.let { { ButtonIcon(it) } } ?: picture?.let { { MBPicture(it, size = 24.dp) } },
-        trailing = trailingIcon?.let { { ButtonIcon(it) } },
-    )
+    Pill(text, onClick, primaryLook(), modifier.fillMaxWidth(), enabled, loading)
 }
 
 @Composable
@@ -72,17 +59,30 @@ fun MBSecondaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
-    leadingIcon: ImageVector? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
-    RaisedButton(
+    Pill(text, onClick, secondaryLook(), modifier.fillMaxWidth(), enabled, loading)
+}
+
+/** A button inside a card, only as wide as its text. */
+@Composable
+fun MBSmallButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+    secondary: Boolean = false,
+    picture: MBIllustration? = null,
+) {
+    Pill(
         text = text,
         onClick = onClick,
-        look = RaisedLook(colors.surfaceContainerLow, colors.outline, colors.primary, outlined = true),
+        look = if (secondary) secondaryLook() else primaryLook(),
         modifier = modifier,
         enabled = enabled,
         loading = loading,
-        leading = leadingIcon?.let { { ButtonIcon(it) } },
+        small = true,
+        leading = picture?.let { { MBPicture(it, size = 20.dp) } },
     )
 }
 
@@ -94,51 +94,51 @@ fun MBGoogleButton(
     enabled: Boolean = true,
     loading: Boolean = false,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val extended = MBTheme.extended
-    RaisedButton(
+    Pill(
         text = text,
         onClick = onClick,
-        look = RaisedLook(colors.surfaceContainerLow, colors.outline, colors.onSurface, outlined = true),
-        modifier = modifier,
+        look = secondaryLook(),
+        modifier = modifier.fillMaxWidth(),
         enabled = enabled,
         loading = loading,
         leading = {
-            Box(
-                modifier = Modifier.size(26.dp).background(extended.goldSoft, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = "G", style = MaterialTheme.typography.titleMedium, color = extended.clay)
+            Box(Modifier.size(26.dp).background(Color.White, MBShape.pill), contentAlignment = Alignment.Center) {
+                Text(text = "G", style = MaterialTheme.typography.titleMedium, color = Color(0xFF4285F4))
             }
         },
     )
 }
 
-private class RaisedLook(val face: Color, val edge: Color, val content: Color, val outlined: Boolean = false)
+private class PillLook(val face: Color, val content: Color)
 
-/** The face lies on a darker edge and sinks onto it while pressed. */
 @Composable
-private fun RaisedButton(
+private fun primaryLook() = MaterialTheme.colorScheme.let { PillLook(face = it.primary, content = it.onPrimary) }
+
+@Composable
+private fun secondaryLook() = PillLook(face = MBTheme.extended.glassStrong, content = MaterialTheme.colorScheme.onSurface)
+
+/** Gives a little under the finger. A small one is still as high to the touch as the others are to the eye. */
+@Composable
+private fun Pill(
     text: String,
     onClick: () -> Unit,
-    look: RaisedLook,
+    look: PillLook,
     modifier: Modifier,
     enabled: Boolean,
     loading: Boolean,
+    small: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val sink by animateFloatAsState(if (pressed) 1f else 0f, tween(durationMillis = 70), label = "button-sink")
+    val give by animateFloatAsState(if (pressed) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 900f), label = "button-give")
     val active = enabled && !loading
-    val shape = MBShape.control
+    val style: TextStyle = if (small) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium
 
     Box(
         modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = MBSize.button)
-            .alpha(if (active) 1f else 0.5f)
+            .heightIn(min = MBSize.touch)
+            .alpha(if (active || loading) 1f else 0.45f)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -146,35 +146,32 @@ private fun RaisedButton(
                 role = Role.Button,
                 onClick = onClick,
             ),
-        propagateMinConstraints = true,
+        contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.matchParentSize().padding(top = MBSize.raise).background(look.edge, shape))
         Row(
             modifier = Modifier
-                .padding(bottom = MBSize.raise)
-                .graphicsLayer { translationY = sink * MBSize.raise.toPx() }
-                .background(look.face, shape)
-                .then(if (look.outlined) Modifier.border(MBSize.border, look.edge, shape) else Modifier)
-                .padding(horizontal = MBSpacing.sm, vertical = MBSpacing.sm),
+                .then(if (small) Modifier else Modifier.fillMaxWidth())
+                .graphicsLayer {
+                    scaleX = 1f - 0.03f * give
+                    scaleY = 1f - 0.03f * give
+                    alpha = 1f - 0.12f * give.coerceIn(0f, 1f)
+                }
+                .background(look.face, MBShape.pill)
+                .heightIn(min = if (small) MBSize.buttonSmall else MBSize.button)
+                .padding(horizontal = if (small) MBSpacing.md else MBSpacing.lg, vertical = MBSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MBSpacing.xs, Alignment.CenterHorizontally),
         ) {
             CompositionLocalProvider(LocalContentColor provides look.content) {
                 if (loading) {
-                    CircularProgressIndicator(Modifier.size(22.dp), color = look.content, strokeWidth = 3.dp)
+                    CircularProgressIndicator(Modifier.size(22.dp), color = look.content, strokeWidth = 2.5.dp)
                 } else {
                     leading?.invoke()
-                    Text(text = text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                    trailing?.invoke()
+                    Text(text = text, style = style, textAlign = TextAlign.Center)
                 }
             }
         }
     }
-}
-
-@Composable
-private fun ButtonIcon(icon: ImageVector) {
-    Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(MBSize.iconSmall))
 }
 
 @Composable
@@ -183,48 +180,39 @@ fun MBTextButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    color: Color? = null,
+    color: Color = MaterialTheme.colorScheme.onSurface,
 ) {
-    val colors = MaterialTheme.colorScheme
     Box(
         modifier = modifier
             .heightIn(min = MBSize.touch)
-            .clip(MBShape.control)
-            .clickable(enabled = enabled, onClick = onClick)
+            .clip(MBShape.pill)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            color = (color ?: colors.primary).copy(alpha = if (enabled) 1f else 0.45f),
+            color = color.copy(alpha = if (enabled) 1f else 0.45f),
         )
     }
 }
 
 @Composable
 fun MBIconCircleButton(
-    icon: ImageVector,
-    contentDescription: String?,
+    icon: MBIcon,
+    contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    tint: Color? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
     Box(
         modifier = modifier
             .size(MBSize.touch)
-            .clip(CircleShape)
-            .background(colors.surfaceContainerLow)
-            .clickable(enabled = enabled, onClick = onClick),
+            .clip(MBShape.pill)
+            .background(MBTheme.extended.glass)
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = tint ?: colors.onSurface,
-            modifier = Modifier.size(MBSize.icon),
-        )
+        MBIconImage(icon, tint = MaterialTheme.colorScheme.onSurface, contentDescription = contentDescription)
     }
 }

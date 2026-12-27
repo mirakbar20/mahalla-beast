@@ -2,29 +2,28 @@ package uz.mahalla.beast.core.designsystem.components
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.unit.dp
+import uz.mahalla.beast.core.common.R as CommonR
+import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIconImage
 import uz.mahalla.beast.core.designsystem.theme.MBShape
+import uz.mahalla.beast.core.designsystem.theme.MBTheme
 
 @Composable
 fun MBTextField(
@@ -33,7 +32,7 @@ fun MBTextField(
     label: String,
     modifier: Modifier = Modifier,
     placeholder: String? = null,
-    leadingIcon: ImageVector? = null,
+    leadingIcon: MBIcon? = null,
     isPassword: Boolean = false,
     errorText: String? = null,
     enabled: Boolean = true,
@@ -43,11 +42,12 @@ fun MBTextField(
     supportingText: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
+    val extended = MBTheme.extended
     var passwordVisible by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val shape = MBShape.control
 
-    OutlinedTextField(
+    TextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
@@ -58,22 +58,16 @@ fun MBTextField(
         placeholder = placeholder?.let { { Text(it, style = MaterialTheme.typography.bodyLarge) } },
         leadingIcon = leadingIcon?.let {
             {
-                Icon(
-                    imageVector = it,
-                    contentDescription = null,
-                    tint = if (errorText != null) colors.error else colors.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
+                MBIconImage(it, tint = if (errorText != null) colors.error else colors.onSurfaceVariant)
             }
         },
         trailingIcon = if (isPassword) {
             {
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                    Icon(
-                        imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                        contentDescription = null,
+                    MBIconImage(
+                        icon = if (passwordVisible) MBIcon.EYE_OFF else MBIcon.EYE,
                         tint = colors.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
+                        contentDescription = stringResource(if (passwordVisible) CommonR.string.core_password_hide else CommonR.string.core_password_show),
                     )
                 }
             }
@@ -95,26 +89,26 @@ fun MBTextField(
         interactionSource = interactionSource,
         shape = shape,
         textStyle = MaterialTheme.typography.bodyLarge,
-        colors = OutlinedTextFieldDefaults.colors(
+        colors = TextFieldDefaults.colors(
             focusedTextColor = colors.onSurface,
             unfocusedTextColor = colors.onSurface,
             disabledTextColor = colors.onSurface.copy(alpha = 0.5f),
-            focusedContainerColor = colors.surfaceContainerLowest,
-            unfocusedContainerColor = colors.surfaceContainerLowest,
-            disabledContainerColor = colors.surfaceContainerLow,
-            errorContainerColor = colors.surfaceContainerLowest,
-            cursorColor = colors.primary,
-            focusedBorderColor = colors.primary,
-            unfocusedBorderColor = colors.outline,
-            disabledBorderColor = colors.outlineVariant,
-            errorBorderColor = colors.error,
-            focusedLabelColor = colors.primary,
+            errorTextColor = colors.onSurface,
+            focusedContainerColor = extended.glassStrong,
+            unfocusedContainerColor = extended.glass,
+            disabledContainerColor = extended.glass,
+            errorContainerColor = colors.error.copy(alpha = 0.16f),
+            cursorColor = extended.accent,
+            // The field is a pane of glass like the cards: it has no line at the bottom and gets brighter in use.
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
+            errorIndicatorColor = Color.Transparent,
+            focusedLabelColor = colors.onSurfaceVariant,
             unfocusedLabelColor = colors.onSurfaceVariant,
             errorLabelColor = colors.error,
-            focusedLeadingIconColor = colors.primary,
-            unfocusedLeadingIconColor = colors.onSurfaceVariant,
-            focusedTrailingIconColor = colors.primary,
-            unfocusedTrailingIconColor = colors.onSurfaceVariant,
+            focusedSupportingTextColor = colors.onSurfaceVariant,
+            unfocusedSupportingTextColor = colors.onSurfaceVariant,
         ),
     )
 }

@@ -59,7 +59,7 @@ class EventsContentTest : ScreenTest() {
 
     @Test
     fun `other events wait while one is being joined`() {
-        show("events-busy", dark = true) {
+        show("events-busy") {
             EventsContent(EventsUiState(loading = false, events = events, busyEventId = "new"), actions)
         }
         compose.onNodeWithText("Забрать").assertIsNotEnabled()

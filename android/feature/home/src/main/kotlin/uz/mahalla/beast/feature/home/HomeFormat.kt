@@ -10,12 +10,14 @@ import uz.mahalla.beast.domain.model.Beast
 import uz.mahalla.beast.domain.model.BeastMood
 import uz.mahalla.beast.domain.model.Language
 
+@Composable
+internal fun beastName(beast: Beast, language: Language): String = beast.name
+    .ifBlank { beast.species?.names?.forLanguage(language).orEmpty() }
+    .ifBlank { stringResource(R.string.home_beast_name_fallback) }
+
 /** "Zumrad is happy": the name and the mood read as one phrase. */
 @Composable
 internal fun beastTitle(beast: Beast, language: Language): String {
-    val name = beast.name
-        .ifBlank { beast.species?.names?.forLanguage(language).orEmpty() }
-        .ifBlank { stringResource(R.string.home_beast_name_fallback) }
     return stringResource(
         when (beast.mood) {
             BeastMood.SLEEPY -> R.string.home_mood_sleepy
@@ -24,7 +26,7 @@ internal fun beastTitle(beast: Beast, language: Language): String {
             BeastMood.EXCITED -> R.string.home_mood_excited
             BeastMood.PROUD -> R.string.home_mood_proud
         },
-        name,
+        beastName(beast, language),
     )
 }
 

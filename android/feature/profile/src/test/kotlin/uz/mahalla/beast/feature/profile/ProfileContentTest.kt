@@ -35,7 +35,6 @@ class ProfileContentTest : ScreenTest() {
         logout = { done += "logout" },
         settings = SettingsActions(
             language = { done += it.name },
-            theme = { done += it.name },
             graphics = { done += it.name },
             profilePublic = { done += "public $it" },
             notifications = { done += "notifications $it" },
@@ -72,16 +71,15 @@ class ProfileContentTest : ScreenTest() {
         compose.onNodeWithText("Малика Каримова").assertIsDisplayed()
         compose.onNodeWithText("Русский").assertIsSelected()
         compose.onNodeWithText("O‘zbekcha").performClick()
-        compose.onNodeWithText("Тёмная").performClick()
         compose.onNodeWithText("Публичный профиль").assertIsOn().performClick()
         compose.onNodeWithText("Новости махалли").performClick()
         compose.onNodeWithText("Выйти из аккаунта").performClick()
-        assertEquals(listOf("UZ", "DARK", "public false", "district false", "logout"), done)
+        assertEquals(listOf("UZ", "public false", "district false", "logout"), done)
     }
 
     @Test
     fun `a refused change is explained above the page`() {
-        show(state.copy(error = AppError(AppErrorKey.NETWORK)), "error", dark = true)
+        show(state.copy(error = AppError(AppErrorKey.NETWORK)), "error")
         compose.onNodeWithText("Скрыть").performClick()
         assertEquals(listOf("dismiss"), done)
     }
@@ -114,8 +112,8 @@ class ProfileContentTest : ScreenTest() {
         assertEquals(today, days.last().date)
     }
 
-    private fun show(state: ProfileUiState, name: String, dark: Boolean = false) =
-        show("profile-$name", dark) { ProfileContent(state, actions) }
+    private fun show(state: ProfileUiState, name: String) =
+        show("profile-$name") { ProfileContent(state, actions) }
 
     private fun text(value: String) = LocalizedText(ru = value)
 

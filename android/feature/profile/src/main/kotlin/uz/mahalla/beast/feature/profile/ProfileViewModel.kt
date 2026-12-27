@@ -3,6 +3,7 @@ package uz.mahalla.beast.feature.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,7 +17,6 @@ import uz.mahalla.beast.domain.model.GraphicsMode
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.MyContext
 import uz.mahalla.beast.domain.model.ProfileStats
-import uz.mahalla.beast.domain.model.ThemeMode
 import uz.mahalla.beast.domain.model.UserSettings
 import uz.mahalla.beast.domain.repository.PreferencesRepository
 import uz.mahalla.beast.domain.usecase.GetMyContextUseCase
@@ -24,7 +24,6 @@ import uz.mahalla.beast.domain.usecase.GetProfileStatsUseCase
 import uz.mahalla.beast.domain.usecase.SignOutUseCase
 import uz.mahalla.beast.domain.usecase.UpdateProfileUseCase
 import uz.mahalla.beast.domain.usecase.UpdateSettingsUseCase
-import javax.inject.Inject
 
 data class ProfileUiState(
     val loading: Boolean = true,
@@ -32,7 +31,6 @@ data class ProfileUiState(
     val context: MyContext? = null,
     val stats: ProfileStats? = null,
     val language: Language = Language.RU,
-    val theme: ThemeMode = ThemeMode.SYSTEM,
     val graphics: GraphicsMode = GraphicsMode.BALANCED,
     val error: AppError? = null,
     val profileBusy: Boolean = false,
@@ -59,9 +57,6 @@ class ProfileViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             preferences.language.collect { language -> _state.update { it.copy(language = language) } }
-        }
-        viewModelScope.launch {
-            preferences.themeMode.collect { mode -> _state.update { it.copy(theme = mode) } }
         }
         viewModelScope.launch {
             preferences.graphicsMode.collect { mode -> _state.update { it.copy(graphics = mode) } }
@@ -111,7 +106,6 @@ class ProfileViewModel @Inject constructor(
                 context = context,
                 stats = stats ?: it.stats,
                 language = context.settings.language.takeIf { initial } ?: it.language,
-                theme = context.settings.theme.takeIf { initial } ?: it.theme,
                 graphics = context.settings.graphicsMode.takeIf { initial } ?: it.graphics,
                 error = null,
             )
@@ -121,11 +115,6 @@ class ProfileViewModel @Inject constructor(
     fun setLanguage(language: Language) {
         viewModelScope.launch { preferences.setLanguage(language) }
         applySettings { it.copy(language = language) }
-    }
-
-    fun setTheme(mode: ThemeMode) {
-        viewModelScope.launch { preferences.setThemeMode(mode) }
-        applySettings { it.copy(theme = mode) }
     }
 
     fun setGraphics(mode: GraphicsMode) {

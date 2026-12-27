@@ -19,10 +19,6 @@
     <string name="profile_language_ru">Русский</string>
     <string name="profile_language_uz">O‘zbekcha</string>
     <string name="profile_language_en">English</string>
-    <string name="profile_theme">Theme</string>
-    <string name="profile_theme_system">System</string>
-    <string name="profile_theme_light">Light</string>
-    <string name="profile_theme_dark">Dark</string>
     <string name="profile_graphics">Graphics</string>
     <string name="profile_graphics_high">High</string>
     <string name="profile_graphics_balanced">Balanced</string>
@@ -33,7 +29,7 @@
     <string name="profile_notifications_desc">Mahalla news, tasks and events. You can switch this off at any time.</string>
     <string name="profile_saved">Saved</string>
     <string name="profile_logout">Sign out</string>
-    <string name="profile_version_footer">Mahalla Beast · version 0.2.0</string>
+    <string name="profile_version_footer">Mahalla Beast · version 0.3.0</string>
     <string name="profile_registered">With us since %1$s</string>
     <string name="profile_activity_title">Activity</string>
     <string name="profile_activity_empty">No activity yet. Complete your first task to start your history.</string>

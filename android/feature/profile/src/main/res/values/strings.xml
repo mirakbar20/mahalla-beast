@@ -19,10 +19,6 @@
     <string name="profile_language_ru">Русский</string>
     <string name="profile_language_uz">O‘zbekcha</string>
     <string name="profile_language_en">English</string>
-    <string name="profile_theme">Тема</string>
-    <string name="profile_theme_system">Системная</string>
-    <string name="profile_theme_light">Светлая</string>
-    <string name="profile_theme_dark">Тёмная</string>
     <string name="profile_graphics">Графика</string>
     <string name="profile_graphics_high">Высокая</string>
     <string name="profile_graphics_balanced">Баланс</string>
@@ -33,7 +29,7 @@
     <string name="profile_notifications_desc">Новости махалли, задания и события. Можно отключить в любой момент.</string>
     <string name="profile_saved">Сохранено</string>
     <string name="profile_logout">Выйти из аккаунта</string>
-    <string name="profile_version_footer">Mahalla Beast · версия 0.2.0</string>
+    <string name="profile_version_footer">Mahalla Beast · версия 0.3.0</string>
     <string name="profile_registered">С нами с %1$s</string>
     <string name="profile_activity_title">Активность</string>
     <string name="profile_activity_empty">Пока нет активности. Выполните первое задание — и здесь появится история.</string>

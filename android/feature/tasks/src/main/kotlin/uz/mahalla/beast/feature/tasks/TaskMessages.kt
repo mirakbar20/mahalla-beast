@@ -3,7 +3,6 @@ package uz.mahalla.beast.feature.tasks
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -19,7 +18,6 @@ import uz.mahalla.beast.core.designsystem.components.MBPanel
 import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBSecondaryButton
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
-import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.ui.Rewards
 import uz.mahalla.beast.domain.model.TaskSubmitResult
 
@@ -64,7 +62,6 @@ internal fun TaskMessages(state: TasksUiState, actions: TasksActions, modifier: 
 
 @Composable
 private fun TaskResult(result: TaskSubmitResult, onDismiss: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
     val approved = result.autoApproved && !result.pendingSync
     val (title, message) = when {
         result.pendingSync -> R.string.tasks_result_queued_title to R.string.tasks_result_queued_message
@@ -73,8 +70,7 @@ private fun TaskResult(result: TaskSubmitResult, onDismiss: () -> Unit) {
     }
     MBPanel(
         modifier = Modifier.fillMaxWidth(),
-        color = colors.primaryContainer,
-        borderColor = MBTheme.extended.gold,
+        selected = true,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
             MBPictureRow(if (approved) MBIllustration.GIFT else MBIllustration.CLIPBOARD, pictureSize = 56.dp) {

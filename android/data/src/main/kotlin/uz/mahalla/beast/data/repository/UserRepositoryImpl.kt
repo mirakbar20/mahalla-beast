@@ -39,7 +39,6 @@ class UserRepositoryImpl @Inject constructor(
         // Before that the account has only defaults, which must not replace what was chosen on the phone.
         if (dto.onboarded) {
             preferencesStore.setLanguage(dto.settings.language)
-            preferencesStore.setTheme(dto.settings.theme)
             preferencesStore.setGraphicsMode(dto.settings.graphicsMode)
             preferencesStore.setOnboardingCompleted(true)
         }
@@ -91,7 +90,6 @@ class UserRepositoryImpl @Inject constructor(
         val raw = gateway.rpcRaw("update_settings", params)
         val dto = json.decodeFromString<SettingsDto>(raw)
         preferencesStore.setLanguage(dto.language)
-        preferencesStore.setTheme(dto.theme)
         preferencesStore.setGraphicsMode(dto.graphicsMode)
         dto.toDomain()
     }

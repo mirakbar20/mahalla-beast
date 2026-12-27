@@ -13,11 +13,11 @@ Android-приложение (Kotlin, Jetpack Compose, Clean Architecture) + Sup
 | Блок | Статус |
 |---|---|
 | Мультимодульный Android-проект (21 модуль, Gradle 8.11.1, AGP 8.7.3, Kotlin 2.1.0, Hilt 2.54) | ✅ `:app:assembleDebug` — APK 27.1 МБ; `:app:assembleRelease` (R8) — 4.7 МБ |
-| Дизайн-система (палитра, типографика Unbounded + Onest, компоненты, светлая/тёмная тема, локализация ru/uz/en) | ✅ |
-| Процедурная 2.5D-графика зверя и фон махалли на Compose Canvas (анимации дыхания, моргания, хвоста, реакции; стадии; DNA-цвета и черты) | ✅ |
+| Дизайн-система (одна тёмно-фиолетовая тема, Inter, иконки Phosphor, компоненты, локализация ru/uz/en) | ✅ |
+| 3D-картинки шести видов зверей, одежды и яйца, свет за зверем на Compose Canvas (дыхание, реакция на тап, настроения) | ✅ |
 | Авторизация: Email/пароль, регистрация, сброс/обновление пароля, подтверждение email, Google ID Token (Credential Manager), deep link `mahallabeast://auth-callback` | ✅ |
 | Онбординг: язык, профиль (имя/ник), страна → город → район с поиском, вступление в район, кулдаун 30 дней | ✅ |
-| Экраны: Главная (район, яйцо/зверь, цель района, дневник, активные соседи, быстрые ссылки), Зверь (голосование, питомец, черты, дневник), Задания (категории, отправка авто-заданий, коллективные цели, офлайн-очередь), Рейтинг (районы/соседи, периоды), Профиль (статистика, достижения, настройки языка/темы/графики, приватность, уведомления, выход), События, Магазин/Инвентарь | ✅ |
+| Экраны: Главная (район, яйцо/зверь, цель района, дневник, активные соседи, быстрые ссылки), Зверь (голосование, питомец, черты, дневник), Задания (категории, отправка авто-заданий, коллективные цели, офлайн-очередь), Рейтинг (районы/соседи, периоды), Профиль (статистика, достижения, настройки языка/графики, приватность, уведомления, выход), События, Магазин/Инвентарь | ✅ |
 | Фото-подтверждения заданий: Photo Picker → EXIF-ориентация → JPEG до 1600px без метаданных → приватный Supabase Storage `task-proofs/<uid>/<uuid>.jpg` → `submit_task` → модерация; сервер проверяет путь и наличие файла | ✅ |
 | Health Connect: запрос разрешения `READ_STEPS`, агрегация шагов за период задания, отправка `health_connect`-метаданных; сервер проверяет `source`, достижение цели и диапазон значения | ✅ |
 | Google Play Billing: пакеты кристаллов `crystals_50/120/300/700`, BillingClient, серверная проверка через Edge Function `verify-play-purchase`, обновление кошелька | ✅ (реальные покупки требуют товаров и подписанного билда в Play Console) |
@@ -26,7 +26,7 @@ Android-приложение (Kotlin, Jetpack Compose, Clean Architecture) + Sup
 | Профиль и уведомления: дата регистрации, история активности за 30 дней, переключатели категорий уведомлений; Edge Function `send-push-notifications` учитывает `enabled/tasks/events/district` | ✅ |
 | Гостевой режим и путешествия: `get_guest_district` для `anon` и авторизованных (без PII жителей), экран района по тапу из рейтинга (зверь/яйцо, достижения, дневник, гостевые события), участие в событиях с `guest_allowed`; флаг «Доступно гостям» в админке | ✅ |
 | Аналитика и релиз: `FirebaseAnalyticsTracker` (Firebase Analytics + Crashlytics при наличии `google-services.json`, иначе лог в Logcat), события и screen-view во ViewModel, R8 + `shrinkResources`, опциональная подпись из `local.properties` | ✅ release-сборка и `lintVitalRelease` пройдены |
-| Локальная БД (Room): кэш дашборда и ленты заданий, очередь отложенных отправок; DataStore: язык/тема/графика/онбординг | ✅ |
+| Локальная БД (Room): кэш дашборда и ленты заданий, очередь отложенных отправок; DataStore: язык/графика/онбординг | ✅ |
 | Supabase: 40+ таблиц, RLS на всех таблицах, 48 public-функций (RPC), бакет `task-proofs` с политиками, сиды, 4 Edge Functions (finalize-voting, process-events, verify-play-purchase, send-push-notifications) | ✅ проверено в PGlite + функциональный smoke-test всех ключевых RPC и триггеров |
 | Тесты | ✅ 27 JVM-тестов без падений (13 domain + 5 core:common + 9 data-мапперы), SQL smoke-test (75+ проверок) |
 | Инфраструктура качества | ✅ `docs/DEPLOY.md` (runbook + чек-лист готовности), `scripts/live-acceptance.mjs`, `.github/workflows/ci.yml` (SQL + admin + Android) |
@@ -49,7 +49,7 @@ Android-приложение (Kotlin, Jetpack Compose, Clean Architecture) + Sup
 │   ├── app/                         # Application, MainActivity, root navigation, DI
 │   ├── core/
 │   │   ├── common/                  # AppError, валидаторы, LanguageManager, строки ошибок
-│   │   ├── designsystem/            # Тема, типографика, компоненты, BeastArt, MahallaBackdrop
+│   │   ├── designsystem/            # Тема, типографика, компоненты, BeastArt, BeastStage
 │   │   ├── navigation/              # Routes, MainTab, MBBottomBar
 │   │   ├── network/                 # SupabaseGateway, DTO, ErrorMapper, deep link handler
 │   │   ├── database/                # Room: кэш и очередь отправок
@@ -179,7 +179,7 @@ npm run build          # tsc --noEmit && vite build → dist/
 - **Supabase-kt 2.1.3** (`gotrue-kt`, `postgrest-kt`, `realtime-kt`, `storage-kt`), Ktor OkHttp 2.3.8. Все вызовы идут через `SupabaseGateway` (RPC raw JSON) и декодируются собственным `Json` со SnakeCase-стратегией в DTO (`core/network/dto`), поэтому JSON-ключи backend и DTO совпадают автоматически.
 - **Офлайн-первый режим**: дашборд и лента заданий кэшируются в Room (при отсутствии сети возвращается кэш), отправка заданий при сетевой ошибке ставится в очередь `pending_submissions` с идемпотентным ключом и отправляется `PendingSubmissionSyncWorker` (WorkManager + Hilt), награды начисляются только после ответа сервера.
 - **Навигация**: root-состояние (`Loading` → `Auth` → `Onboarding`/`Recovery` → `Main`) в `MainViewModel`; 5 вкладок с кастомным нижним баром; deep link `mahallabeast://auth-callback` обрабатывается `AuthDeepLinkHandler` (`handleDeeplinks`), recovery открывает экран сброса пароля.
-- **Дизайн**: тёплая «бумажная» палитра, чернильно-зелёная тёмная тема, шрифты Unbounded (заголовки) и Onest (текст), собственные компоненты (`MBPrimaryButton`, `MBTextField`, `MBPanel`, `MBProgressBar`, `MBTag`, `MBBottomBar` и др.). Зверь рисуется процедурно (`BeastArt`) — без внешних ассетов: тело, голова, уши, рога, хвосты, узоры, глаза и настроение зависят от вида и DNA; поддерживаются стадии, реакция на тап, reduced-motion.
+- **Дизайн**: одна тёмно-фиолетовая тема, за зверем горит мягкий свет. Белая кнопка — главное действие, розовый — прогресс, сиреневый — второстепенное. Карточки стеклянные, без рамок. Шрифт Inter, иконки Phosphor (`MBIcon`), мордочки животных вместо фотографий жителей (`MBAvatar`). Звери и одежда — готовые 3D-картинки (`BeastArt`, `Outfit`); поддерживаются настроения, реакция на тап и reduced-motion. Лицензии: `docs/THIRD_PARTY.md`.
 - **Локализация**: `values/` (ru, по умолчанию), `values-uz/`, `values-en/` во всех фичах и ядре; переключение через `AppCompatDelegate.setApplicationLocales` + `localeConfig`.
 
 ## Проверки

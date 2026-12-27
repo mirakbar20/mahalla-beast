@@ -68,7 +68,7 @@ class OnboardingContentTest : ScreenTest() {
             username = "malika",
             fieldErrors = mapOf(OnboardingViewModel.USERNAME_FIELD to R.string.onb_error_username_taken),
         )
-        show(state, "profile", dark = true)
+        show(state, "profile")
         compose.onNodeWithText("@malika").assertIsDisplayed()
         compose.onNodeWithText("Этот ник уже занят").assertIsDisplayed()
         compose.onNodeWithText("Выбрать махаллю").performClick()
@@ -182,8 +182,8 @@ class OnboardingContentTest : ScreenTest() {
         compose.onNodeWithText("Mahallaga qo‘shilish").assertIsDisplayed()
     }
 
-    private fun show(state: OnboardingUiState, name: String, dark: Boolean = false) =
-        show("onboarding-$name", dark) { OnboardingContent(state, actions) }
+    private fun show(state: OnboardingUiState, name: String) =
+        show("onboarding-$name") { OnboardingContent(state, actions) }
 
     private fun text(value: String) = LocalizedText(ru = value)
 

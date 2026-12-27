@@ -15,10 +15,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,17 +36,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.BeastArt
+import uz.mahalla.beast.core.designsystem.art.BeastCard
+import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIconImage
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
-import uz.mahalla.beast.core.designsystem.art.MeadowHero
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBEmptyState
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
+import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
 import uz.mahalla.beast.core.designsystem.components.MBPanel
-import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.components.MBStat
@@ -58,8 +57,8 @@ import uz.mahalla.beast.core.designsystem.components.MBTextButton
 import uz.mahalla.beast.core.designsystem.components.MBTextField
 import uz.mahalla.beast.core.designsystem.theme.MBReadablePane
 import uz.mahalla.beast.core.designsystem.theme.MBShape
+import uz.mahalla.beast.core.designsystem.theme.MBSize
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
-import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.ui.EggArtSpec
 import uz.mahalla.beast.core.ui.toArtSpec
 import uz.mahalla.beast.domain.model.CityKind
@@ -67,7 +66,7 @@ import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.Language
 
 private const val MIN_QUERY = 2
-private val PreviewSize = 210.dp
+private val PreviewSize = 250.dp
 
 @Composable
 internal fun LocationStep(state: OnboardingUiState, actions: OnboardingActions) {
@@ -121,14 +120,14 @@ private fun LazyListScope.placesOfLevel(state: OnboardingUiState, actions: Onboa
             )
         }
         state.locationLevel == LocationLevel.COUNTRY -> places(state.countries, actions.retry, { it.id }) { country ->
-            PlaceCard(MBIllustration.GLOBE, country.names.forLanguage(language), null) { actions.country(country) }
+            PlaceCard(MBIcon.GLOBE, country.names.forLanguage(language), null) { actions.country(country) }
         }
         state.locationLevel == LocationLevel.REGION -> places(state.regions, actions.retry, { it.id }) { region ->
-            PlaceCard(MBIllustration.GLOBE, region.names.forLanguage(language), null) { actions.region(region) }
+            PlaceCard(MBIcon.MAP_PIN, region.names.forLanguage(language), null) { actions.region(region) }
         }
         state.locationLevel == LocationLevel.CITY -> places(state.cities, actions.retry, { it.id }) { city ->
-            val picture = if (city.kind == CityKind.CITY) MBIllustration.CITY else MBIllustration.TREE
-            PlaceCard(picture, city.names.forLanguage(language), null) { actions.city(city) }
+            val icon = if (city.kind == CityKind.CITY) MBIcon.CITY else MBIcon.TREE
+            PlaceCard(icon, city.names.forLanguage(language), null) { actions.city(city) }
         }
         state.districts.isEmpty() && state.newMahalla == null -> message {
             MBEmptyState(
@@ -174,7 +173,7 @@ private fun LazyListScope.addMahalla(form: NewMahalla?, actions: NewMahallaActio
             NewMahallaForm(form, actions)
         } else {
             PlaceCard(
-                picture = MBIllustration.SEEDLING,
+                icon = MBIcon.PLUS,
                 title = stringResource(R.string.onb_add_card_title),
                 caption = stringResource(R.string.onb_add_card_message),
                 onClick = actions.start,
@@ -189,7 +188,7 @@ private fun NewMahallaForm(form: NewMahalla, actions: NewMahallaActions) {
     LaunchedEffect(Unit) { focus.requestFocus() }
     MBPanel(modifier = Modifier.fillMaxWidth()) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-            MBPictureRow(MBIllustration.SEEDLING, Modifier.fillMaxWidth(), pictureSize = 48.dp) {
+            MBIconRow(MBIcon.PLUS, Modifier.fillMaxWidth()) {
                 MBCardTitle(stringResource(R.string.onb_add_title))
                 MBCaption(stringResource(R.string.onb_add_card_message))
             }
@@ -246,7 +245,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
         value = query,
         onValueChange = onChange,
         label = stringResource(R.string.onb_search_placeholder),
-        leadingIcon = Icons.Outlined.Search,
+        leadingIcon = MBIcon.SEARCH,
         supportingText = if (query.trim().length < MIN_QUERY) stringResource(R.string.onb_search_hint) else null,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
     )
@@ -262,22 +261,18 @@ private fun DistrictCard(district: District, language: Language, onSelect: (Dist
     // The first level says only that nobody has done anything yet.
     val level = district.level.takeIf { it > 1 }?.let { stringResource(R.string.onb_district_level, it) }
     val caption = listOfNotNull(place, members, level).joinToString(" · ").ifBlank { null }
-    PlaceCard(MBIllustration.HOUSE, district.names.forLanguage(language), caption) { onSelect(district) }
+    PlaceCard(MBIcon.HOUSE, district.names.forLanguage(language), caption) { onSelect(district) }
 }
 
 @Composable
-private fun PlaceCard(picture: MBIllustration, title: String, caption: String?, onClick: () -> Unit) {
+private fun PlaceCard(icon: MBIcon, title: String, caption: String?, onClick: () -> Unit) {
     MBPanel(modifier = Modifier.fillMaxWidth().clip(MBShape.card).clickable(role = Role.Button, onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            MBPictureRow(picture, Modifier.weight(1f), pictureSize = 48.dp) {
+            MBIconRow(icon, Modifier.weight(1f)) {
                 MBCardTitle(title)
                 if (caption != null) MBCaption(caption)
             }
-            Icon(
-                imageVector = Icons.Rounded.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            MBIconImage(MBIcon.CHEVRON, size = MBSize.iconSmall, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -304,12 +299,12 @@ internal fun DistrictStep(state: OnboardingUiState, actions: OnboardingActions) 
         top = { aside ->
             BoxWithConstraints(modifier = if (aside) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
                 val size = if (aside) min(maxWidth, maxHeight * 0.8f).coerceIn(PreviewSize, PreviewSize * 2) else PreviewSize
-                MeadowHero(
-                    height = if (aside) maxHeight else 250.dp,
+                BeastCard(
+                    height = if (aside) maxHeight else 270.dp,
                     modifier = Modifier.clip(MBShape.card),
                     scale = size / PreviewSize,
                 ) {
-                    // Nothing stands on the meadow until it is known whether that is an egg or a beast.
+                    // The light shines on an empty place until it is known whether that is an egg or a beast.
                     if (members != null) {
                         BeastArt(
                             spec = remember(beast) { beast?.toArtSpec() ?: EggArtSpec },
@@ -339,13 +334,13 @@ internal fun DistrictStep(state: OnboardingUiState, actions: OnboardingActions) 
         when {
             members == null -> Unit
             beast == null && progress < 1f -> Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
-                MBProgressBar(progress = progress, height = 16.dp, colors = listOf(MBTheme.extended.gold))
+                MBProgressBar(progress = progress)
                 MBCaption(stringResource(R.string.onb_district_progress, members, district.eggThreshold))
             }
             else -> MBStatRow(
                 listOf(
-                    MBStat(MBIllustration.HOUSE, members.toString(), stringResource(R.string.onb_stat_members)),
-                    MBStat(MBIllustration.TROPHY, district.level.toString(), stringResource(R.string.onb_stat_level)),
+                    MBStat(stringResource(R.string.onb_stat_members), members.toString()),
+                    MBStat(stringResource(R.string.onb_stat_level), district.level.toString()),
                 ),
             )
         }

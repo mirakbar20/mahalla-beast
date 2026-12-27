@@ -16,9 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +30,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.userMessage
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
@@ -106,7 +105,7 @@ internal fun EmailField(
         onValueChange = onChange,
         label = stringResource(R.string.auth_email_label),
         placeholder = stringResource(R.string.auth_email_placeholder),
-        leadingIcon = Icons.Outlined.Email,
+        leadingIcon = MBIcon.MAIL,
         errorText = state.fieldErrors[AuthViewModel.EMAIL_FIELD]?.let { stringResource(it) },
         enabled = !state.loading,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = imeAction),
@@ -129,7 +128,7 @@ internal fun PasswordField(
         value = value,
         onValueChange = onChange,
         label = stringResource(label),
-        leadingIcon = Icons.Outlined.Lock,
+        leadingIcon = MBIcon.LOCK,
         isPassword = true,
         supportingText = hint?.let { stringResource(it) },
         errorText = error?.let { stringResource(it) },

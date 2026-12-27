@@ -47,6 +47,8 @@ enum class LocationLevel { COUNTRY, REGION, CITY, DISTRICT }
 data class OnboardingUiState(
     val step: OnboardingStep = OnboardingStep.LANGUAGE,
     val language: Language = Language.RU,
+    /** Picks the animal face; empty while the profile has not been read. */
+    val userId: String = "",
     val displayName: String = "",
     val username: String = "",
     val countries: List<Country> = emptyList(),
@@ -110,6 +112,7 @@ class OnboardingViewModel @Inject constructor(
                 settings = context.settings
                 _state.update {
                     it.copy(
+                        userId = context.profile.id,
                         displayName = context.profile.displayName.takeUnless { name -> name == context.profile.username } ?: "",
                         username = context.profile.username.takeUnless { name -> name.startsWith("user_") } ?: "",
                     )

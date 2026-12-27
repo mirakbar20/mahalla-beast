@@ -45,14 +45,14 @@ class HomeContentTest : ScreenTest() {
     @Config(sdk = [34], qualifiers = "ru-w1280dp-h800dp-land-hdpi")
     fun `a tablet on its side`() {
         show(HomeUiState(loading = false, dashboard = grown()), "tablet-land")
-        compose.onNodeWithText("Помочь махалле").assertIsDisplayed()
+        compose.onNodeWithText("Сделать доброе дело").assertIsDisplayed()
     }
 
     @Test
     @Config(sdk = [34], qualifiers = "ru-w800dp-h1280dp-hdpi")
     fun `a tablet held upright`() {
         show(HomeUiState(loading = false, dashboard = grown()), "tablet-port")
-        compose.onNodeWithText("Помочь махалле").assertIsDisplayed()
+        compose.onNodeWithText("Сделать доброе дело").assertIsDisplayed()
     }
 
     @Test
@@ -64,11 +64,9 @@ class HomeContentTest : ScreenTest() {
     @Test
     fun `beast home shows mood, level, goal and opens tasks`() {
         show(HomeUiState(loading = false, dashboard = grown()), "beast")
-        compose.onNodeWithText("Зумрад рад").assertIsDisplayed()
-        compose.onNodeWithContentDescription("уровень 7").assertIsDisplayed()
-        compose.onNodeWithText("128 соседей, активны: 24").assertIsDisplayed()
+        compose.onNodeWithText("Зумрад, уровень 7").assertIsDisplayed()
         compose.onNodeWithText("18/30").assertIsDisplayed()
-        compose.onNodeWithText("Помочь махалле").performClick()
+        compose.onNodeWithText("Сделать доброе дело").performClick()
         compose.onNodeWithContentDescription("События").performClick()
         compose.onNodeWithContentDescription("Магазин").performClick()
         assertEquals(listOf("tasks", "events", "shop"), opened)
@@ -78,20 +76,14 @@ class HomeContentTest : ScreenTest() {
     fun `beast wears what the user has put on`() {
         val outfit = setOf("skin_sand", "acc_crown", "effect_fireflies", "decor_lantern", "theme_night", "from_the_future")
         show(HomeUiState(loading = false, dashboard = grown(), outfit = outfit), "beast-dressed")
-        compose.onNodeWithText("Зумрад рад").assertIsDisplayed()
+        compose.onNodeWithText("Зумрад, уровень 7").assertIsDisplayed()
     }
 
     @Test
     fun `cloak, scarf and paper meadow render`() {
         val outfit = setOf("skin_sky", "acc_scarf", "effect_sparkle", "decor_tree", "theme_paper")
         show(HomeUiState(loading = false, dashboard = grown(), outfit = outfit), "beast-cloak")
-        compose.onNodeWithText("Зумрад рад").assertIsDisplayed()
-    }
-
-    @Test
-    fun `dark theme renders`() {
-        show(HomeUiState(loading = false, dashboard = grown()), "beast-dark", dark = true)
-        compose.onNodeWithText("Зумрад рад").assertIsDisplayed()
+        compose.onNodeWithText("Зумрад, уровень 7").assertIsDisplayed()
     }
 
     @Test
@@ -131,8 +123,8 @@ class HomeContentTest : ScreenTest() {
         assertEquals(0, daysLeft(Instant.parse("2026-12-20T00:00:00Z"), today, ZoneOffset.UTC))
     }
 
-    private fun show(state: HomeUiState, name: String, dark: Boolean = false) =
-        show("home-$name", dark) { HomeContent(state, actions) }
+    private fun show(state: HomeUiState, name: String) =
+        show("home-$name") { HomeContent(state, actions) }
 
     private fun text(value: String) = LocalizedText(ru = value)
 

@@ -1,6 +1,8 @@
 package uz.mahalla.beast.core.designsystem.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +11,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,31 +20,33 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIconImage
+import uz.mahalla.beast.core.designsystem.art.MBIconTile
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBPicture
-import uz.mahalla.beast.core.designsystem.theme.MBRadius
 import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSize
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
@@ -64,7 +67,7 @@ fun MBScreenTitle(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineLarge,
+            style = MaterialTheme.typography.displaySmall,
             color = color,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -116,12 +119,28 @@ fun MBPictureRow(
     pictureSize: Dp = 42.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    LeadingRow(modifier, { MBPicture(illustration = picture, size = pictureSize) }, content)
+}
+
+/** The same with a line icon in a circle of its own colour. */
+@Composable
+fun MBIconRow(
+    icon: MBIcon,
+    modifier: Modifier = Modifier,
+    tint: Color = MBTheme.extended.lavender,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    LeadingRow(modifier, { MBIconTile(icon, tint = tint) }, content)
+}
+
+@Composable
+private fun LeadingRow(modifier: Modifier, leading: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm),
     ) {
-        MBPicture(illustration = picture, size = pictureSize)
+        leading()
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(MBSpacing.xxs),
@@ -145,23 +164,27 @@ fun <T> MBListPanel(items: List<T>, modifier: Modifier = Modifier, row: @Composa
 
 @Composable
 fun MBPanelDivider(modifier: Modifier = Modifier) {
-    HorizontalDivider(modifier = modifier, thickness = MBSize.border, color = MaterialTheme.colorScheme.outlineVariant)
+    HorizontalDivider(modifier = modifier, thickness = MBSize.divider, color = MaterialTheme.colorScheme.outlineVariant)
 }
 
-/** The gold tile with the level of a beast. */
+/** The level of a beast, and around it the way to the next one. */
 @Composable
-fun MBLevelBadge(level: Int, modifier: Modifier = Modifier) {
+fun MBLevelRing(level: Int, progress: Float, modifier: Modifier = Modifier) {
     val extended = MBTheme.extended
+    val filled by animateFloatAsState(progress.coerceIn(0f, 1f), tween(durationMillis = 700), label = "level")
     Box(
-        modifier = modifier
-            .background(extended.goldEdge, MBShape.control)
-            .padding(bottom = MBSize.raise - 1.dp)
-            .background(extended.gold, MBShape.control)
-            .defaultMinSize(minWidth = 46.dp, minHeight = 46.dp)
-            .padding(horizontal = MBSpacing.xs),
+        modifier = modifier.size(60.dp).drawBehind {
+            val stroke = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
+            val inset = stroke.width / 2f
+            val area = Size(size.width - stroke.width, size.height - stroke.width)
+            drawArc(extended.glassStrong, 0f, 360f, useCenter = false, topLeft = Offset(inset, inset), size = area, style = stroke)
+            if (filled > 0f) {
+                drawArc(extended.accent, -90f, 360f * filled, useCenter = false, topLeft = Offset(inset, inset), size = area, style = stroke)
+            }
+        },
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = level.toString(), style = MaterialTheme.typography.headlineLarge, color = extended.onGold)
+        Text(text = level.toString(), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -172,34 +195,29 @@ fun MBChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    picture: MBIllustration? = null,
+    icon: MBIcon? = null,
+    onGlass: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
-    val border by animateColorAsState(if (selected) colors.primary else colors.outlineVariant, label = "chip-border")
-    val fill by animateColorAsState(if (selected) colors.primaryContainer else colors.surfaceContainerLow, label = "chip-fill")
+    val rest = if (onGlass) Color.Transparent else MBTheme.extended.glass
+    val fill by animateColorAsState(if (selected) colors.primary else rest, label = "chip-fill")
+    val content by animateColorAsState(if (selected) colors.onPrimary else colors.onSurfaceVariant, label = "chip-content")
     Row(
         modifier = modifier
-            .clip(MBShape.control)
+            .clip(MBShape.pill)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .background(border)
-            .padding(start = MBSize.border, top = MBSize.border, end = MBSize.border, bottom = MBSize.border * 2)
-            .background(fill, RoundedCornerShape(MBRadius.control - MBSize.border))
+            .background(fill)
             .heightIn(min = 42.dp)
-            .padding(horizontal = MBSpacing.sm),
+            .padding(horizontal = MBSpacing.md, vertical = MBSpacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MBSpacing.xxs, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
-        if (picture != null) MBPicture(illustration = picture, size = 22.dp)
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-            maxLines = 1,
-        )
+        if (icon != null) MBIconImage(icon, size = MBSize.iconSmall, tint = content)
+        Text(text = text, style = MaterialTheme.typography.titleSmall, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
-/** Two or three views of the same screen, side by side. */
+/** Two or three views of the same screen, side by side in one track. */
 @Composable
 fun <T> MBSegmented(
     options: List<T>,
@@ -209,8 +227,8 @@ fun <T> MBSegmented(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(MBSpacing.xs),
+        modifier = modifier.fillMaxWidth().background(MBTheme.extended.glass, MBShape.pill).padding(MBSpacing.xxs).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(MBSpacing.xxs),
     ) {
         options.forEach { option ->
             MBChip(
@@ -218,6 +236,7 @@ fun <T> MBSegmented(
                 selected = option == selected,
                 onClick = { onSelect(option) },
                 modifier = Modifier.weight(1f),
+                onGlass = true,
             )
         }
     }
@@ -260,8 +279,8 @@ fun MBNotice(
     }
 }
 
-/** One number about a person or a district: a picture, the value and what it counts. */
-class MBStat(val picture: MBIllustration, val value: String, val label: String)
+/** One number about a person or a mahalla and what it counts. */
+class MBStat(val label: String, val value: String)
 
 @Composable
 fun MBStatRow(stats: List<MBStat>, modifier: Modifier = Modifier) {
@@ -269,26 +288,32 @@ fun MBStatRow(stats: List<MBStat>, modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth().height(IntrinsicSize.Max),
         horizontalArrangement = Arrangement.spacedBy(MBSpacing.xs),
     ) {
-        stats.forEach { stat ->
-            MBPanel(
-                modifier = Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) {},
-                contentPadding = MBSpacing.xs,
-            ) {
-                Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    MBPicture(illustration = stat.picture, size = 32.dp)
-                    Text(
-                        text = stat.value,
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                    )
-                    Text(
-                        text = stat.label,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+        stats.forEach { stat -> MBStatCard(stat.label, stat.value, Modifier.weight(1f).fillMaxHeight()) }
+    }
+}
+
+/** What it is in a quiet line, how much in a large one, and [below] it whatever shows the same number in another way. */
+@Composable
+fun MBStatCard(label: String, value: String, modifier: Modifier = Modifier, below: (@Composable () -> Unit)? = null) {
+    MBPanel(modifier = modifier.semantics(mergeDescendants = true) {}, contentPadding = 14.dp) {
+        // Next to a card with a longer label the numbers still stand on one line.
+        Column(modifier = Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Column(modifier = Modifier.padding(top = MBSpacing.xxs), verticalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                below?.let { Box(Modifier.heightIn(min = 28.dp), Alignment.CenterStart) { it() } }
             }
         }
     }
@@ -315,7 +340,17 @@ fun MBSwitchRow(
             MBCardTitle(title)
             if (description != null) MBCaption(description)
         }
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.White,
+                checkedTrackColor = MBTheme.extended.accent,
+                uncheckedThumbColor = Color.White,
+                uncheckedTrackColor = MBTheme.extended.glassStrong,
+                uncheckedBorderColor = Color.Transparent,
+            ),
+        )
     }
 }
 
@@ -334,34 +369,13 @@ fun MBAmount(picture: MBIllustration, text: String, modifier: Modifier = Modifie
 
 /** A short state with an icon, such as "On review". */
 @Composable
-fun MBStatus(icon: ImageVector, text: String, color: Color, modifier: Modifier = Modifier) {
+fun MBStatus(icon: MBIcon, text: String, color: Color, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MBSpacing.xxs),
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = color, modifier = Modifier.size(MBSize.iconSmall))
+        MBIconImage(icon, size = MBSize.iconSmall, tint = color)
         Text(text = text, style = MaterialTheme.typography.labelLarge, color = color)
-    }
-}
-
-/** The first letter of a name, while people have no pictures of their own. */
-@Composable
-fun MBAvatar(name: String, modifier: Modifier = Modifier, size: Dp = 64.dp) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        modifier = modifier
-            .size(size)
-            .background(colors.primary, MBShape.pill)
-            .padding(MBSize.border)
-            .background(colors.primaryContainer, MBShape.pill)
-            .clearAndSetSemantics {},
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = name.trim().take(1).ifEmpty { "M" }.uppercase(),
-            style = MaterialTheme.typography.headlineLarge,
-            color = colors.onPrimaryContainer,
-        )
     }
 }

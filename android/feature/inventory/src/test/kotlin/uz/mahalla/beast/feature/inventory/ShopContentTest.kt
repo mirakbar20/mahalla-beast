@@ -65,7 +65,7 @@ class ShopContentTest : ScreenTest() {
 
     @Test
     fun `tabs lead to crystals and to own items`() {
-        show(state, "tabs", dark = true)
+        show(state, "tabs")
         compose.onNodeWithText("Кристаллы").performClick()
         compose.onAllNodesWithText("Купить").onFirst().assertIsEnabled().performClick()
         compose.onNodeWithText("Мои").performClick()
@@ -109,8 +109,8 @@ class ShopContentTest : ScreenTest() {
         compose.onNodeWithText("Buyumlar").assertIsDisplayed()
     }
 
-    private fun show(state: ShopUiState, name: String, dark: Boolean = false, tab: ShopTab = ShopTab.ITEMS) =
-        show("shop-$name", dark) { ShopContent(state, packs, actions, tab) }
+    private fun show(state: ShopUiState, name: String, tab: ShopTab = ShopTab.ITEMS) =
+        show("shop-$name") { ShopContent(state, packs, actions, tab) }
 
     private val packs = listOf(CrystalPack("p50", 50), CrystalPack("p120", 120))
 

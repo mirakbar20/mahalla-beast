@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -20,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.BeastArt
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.art.MBSceneLayout
 import uz.mahalla.beast.core.designsystem.art.Outfit
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
@@ -31,7 +30,6 @@ import uz.mahalla.beast.core.designsystem.components.MBPullToRefresh
 import uz.mahalla.beast.core.designsystem.components.MBScreenTitle
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
-import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.ui.EggArtSpec
 import uz.mahalla.beast.core.ui.RefreshOnReturn
 import uz.mahalla.beast.core.ui.toArtSpec
@@ -81,8 +79,9 @@ internal fun BeastContent(state: BeastUiState, actions: BeastActions) {
         else -> MBPullToRefresh(state.refreshing, actions.refresh, edgeToEdge = true) {
             val outfit = remember(state.outfit) { state.outfit.toOutfit() }
             MBSceneLayout(
-                height = 420.dp,
-                beastSize = 330.dp,
+                header = 64.dp,
+                beastSize = 372.dp,
+                visibleDetails = 170.dp,
                 outfit = outfit,
                 scene = { size -> BeastScene(state, actions, outfit, size) },
                 details = {
@@ -116,11 +115,10 @@ private fun BoxScope.BeastScene(state: BeastUiState, actions: BeastActions, outf
     )
     MBScreenTitle(
         title = state.districtName.forLanguage(state.language).ifBlank { stringResource(R.string.beast_name_fallback) },
-        color = MBTheme.extended.scenery.onSky,
-        modifier = Modifier.padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.sm),
+        modifier = Modifier.padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.xs),
     ) {
         MBIconCircleButton(
-            icon = Icons.Rounded.Refresh,
+            icon = MBIcon.REFRESH,
             contentDescription = stringResource(R.string.beast_refresh),
             onClick = actions.refresh,
         )

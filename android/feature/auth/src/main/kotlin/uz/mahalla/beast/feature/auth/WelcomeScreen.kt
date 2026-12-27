@@ -28,7 +28,6 @@ import uz.mahalla.beast.core.designsystem.components.MBGoogleButton
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
-import uz.mahalla.beast.core.designsystem.theme.MBTheme
 
 @Composable
 fun WelcomeScreen(onSignIn: () -> Unit, onSignUp: () -> Unit, viewModel: AuthViewModel = hiltViewModel()) {
@@ -37,20 +36,21 @@ fun WelcomeScreen(onSignIn: () -> Unit, onSignUp: () -> Unit, viewModel: AuthVie
     WelcomeContent(state, onSignIn, onSignUp, onGoogle = { viewModel.signInWithGoogle(context) })
 }
 
-private val Mascot = BeastArtSpec(primaryHex = "#1F726E", stage = BeastArtStage.YOUNG, horn = "curved", pattern = "diamonds")
+private val Mascot = BeastArtSpec(primaryHex = "#1F726E", stage = BeastArtStage.YOUNG, horn = "antlers")
 
 @Composable
 internal fun WelcomeContent(state: AuthFormState, onSignIn: () -> Unit, onSignUp: () -> Unit, onGoogle: () -> Unit) {
     var reaction by remember { mutableIntStateOf(0) }
     MBSceneLayout(
-        height = 400.dp,
-        beastSize = 310.dp,
+        header = 52.dp,
+        beastSize = 360.dp,
+        visibleDetails = 330.dp,
         centerDetails = true,
         scene = { size ->
             Text(
                 text = stringResource(R.string.auth_brand),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MBTheme.extended.scenery.onSky,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = MBSpacing.md),
             )
             BeastArt(
