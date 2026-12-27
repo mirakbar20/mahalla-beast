@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.designsystem.R
 
-/** Small 3D pictures. Modelled and rendered for this app, in the same light as the beasts. */
+/** Small pictures of things. Rendered for this app from real materials; the moon and the tree are photographs. */
 enum class MBIllustration(@DrawableRes internal val res: Int) {
     HOUSE(R.drawable.illo_house),
     TREE(R.drawable.illo_tree),
@@ -23,22 +23,22 @@ enum class MBIllustration(@DrawableRes internal val res: Int) {
     MEDAL_SILVER(R.drawable.illo_medal2),
     MEDAL_BRONZE(R.drawable.illo_medal3),
     SCROLL(R.drawable.illo_scroll),
-    CLOUD(R.drawable.illo_cloud),
+    LANTERN_OFF(R.drawable.illo_lantern_off),
     COIN(R.drawable.illo_coin),
     GEM(R.drawable.illo_gem),
     GIFT(R.drawable.illo_gift),
-    STAR(R.drawable.illo_xp),
+    STAR(R.drawable.illo_star),
     MAIL(R.drawable.illo_mail),
     SCARF(R.drawable.illo_scarf),
     CROWN(R.drawable.illo_crown),
     EARRING(R.drawable.illo_earring),
     SPARKLES(R.drawable.illo_sparkles),
-    FIREFLIES(R.drawable.illo_jar),
+    FIREFLIES(R.drawable.illo_fireflies),
     LANTERN(R.drawable.illo_lantern),
     MOON(R.drawable.illo_moon),
-    FUR_SAND(R.drawable.illo_fur_sand),
-    FUR_EMERALD(R.drawable.illo_fur_emerald),
-    CLOAK(R.drawable.illo_cloak),
+    AURA_SAND(R.drawable.illo_aura_sand),
+    AURA_EMERALD(R.drawable.illo_aura_emerald),
+    AURA_SKY(R.drawable.illo_aura_sky),
 }
 
 @Composable

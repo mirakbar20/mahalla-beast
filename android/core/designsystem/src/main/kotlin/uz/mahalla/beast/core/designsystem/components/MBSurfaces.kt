@@ -222,7 +222,7 @@ fun MBErrorState(
     retryText: String? = null,
     onRetry: (() -> Unit)? = null,
 ) {
-    ScreenState(MBIllustration.CLOUD, title, message, retryText, onRetry, modifier)
+    ScreenState(MBIllustration.LANTERN_OFF, title, message, retryText, onRetry, modifier)
 }
 
 @Composable

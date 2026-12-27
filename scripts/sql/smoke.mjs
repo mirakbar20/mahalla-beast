@@ -24,6 +24,7 @@ const files = [
   "migrations/20261228000300_announcements.sql",
   "migrations/20261228000400_admin_tools.sql",
   "migrations/20261228000500_live_updates.sql",
+  "migrations/20261228000600_aura_items.sql",
   "seed.sql",
 ];
 const db = new PGlite();

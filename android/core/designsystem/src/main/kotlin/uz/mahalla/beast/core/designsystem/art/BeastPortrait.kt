@@ -3,7 +3,7 @@ package uz.mahalla.beast.core.designsystem.art
 import androidx.annotation.DrawableRes
 import uz.mahalla.beast.core.designsystem.R
 
-/** The rendered pictures of one species, one per mood. */
+/** The photographs of one species, one per mood. */
 internal class BeastPortrait(
     @DrawableRes val calm: Int,
     @DrawableRes val happy: Int,
@@ -20,6 +20,10 @@ internal class BeastPortrait(
         BeastArtMood.EXCITED -> excited
         BeastArtMood.PROUD -> proud
     }
+
+    /** Clothes are fitted to one photograph, so a dressed beast always sits for that one. */
+    @DrawableRes
+    fun dressed(): Int = happy
 }
 
 /** Horns are what tells the species apart, and the server always copies them from the species into the DNA. */
@@ -48,8 +52,7 @@ private val Qumtosh = BeastPortrait(
     wear = SpeciesWear(
         crown = R.drawable.wear_crown_qumtosh,
         earring = R.drawable.wear_earring_qumtosh,
-        sand = FurPictures(R.drawable.wear_sand_qumtosh, R.drawable.wear_sand_qumtosh_excited),
-        emerald = FurPictures(R.drawable.wear_emerald_qumtosh, R.drawable.wear_emerald_qumtosh_excited),
+        scarf = R.drawable.wear_scarf_qumtosh,
     ),
 )
 private val Zumrad = BeastPortrait(
@@ -61,8 +64,7 @@ private val Zumrad = BeastPortrait(
     wear = SpeciesWear(
         crown = R.drawable.wear_crown_zumrad,
         earring = R.drawable.wear_earring_zumrad,
-        sand = FurPictures(R.drawable.wear_sand_zumrad, R.drawable.wear_sand_zumrad_excited),
-        emerald = FurPictures(R.drawable.wear_emerald_zumrad, R.drawable.wear_emerald_zumrad_excited),
+        scarf = R.drawable.wear_scarf_zumrad,
     ),
 )
 private val Lochin = BeastPortrait(
@@ -74,8 +76,7 @@ private val Lochin = BeastPortrait(
     wear = SpeciesWear(
         crown = R.drawable.wear_crown_lochin,
         earring = R.drawable.wear_earring_lochin,
-        sand = FurPictures(R.drawable.wear_sand_lochin, R.drawable.wear_sand_lochin_excited),
-        emerald = FurPictures(R.drawable.wear_emerald_lochin, R.drawable.wear_emerald_lochin_excited),
+        scarf = R.drawable.wear_scarf_lochin,
     ),
 )
 private val Olov = BeastPortrait(
@@ -87,8 +88,7 @@ private val Olov = BeastPortrait(
     wear = SpeciesWear(
         crown = R.drawable.wear_crown_olov,
         earring = R.drawable.wear_earring_olov,
-        sand = FurPictures(R.drawable.wear_sand_olov, R.drawable.wear_sand_olov_excited),
-        emerald = FurPictures(R.drawable.wear_emerald_olov, R.drawable.wear_emerald_olov_excited),
+        scarf = R.drawable.wear_scarf_olov,
     ),
 )
 private val Suv = BeastPortrait(
@@ -100,8 +100,7 @@ private val Suv = BeastPortrait(
     wear = SpeciesWear(
         crown = R.drawable.wear_crown_suv,
         earring = R.drawable.wear_earring_suv,
-        sand = FurPictures(R.drawable.wear_sand_suv, R.drawable.wear_sand_suv_excited),
-        emerald = FurPictures(R.drawable.wear_emerald_suv, R.drawable.wear_emerald_suv_excited),
+        scarf = R.drawable.wear_scarf_suv,
     ),
 )
 private val Yulduz = BeastPortrait(
@@ -113,7 +112,6 @@ private val Yulduz = BeastPortrait(
     wear = SpeciesWear(
         crown = R.drawable.wear_crown_yulduz,
         earring = R.drawable.wear_earring_yulduz,
-        sand = FurPictures(R.drawable.wear_sand_yulduz, R.drawable.wear_sand_yulduz_excited),
-        emerald = FurPictures(R.drawable.wear_emerald_yulduz, R.drawable.wear_emerald_yulduz_excited),
+        scarf = R.drawable.wear_scarf_yulduz,
     ),
 )
