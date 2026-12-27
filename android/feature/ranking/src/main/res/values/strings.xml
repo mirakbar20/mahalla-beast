@@ -3,7 +3,7 @@
     <string name="ranking_title">Рейтинг</string>
     <string name="ranking_refresh">Обновить</string>
     <string name="ranking_scope_districts">Махалли</string>
-    <string name="ranking_scope_users">Соседи</string>
+    <string name="ranking_scope_users">Топ-100</string>
     <string name="ranking_period_daily">Сегодня</string>
     <string name="ranking_period_weekly">Неделя</string>
     <string name="ranking_period_seasonal">Сезон</string>
@@ -16,4 +16,11 @@
     <string name="ranking_score_xp">%1$d XP</string>
     <string name="ranking_your_position">Ваша позиция</string>
     <string name="ranking_privacy_note">В рейтинге участвуют только публичные профили. Он создан для мотивации, а не для давления на соседей.</string>
+    <string name="ranking_top_title">Топ-%1$d жителей</string>
+    <plurals name="ranking_people">
+        <item quantity="one">%1$d участник</item>
+        <item quantity="few">%1$d участника</item>
+        <item quantity="many">%1$d участников</item>
+        <item quantity="other">%1$d участника</item>
+    </plurals>
 </resources>

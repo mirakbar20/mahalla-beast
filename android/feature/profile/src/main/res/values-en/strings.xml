@@ -29,7 +29,7 @@
     <string name="profile_notifications_desc">Mahalla news, tasks and events. You can switch this off at any time.</string>
     <string name="profile_saved">Saved</string>
     <string name="profile_logout">Sign out</string>
-    <string name="profile_version_footer">Mahalla Beast · version 0.3.0</string>
+    <string name="profile_version_footer">Mahalla Beast · version 0.4.0</string>
     <string name="profile_registered">With us since %1$s</string>
     <string name="profile_activity_title">Activity</string>
     <string name="profile_activity_empty">No activity yet. Complete your first task to start your history.</string>
@@ -39,4 +39,15 @@
     <string name="profile_notify_district">Mahalla news</string>
     <string name="profile_activity_period">Last 14 days</string>
     <string name="profile_stats_unknown">No connection. XP and achievements will appear when it is back.</string>
+    <string name="profile_edit_title">Edit profile</string>
+    <string name="profile_edit_subtitle">Neighbours see your name, nickname and avatar</string>
+    <string name="profile_edit_avatar">Avatar</string>
+    <string name="profile_edit_name">Name</string>
+    <string name="profile_edit_username">Nickname</string>
+    <string name="profile_edit_save">Save</string>
+    <string name="profile_edit_avatar_number">Avatar %1$d</string>
+    <string name="profile_edit_error_name">Name must be 2–40 characters long</string>
+    <string name="profile_edit_error_username">Nickname: 3–20 chars, a-z, 0-9 and _</string>
+    <string name="profile_edit_error_username_taken">This nickname is already taken</string>
+    <string name="profile_edit_username_hint">3–20 characters: latin letters, digits and _</string>
 </resources>

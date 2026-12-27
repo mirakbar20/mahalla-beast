@@ -10,6 +10,7 @@ data class RankingEntryDto(
     val subtitle: String? = null,
     val score: Long = 0,
     val level: Int? = null,
+    val avatarUrl: String? = null,
 )
 
 @Serializable

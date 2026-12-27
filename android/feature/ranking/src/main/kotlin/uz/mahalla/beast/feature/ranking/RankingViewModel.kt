@@ -13,6 +13,7 @@ import uz.mahalla.beast.core.analytics.AnalyticsEvents
 import uz.mahalla.beast.core.analytics.AnalyticsTracker
 import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.AppErrorKey
+import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.RankingBoard
 import uz.mahalla.beast.domain.model.RankingPeriod
@@ -30,7 +31,7 @@ data class RankingUiState(
     val period: RankingPeriod = RankingPeriod.WEEKLY,
     val board: RankingBoard? = null,
     val error: AppError? = null,
-    val districtId: String? = null,
+    val district: District? = null,
 )
 
 @HiltViewModel
@@ -52,7 +53,7 @@ class RankingViewModel @Inject constructor(
         }
         viewModelScope.launch {
             getMyContext().onSuccess { context ->
-                _state.update { it.copy(districtId = context.district?.id) }
+                _state.update { it.copy(district = context.district) }
             }
             loadRankings()
         }
@@ -91,9 +92,9 @@ class RankingViewModel @Inject constructor(
             getRankings(
                 scope = current.scope,
                 period = current.period,
-                limit = 50,
+                limit = TOP,
                 offset = 0,
-                districtId = if (current.scope == RankingScope.USERS) current.districtId else null,
+                districtId = if (current.scope == RankingScope.USERS) current.district?.id else null,
             ).fold(
                 onSuccess = { board ->
                     if (!quiet) {
@@ -118,3 +119,6 @@ class RankingViewModel @Inject constructor(
         }
     }
 }
+
+/** The server gives no more than this in one answer either. */
+internal const val TOP = 100

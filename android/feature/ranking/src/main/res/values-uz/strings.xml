@@ -3,7 +3,7 @@
     <string name="ranking_title">Reyting</string>
     <string name="ranking_refresh">Yangilash</string>
     <string name="ranking_scope_districts">Mahallalar</string>
-    <string name="ranking_scope_users">Qo‘shnilar</string>
+    <string name="ranking_scope_users">Top-100</string>
     <string name="ranking_period_daily">Bugun</string>
     <string name="ranking_period_weekly">Hafta</string>
     <string name="ranking_period_seasonal">Mavsum</string>
@@ -16,4 +16,9 @@
     <string name="ranking_score_xp">%1$d XP</string>
     <string name="ranking_your_position">Sizning o‘rningiz</string>
     <string name="ranking_privacy_note">Reytingda faqat ommaviy profillar qatnashadi. U motivatsiya uchun yaratilgan, qo‘shnilarga bosim o‘tkazish uchun emas.</string>
+    <string name="ranking_top_title">Eng faol %1$d qo‘shni</string>
+    <plurals name="ranking_people">
+        <item quantity="one">%1$d ishtirokchi</item>
+        <item quantity="other">%1$d ishtirokchi</item>
+    </plurals>
 </resources>

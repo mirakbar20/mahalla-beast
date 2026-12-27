@@ -75,7 +75,7 @@ internal fun TodayCards(beast: Beast, dashboard: HomeDashboard, language: Langua
             modifier = card,
         ) {
             // The names are in the list below; people with a closed profile are only counted.
-            if (dashboard.topContributors.isNotEmpty()) MBAvatarRow(dashboard.topContributors.map { it.userId })
+            if (dashboard.topContributors.isNotEmpty()) MBAvatarRow(dashboard.topContributors.map { it.userId to it.avatarUrl })
         }
     }
 }
@@ -183,7 +183,7 @@ internal fun ContributorsSection(contributors: List<TopContributor>) {
         MBSectionHeader(title = stringResource(R.string.home_contributors_title))
         MBListPanel(contributors) { _, contributor ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-                MBAvatar(contributor.userId)
+                MBAvatar(contributor.userId, chosen = contributor.avatarUrl)
                 MBCardTitle(contributor.displayName, Modifier.weight(1f))
                 MBCounter(stringResource(R.string.home_xp, contributor.xp))
             }

@@ -69,6 +69,14 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
             retry = viewModel::load,
             dismissError = viewModel::consumeError,
             logout = viewModel::logout,
+            edit = viewModel::openEditor,
+            editor = EditorActions(
+                name = viewModel::editName,
+                username = viewModel::editUsername,
+                avatar = viewModel::editAvatar,
+                save = viewModel::saveProfile,
+                close = viewModel::closeEditor,
+            ),
             settings = SettingsActions(
                 language = viewModel::setLanguage,
                 graphics = viewModel::setGraphics,
@@ -89,6 +97,8 @@ internal class ProfileActions(
     val retry: () -> Unit,
     val dismissError: () -> Unit,
     val logout: () -> Unit,
+    val edit: () -> Unit,
+    val editor: EditorActions,
     val settings: SettingsActions,
 )
 
@@ -97,7 +107,9 @@ internal fun ProfileContent(state: ProfileUiState, actions: ProfileActions) {
     val account = state.context
     val error = state.error
     Box(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        val editor = state.editor
         when {
+            account != null && editor != null -> EditProfile(account.profile.id, editor, actions.editor)
             account != null -> {
                 MBPullToRefresh(state.refreshing, actions.refresh) { Account(account, state, actions) }
                 ProfileMessages(state, actions.dismissError)
@@ -151,6 +163,7 @@ private fun AboutPerson(account: MyContext, state: ProfileUiState, actions: Prof
         )
     }
     Person(account, state.language)
+    MBSecondaryButton(text = stringResource(R.string.profile_edit_title), onClick = actions.edit)
     if (stats != null) {
         MBStatRow(
             listOf(
@@ -195,7 +208,7 @@ private fun Person(account: MyContext, language: Language) {
         UserRole.USER -> null
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.md)) {
-        MBAvatar(profile.id, size = 76.dp)
+        MBAvatar(profile.id, chosen = profile.avatarUrl, size = 76.dp)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = name,

@@ -202,7 +202,7 @@ fun MBLoadingState(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         MBPicture(
-            illustration = MBIllustration.FOX,
+            illustration = MBIllustration.EGG,
             size = 72.dp,
             // Read in the layer only, so that the pulse does not recompose the screen.
             modifier = Modifier.graphicsLayer {

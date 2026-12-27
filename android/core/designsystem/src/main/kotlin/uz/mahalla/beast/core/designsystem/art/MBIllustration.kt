@@ -10,32 +10,35 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.designsystem.R
 
-/** Small 3D pictures (Microsoft Fluent Emoji, MIT; see docs/THIRD_PARTY.md). */
+/** Small 3D pictures. Modelled and rendered for this app, in the same light as the beasts. */
 enum class MBIllustration(@DrawableRes internal val res: Int) {
     HOUSE(R.drawable.illo_house),
     TREE(R.drawable.illo_tree),
     CLIPBOARD(R.drawable.illo_clipboard),
-    FOX(R.drawable.illo_fox),
+    EGG(R.drawable.illo_egg),
     TROPHY(R.drawable.illo_trophy),
     SEEDLING(R.drawable.illo_seedling),
-    PALETTE(R.drawable.illo_palette),
     CALENDAR(R.drawable.illo_calendar),
     MEDAL_GOLD(R.drawable.illo_medal1),
     MEDAL_SILVER(R.drawable.illo_medal2),
     MEDAL_BRONZE(R.drawable.illo_medal3),
-    DIARY(R.drawable.illo_diary),
+    SCROLL(R.drawable.illo_scroll),
     CLOUD(R.drawable.illo_cloud),
     COIN(R.drawable.illo_coin),
     GEM(R.drawable.illo_gem),
     GIFT(R.drawable.illo_gift),
-    STAR(R.drawable.illo_star),
+    STAR(R.drawable.illo_xp),
     MAIL(R.drawable.illo_mail),
     SCARF(R.drawable.illo_scarf),
     CROWN(R.drawable.illo_crown),
+    EARRING(R.drawable.illo_earring),
     SPARKLES(R.drawable.illo_sparkles),
+    FIREFLIES(R.drawable.illo_jar),
     LANTERN(R.drawable.illo_lantern),
-    FLAME(R.drawable.illo_flame),
     MOON(R.drawable.illo_moon),
+    FUR_SAND(R.drawable.illo_fur_sand),
+    FUR_EMERALD(R.drawable.illo_fur_emerald),
+    CLOAK(R.drawable.illo_cloak),
 }
 
 @Composable

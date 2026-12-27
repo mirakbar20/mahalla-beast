@@ -1,5 +1,6 @@
 package uz.mahalla.beast.feature.profile
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -13,6 +14,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.AppErrorKey
+import uz.mahalla.beast.core.common.Validators
 import uz.mahalla.beast.domain.model.GraphicsMode
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.MyContext
@@ -36,6 +38,18 @@ data class ProfileUiState(
     val profileBusy: Boolean = false,
     val savedRes: Int? = null,
     val loggingOut: Boolean = false,
+    /** Not null while the person is changing how neighbours see them. */
+    val editor: ProfileEditor? = null,
+)
+
+data class ProfileEditor(
+    val name: String,
+    val username: String,
+    val avatar: String?,
+    val saving: Boolean = false,
+    @StringRes val nameError: Int? = null,
+    @StringRes val usernameError: Int? = null,
+    val error: AppError? = null,
 )
 
 @HiltViewModel
@@ -83,7 +97,7 @@ class ProfileViewModel @Inject constructor(
     fun refreshQuietly() {
         val current = _state.value
         if (current.context == null || current.refreshing || current.loggingOut) return
-        if (settingsLock.isLocked || current.profileBusy) return
+        if (settingsLock.isLocked || current.profileBusy || current.editor?.saving == true) return
         viewModelScope.launch { fetch(initial = false, quiet = true) }
     }
 
@@ -184,6 +198,62 @@ class ProfileViewModel @Inject constructor(
 
     private fun showProfilePublic(isPublic: Boolean) = _state.update { current ->
         current.copy(context = current.context?.let { it.copy(profile = it.profile.copy(isProfilePublic = isPublic)) })
+    }
+
+    fun openEditor() = _state.update { current ->
+        val profile = current.context?.profile ?: return@update current
+        current.copy(editor = ProfileEditor(profile.displayName, profile.username, profile.avatarUrl), savedRes = null, error = null)
+    }
+
+    fun closeEditor() = _state.update { if (it.editor?.saving == true) it else it.copy(editor = null) }
+
+    fun editName(value: String) = edit { it.copy(name = value, nameError = null, error = null) }
+
+    fun editUsername(value: String) =
+        edit { it.copy(username = Validators.normalizeUsername(value), usernameError = null, error = null) }
+
+    fun editAvatar(code: String) = edit { it.copy(avatar = code, error = null) }
+
+    private fun edit(change: (ProfileEditor) -> ProfileEditor) = _state.update { current ->
+        current.copy(editor = current.editor?.let { if (it.saving) it else change(it) })
+    }
+
+    fun saveProfile() {
+        val profile = _state.value.context?.profile ?: return
+        val editor = _state.value.editor?.takeUnless { it.saving } ?: return
+        val name = editor.name.trim()
+        val nameError = R.string.profile_edit_error_name.takeUnless { Validators.isDisplayNameValid(name) }
+        val usernameError = R.string.profile_edit_error_username.takeUnless { Validators.isUsernameValid(editor.username) }
+        if (nameError != null || usernameError != null) {
+            edit { it.copy(nameError = nameError, usernameError = usernameError) }
+            return
+        }
+        edit { it.copy(saving = true, error = null) }
+        viewModelScope.launch {
+            updateProfile(
+                username = editor.username.takeIf { it != profile.username },
+                displayName = name.takeIf { it != profile.displayName },
+                avatarUrl = editor.avatar.takeIf { it != profile.avatarUrl },
+            ).fold(
+                onSuccess = { saved ->
+                    _state.update {
+                        it.copy(editor = null, savedRes = R.string.profile_saved, context = it.context?.copy(profile = saved))
+                    }
+                },
+                onFailure = { refused(it.toAppError()) },
+            )
+        }
+    }
+
+    private fun refused(error: AppError) = _state.update { current ->
+        val editor = current.editor?.copy(saving = false)
+        current.copy(
+            editor = if (error.key == AppErrorKey.USER_ALREADY_EXISTS) {
+                editor?.copy(usernameError = R.string.profile_edit_error_username_taken)
+            } else {
+                editor?.copy(error = error)
+            },
+        )
     }
 
     private fun Throwable.toAppError() = this as? AppError ?: AppError(AppErrorKey.UNKNOWN, message)
