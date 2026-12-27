@@ -113,6 +113,7 @@ dependencies {
     implementation(project(":core:datastore"))
     implementation(project(":core:analytics"))
     implementation(project(":core:notifications"))
+    implementation(project(":core:report"))
     implementation(project(":domain"))
     implementation(project(":data"))
     implementation(project(":feature:auth"))

@@ -59,7 +59,7 @@ jobs:
         run: chmod +x android/gradlew
       - name: Unit tests and debug build
         working-directory: android
-        run: ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=2g" :domain:test :core:common:testDebugUnitTest :core:network:testDebugUnitTest :data:testDebugUnitTest :feature:home:testDebugUnitTest :feature:beast:testDebugUnitTest :feature:tasks:testDebugUnitTest :feature:ranking:testDebugUnitTest :feature:events:testDebugUnitTest :feature:guest:testDebugUnitTest :feature:inventory:testDebugUnitTest :feature:profile:testDebugUnitTest :feature:auth:testDebugUnitTest :feature:onboarding:testDebugUnitTest :core:navigation:testDebugUnitTest :app:assembleDebug
+        run: ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=2g" :domain:test :core:common:testDebugUnitTest :core:network:testDebugUnitTest :data:testDebugUnitTest :feature:home:testDebugUnitTest :feature:beast:testDebugUnitTest :feature:tasks:testDebugUnitTest :feature:ranking:testDebugUnitTest :feature:events:testDebugUnitTest :feature:guest:testDebugUnitTest :feature:inventory:testDebugUnitTest :feature:profile:testDebugUnitTest :feature:auth:testDebugUnitTest :feature:onboarding:testDebugUnitTest :core:navigation:testDebugUnitTest :core:report:testDebugUnitTest :app:assembleDebug
       - name: Release build (R8)
         working-directory: android
         run: ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=2g" :app:assembleRelease

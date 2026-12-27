@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uz.mahalla.beast.core.analytics.AnalyticsEvents
@@ -21,6 +22,7 @@ import uz.mahalla.beast.domain.model.VotingState
 import uz.mahalla.beast.domain.repository.PreferencesRepository
 import uz.mahalla.beast.domain.usecase.CastVoteUseCase
 import uz.mahalla.beast.domain.usecase.EnsureVotingSessionUseCase
+import uz.mahalla.beast.domain.usecase.FollowMahallaUseCase
 import uz.mahalla.beast.domain.usecase.GetBeastDiaryUseCase
 import uz.mahalla.beast.domain.usecase.GetBeastUseCase
 import uz.mahalla.beast.domain.usecase.GetHomeDashboardUseCase
@@ -64,6 +66,7 @@ class BeastViewModel @Inject constructor(
     private val interactWithBeast: InteractWithBeastUseCase,
     private val getBeastDiary: GetBeastDiaryUseCase,
     private val observeOutfit: ObserveOutfitUseCase,
+    private val followMahalla: FollowMahallaUseCase,
     private val preferences: PreferencesRepository,
     private val analytics: AnalyticsTracker,
 ) : ViewModel() {
@@ -135,6 +138,9 @@ class BeastViewModel @Inject constructor(
             loadBeastAndVoting(districtId, _state.value.egg)
         }
     }
+
+    /** While the screen is open: what neighbours do shows up by itself. */
+    suspend fun followNeighbours() = followMahalla(_state.map { it.districtId }, ::refreshQuietly)
 
     /** The user came back: tasks and neighbours may have fed the beast meanwhile. A failure changes nothing. */
     fun refreshQuietly() {

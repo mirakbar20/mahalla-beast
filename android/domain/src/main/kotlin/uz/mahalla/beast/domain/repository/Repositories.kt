@@ -115,6 +115,11 @@ interface RankingRepository {
     suspend fun getLeague(league: League? = null): Result<LeagueBoard>
 }
 
+interface LiveUpdatesRepository {
+    /** Fires when the beast or the egg of a mahalla changes on the server. Never fails: without a connection it is silent. */
+    fun changes(districtId: String): Flow<Unit>
+}
+
 interface ReportRepository {
     suspend fun report(target: ReportTarget, reason: ReportReason): Result<Unit>
 }

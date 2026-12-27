@@ -32,6 +32,7 @@ import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.ui.EggArtSpec
 import uz.mahalla.beast.core.ui.RefreshOnReturn
+import uz.mahalla.beast.core.ui.WhileOnScreen
 import uz.mahalla.beast.core.ui.toArtSpec
 import uz.mahalla.beast.core.ui.toOutfit
 
@@ -39,6 +40,7 @@ import uz.mahalla.beast.core.ui.toOutfit
 fun BeastScreen(viewModel: BeastViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     RefreshOnReturn(viewModel::refreshQuietly)
+    WhileOnScreen(viewModel::followNeighbours)
     BeastContent(
         state = state,
         actions = BeastActions(

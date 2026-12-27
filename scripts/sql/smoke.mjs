@@ -23,6 +23,7 @@ const files = [
   "migrations/20261228000200_leagues.sql",
   "migrations/20261228000300_announcements.sql",
   "migrations/20261228000400_admin_tools.sql",
+  "migrations/20261228000500_live_updates.sql",
   "seed.sql",
 ];
 const db = new PGlite();
@@ -36,6 +37,8 @@ await db.exec(`
       nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
     )::uuid
   $$;
+
+  create publication supabase_realtime;
   create schema if not exists storage;
   create table storage.buckets (
     id text primary key, name text, public boolean default false,
@@ -415,6 +418,10 @@ news = await announce(NOON);
 check(news.notifications === 0, "the same news is not told twice");
 r = await asGuest(`select _announce_news()`);
 check(/permission denied/.test(r.error ?? ""), "clients cannot send announcements");
+
+// --- Live updates ---------------------------------------------------------------
+r = await db.query(`select tablename from pg_publication_tables where pubname = 'supabase_realtime' order by 1`);
+check(r.rows.map((t) => t.tablename).join() === "beasts,district_eggs", "the app hears about the beast and the egg, and nothing else");
 
 // --- Admin tools ----------------------------------------------------------------
 const asAdmin = (sql) => asClient("authenticated", USER_ID, sql);

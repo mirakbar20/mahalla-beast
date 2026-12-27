@@ -11,6 +11,7 @@ import uz.mahalla.beast.data.repository.EventRepositoryImpl
 import uz.mahalla.beast.data.repository.GeographyRepositoryImpl
 import uz.mahalla.beast.data.repository.GuestRepositoryImpl
 import uz.mahalla.beast.data.repository.InventoryRepositoryImpl
+import uz.mahalla.beast.data.repository.LiveUpdatesRepositoryImpl
 import uz.mahalla.beast.data.repository.PreferencesRepositoryImpl
 import uz.mahalla.beast.data.repository.ProofUploadRepositoryImpl
 import uz.mahalla.beast.data.repository.PushRepositoryImpl
@@ -31,6 +32,7 @@ import uz.mahalla.beast.domain.repository.EventRepository
 import uz.mahalla.beast.domain.repository.GeographyRepository
 import uz.mahalla.beast.domain.repository.GuestRepository
 import uz.mahalla.beast.domain.repository.InventoryRepository
+import uz.mahalla.beast.domain.repository.LiveUpdatesRepository
 import uz.mahalla.beast.domain.repository.PreferencesRepository
 import uz.mahalla.beast.domain.repository.ProofUploadRepository
 import uz.mahalla.beast.domain.repository.PushRepository
@@ -103,6 +105,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindReportRepository(impl: ReportRepositoryImpl): ReportRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLiveUpdatesRepository(impl: LiveUpdatesRepositoryImpl): LiveUpdatesRepository
 
     @Binds
     abstract fun bindPendingProofStore(impl: FilePendingProofStore): PendingProofStore
