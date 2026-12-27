@@ -15,16 +15,15 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBCounter
-import uz.mahalla.beast.core.designsystem.components.MBLevelBadge
+import uz.mahalla.beast.core.designsystem.components.MBIconRow
+import uz.mahalla.beast.core.designsystem.components.MBLevelRing
 import uz.mahalla.beast.core.designsystem.components.MBListPanel
 import uz.mahalla.beast.core.designsystem.components.MBPanel
 import uz.mahalla.beast.core.designsystem.components.MBPanelDivider
-import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.components.MBSecondaryButton
@@ -55,9 +54,9 @@ internal fun BeastDetails(beast: Beast, state: BeastUiState, actions: BeastActio
     }
     MBPanel(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-            Meter(MBIllustration.LIGHTNING, stringResource(R.string.beast_energy), beast.energy, MBTheme.extended.gold)
+            Meter(MBIcon.LIGHTNING, stringResource(R.string.beast_energy), beast.energy, MBTheme.extended.gold)
             MBPanelDivider()
-            Meter(MBIllustration.HEART, stringResource(R.string.beast_mood), beast.moodScore, MaterialTheme.colorScheme.error)
+            Meter(MBIcon.HEART, stringResource(R.string.beast_mood), beast.moodScore, MBTheme.extended.accent)
         }
     }
     MBSectionHeader(title = stringResource(R.string.beast_traits_title))
@@ -77,7 +76,7 @@ private fun NameAndLevel(beast: Beast, language: Language) {
     val levelLabel = stringResource(R.string.beast_level, beast.level)
     val progress = beast.levelProgress
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-        MBLevelBadge(beast.level, Modifier.clearAndSetSemantics { contentDescription = levelLabel })
+        MBLevelRing(beast.level, progress.fraction, Modifier.clearAndSetSemantics { contentDescription = levelLabel })
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = name,
@@ -92,23 +91,20 @@ private fun NameAndLevel(beast: Beast, language: Language) {
                     .lowercase()
                     .replaceFirstChar { it.uppercase() },
             )
+            MBCaption(stringResource(R.string.beast_xp_progress, progress.xpIntoLevel, progress.xpForNextLevel, beast.level + 1))
         }
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
-        MBProgressBar(progress = progress.fraction, height = 16.dp, colors = listOf(MBTheme.extended.gold))
-        MBCaption(stringResource(R.string.beast_xp_progress, progress.xpIntoLevel, progress.xpForNextLevel, beast.level + 1))
     }
 }
 
 @Composable
-private fun Meter(picture: MBIllustration, label: String, value: Int, color: Color) {
+private fun Meter(icon: MBIcon, label: String, value: Int, color: Color) {
     val percent = value.coerceIn(0, 100)
-    MBPictureRow(picture) {
+    MBIconRow(icon, tint = color) {
         Row(horizontalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
             MBCardTitle(label, Modifier.weight(1f).alignByBaseline())
             MBCounter("$percent%", Modifier.alignByBaseline())
         }
-        MBProgressBar(progress = percent / 100f, colors = listOf(color))
+        MBProgressBar(progress = percent / 100f, color = color)
     }
 }
 
@@ -132,7 +128,7 @@ private fun Diary(state: BeastUiState, onLoadMore: () -> Unit) {
     MBSectionHeader(title = stringResource(R.string.beast_diary_title))
     if (state.diary.isEmpty()) {
         MBPanel(modifier = Modifier.fillMaxWidth()) {
-            MBPictureRow(MBIllustration.DIARY) { MBCaption(stringResource(R.string.beast_diary_empty)) }
+            MBIconRow(MBIcon.NOTEBOOK) { MBCaption(stringResource(R.string.beast_diary_empty)) }
         }
         return
     }

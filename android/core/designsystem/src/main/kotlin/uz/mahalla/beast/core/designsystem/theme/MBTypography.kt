@@ -5,110 +5,42 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import uz.mahalla.beast.core.designsystem.R
 
-private val Nunito = FontFamily(
-    Font(R.font.nunito_medium, FontWeight.Normal),
-    Font(R.font.nunito_medium, FontWeight.Medium),
-    Font(R.font.nunito_semibold, FontWeight.SemiBold),
-    Font(R.font.nunito_bold, FontWeight.Bold),
-    Font(R.font.nunito_extrabold, FontWeight.ExtraBold),
-    Font(R.font.nunito_black, FontWeight.Black),
+private val Inter = FontFamily(
+    Font(R.font.inter_medium, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
+    Font(R.font.inter_display, FontWeight.ExtraBold),
 )
 
-val DisplayFont = Nunito
-val BodyFont = Nunito
+/** Large text is set tighter, as Inter asks for. Digits have one width, so that a growing number does not jump. */
+private fun style(weight: FontWeight, size: Int, line: Int, spacing: Double = 0.0) = TextStyle(
+    fontFamily = Inter,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    letterSpacing = spacing.em,
+    fontFeatureSettings = "tnum",
+)
 
 val MBTypography = Typography(
-    displayLarge = TextStyle(
-        fontFamily = DisplayFont,
-        fontWeight = FontWeight.Black,
-        fontSize = 40.sp,
-        lineHeight = 44.sp,
-    ),
-    displayMedium = TextStyle(
-        fontFamily = DisplayFont,
-        fontWeight = FontWeight.Black,
-        fontSize = 32.sp,
-        lineHeight = 36.sp,
-    ),
-    displaySmall = TextStyle(
-        fontFamily = DisplayFont,
-        fontWeight = FontWeight.Black,
-        fontSize = 26.sp,
-        lineHeight = 32.sp,
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = DisplayFont,
-        fontWeight = FontWeight.Black,
-        fontSize = 24.sp,
-        lineHeight = 30.sp,
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = DisplayFont,
-        fontWeight = FontWeight.Black,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = DisplayFont,
-        fontWeight = FontWeight.Black,
-        fontSize = 18.sp,
-        lineHeight = 24.sp,
-    ),
-    titleLarge = TextStyle(
-        fontFamily = BodyFont,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 18.sp,
-        lineHeight = 24.sp,
-    ),
-    titleMedium = TextStyle(
-        fontFamily = BodyFont,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
-    ),
-    titleSmall = TextStyle(
-        fontFamily = BodyFont,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = BodyFont,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = BodyFont,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
-    bodySmall = TextStyle(
-        fontFamily = BodyFont,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
-    ),
-    labelLarge = TextStyle(
-        fontFamily = BodyFont,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 15.sp,
-        lineHeight = 20.sp,
-    ),
-    labelMedium = TextStyle(
-        fontFamily = BodyFont,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 13.sp,
-        lineHeight = 17.sp,
-    ),
-    labelSmall = TextStyle(
-        fontFamily = BodyFont,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-    ),
+    displayLarge = style(FontWeight.ExtraBold, size = 68, line = 72, spacing = -0.045),
+    displayMedium = style(FontWeight.ExtraBold, size = 40, line = 46, spacing = -0.035),
+    displaySmall = style(FontWeight.Bold, size = 28, line = 34, spacing = -0.025),
+    headlineLarge = style(FontWeight.Bold, size = 26, line = 32, spacing = -0.02),
+    headlineMedium = style(FontWeight.Bold, size = 22, line = 28, spacing = -0.02),
+    headlineSmall = style(FontWeight.Bold, size = 19, line = 25, spacing = -0.015),
+    titleLarge = style(FontWeight.SemiBold, size = 18, line = 24, spacing = -0.01),
+    titleMedium = style(FontWeight.SemiBold, size = 16, line = 22, spacing = -0.005),
+    titleSmall = style(FontWeight.SemiBold, size = 14, line = 20),
+    bodyLarge = style(FontWeight.Medium, size = 16, line = 24),
+    bodyMedium = style(FontWeight.Medium, size = 14, line = 20),
+    bodySmall = style(FontWeight.Medium, size = 13, line = 18),
+    labelLarge = style(FontWeight.SemiBold, size = 15, line = 20),
+    labelMedium = style(FontWeight.Medium, size = 13, line = 18),
+    labelSmall = style(FontWeight.SemiBold, size = 11, line = 14),
 )

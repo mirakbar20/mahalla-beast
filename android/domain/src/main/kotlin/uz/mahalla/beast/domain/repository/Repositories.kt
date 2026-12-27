@@ -1,18 +1,19 @@
 package uz.mahalla.beast.domain.repository
 
 import kotlinx.coroutines.flow.Flow
-import uz.mahalla.beast.domain.model.CachedValue
 import uz.mahalla.beast.domain.model.BeastDetail
-import uz.mahalla.beast.domain.model.BeastDiaryEntry
 import uz.mahalla.beast.domain.model.BeastReaction
+import uz.mahalla.beast.domain.model.CachedValue
 import uz.mahalla.beast.domain.model.City
 import uz.mahalla.beast.domain.model.Country
 import uz.mahalla.beast.domain.model.DiaryPage
 import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.EventItem
+import uz.mahalla.beast.domain.model.GraphicsMode
 import uz.mahalla.beast.domain.model.HomeDashboard
 import uz.mahalla.beast.domain.model.InventoryItem
 import uz.mahalla.beast.domain.model.JoinDistrictResult
+import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.MyContext
 import uz.mahalla.beast.domain.model.PendingSyncResult
 import uz.mahalla.beast.domain.model.ProfileStats
@@ -22,13 +23,9 @@ import uz.mahalla.beast.domain.model.RankingPeriod
 import uz.mahalla.beast.domain.model.RankingScope
 import uz.mahalla.beast.domain.model.Region
 import uz.mahalla.beast.domain.model.ShopData
-import uz.mahalla.beast.domain.model.GraphicsMode
-import uz.mahalla.beast.domain.model.Language
-import uz.mahalla.beast.domain.model.Task
 import uz.mahalla.beast.domain.model.TaskFeed
 import uz.mahalla.beast.domain.model.TaskSubmission
 import uz.mahalla.beast.domain.model.TaskSubmitResult
-import uz.mahalla.beast.domain.model.ThemeMode
 import uz.mahalla.beast.domain.model.UserProfile
 import uz.mahalla.beast.domain.model.UserSettings
 import uz.mahalla.beast.domain.model.VotingState
@@ -126,12 +123,10 @@ interface InventoryRepository {
 
 interface PreferencesRepository {
     val language: Flow<Language>
-    val themeMode: Flow<ThemeMode>
     val graphicsMode: Flow<GraphicsMode>
     val onboardingCompleted: Flow<Boolean>
     val lastDistrictId: Flow<String?>
     suspend fun setLanguage(language: Language)
-    suspend fun setThemeMode(mode: ThemeMode)
     suspend fun setGraphicsMode(mode: GraphicsMode)
     suspend fun setOnboardingCompleted(completed: Boolean)
     suspend fun setLastDistrictId(districtId: String?)

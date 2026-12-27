@@ -8,8 +8,8 @@ import androidx.compose.ui.unit.dp
 /** The only corner radii of the app. */
 object MBRadius {
     val tag = 8.dp
-    val control = 16.dp
-    val card = 20.dp
+    val control = 18.dp
+    val card = 22.dp
 }
 
 object MBShape {
@@ -41,18 +41,17 @@ object MBSpacing {
 object MBSize {
     val button = 56.dp
     val touch = 48.dp
-    val icon = 24.dp
-    val iconSmall = 20.dp
-    val progress = 14.dp
-
-    /** Height of the lower edge that makes buttons and badges look raised. */
-    val raise = 5.dp
-    val border = 2.dp
+    val buttonSmall = 42.dp
+    val icon = 22.dp
+    val iconSmall = 18.dp
+    val progress = 7.dp
+    val divider = 1.dp
+    val focus = 2.dp
 }
 
 object MBScreen {
-    val horizontal = 20.dp
-    val bottomBarHeight = 68.dp
+    val horizontal = 16.dp
+    val bottomBarHeight = 64.dp
     val railWidth = 80.dp
 
     /** The widest a column of text and cards gets. */

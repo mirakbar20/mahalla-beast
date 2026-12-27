@@ -7,18 +7,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,13 +27,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.userMessage
+import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIconTile
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.components.MBAvatar
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBChip
@@ -91,7 +96,7 @@ internal fun RankingContent(state: RankingUiState, actions: RankingActions) {
         ) {
             MBScreenTitle(title = stringResource(R.string.ranking_title)) {
                 MBIconCircleButton(
-                    icon = Icons.Rounded.Refresh,
+                    icon = MBIcon.REFRESH,
                     contentDescription = stringResource(R.string.ranking_refresh),
                     onClick = actions.refresh,
                 )
@@ -109,7 +114,7 @@ internal fun RankingContent(state: RankingUiState, actions: RankingActions) {
         val error = state.error
         when {
             board != null && board.entries.isNotEmpty() -> MBPullToRefresh(state.refreshing, actions.refresh) {
-                Board(board, state.scope, actions.openDistrict)
+                Board(board, state, actions.openDistrict)
             }
             state.loading && board == null -> MBLoadingState(label = stringResource(R.string.ranking_loading))
             error != null && board == null -> MBErrorState(
@@ -144,7 +149,8 @@ private fun PeriodChips(selected: RankingPeriod, onSelect: (RankingPeriod) -> Un
 }
 
 @Composable
-private fun Board(board: RankingBoard, scope: RankingScope, onOpenDistrict: (String) -> Unit) {
+private fun Board(board: RankingBoard, state: RankingUiState, onOpenDistrict: (String) -> Unit) {
+    val scope = state.scope
     // Only districts have a page of their own.
     val open = onOpenDistrict.takeIf { scope == RankingScope.DISTRICTS }
     val myEntry = board.myEntry
@@ -154,17 +160,22 @@ private fun Board(board: RankingBoard, scope: RankingScope, onOpenDistrict: (Str
             contentPadding = PaddingValues(start = side, top = MBSpacing.lg, end = side, bottom = MBSpacing.xl),
             verticalArrangement = Arrangement.spacedBy(MBSpacing.xs),
         ) {
-            item(key = "podium") { Podium(board.entries.take(PODIUM), myEntry?.id, open) }
-            items(board.entries.drop(PODIUM), key = { it.id }) { entry ->
-                RankingRow(entry, isMine = entry.id == myEntry?.id, onOpen = open)
+            if (scope == RankingScope.USERS) {
+                item(key = "header") { TopHeader(state.district?.names?.forLanguage(state.language), board) }
             }
-            if (myEntry != null && board.entries.none { it.id == myEntry.id }) {
+            item(key = "podium") { Podium(board.entries.take(PODIUM), scope, myEntry?.id, open) }
+            // In a list of a hundred nobody should have to look for themselves.
+            if (myEntry != null && myEntry.rank > PODIUM) {
                 item(key = "my-entry") {
                     Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
-                        MBCardTitle(stringResource(R.string.ranking_your_position), Modifier.padding(top = MBSpacing.sm))
-                        RankingRow(myEntry, isMine = true, onOpen = open)
+                        MBCardTitle(stringResource(R.string.ranking_your_position))
+                        RankingRow(myEntry, scope, isMine = true, onOpen = open)
+                        Spacer(Modifier.height(MBSpacing.xs))
                     }
                 }
+            }
+            items(board.entries.drop(PODIUM), key = { it.id }) { entry ->
+                RankingRow(entry, scope, isMine = entry.id == myEntry?.id, onOpen = open)
             }
             item(key = "privacy") {
                 MBCaption(stringResource(R.string.ranking_privacy_note), Modifier.padding(top = MBSpacing.sm))
@@ -173,13 +184,22 @@ private fun Board(board: RankingBoard, scope: RankingScope, onOpenDistrict: (Str
     }
 }
 
+/** Whose hundred best this is, and out of how many. */
 @Composable
-private fun RankingRow(entry: RankingEntry, isMine: Boolean, onOpen: ((String) -> Unit)?) {
+private fun TopHeader(district: String?, board: RankingBoard) {
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = MBSpacing.md), horizontalAlignment = Alignment.CenterHorizontally) {
+        MBCardTitle(stringResource(R.string.ranking_top_title, TOP))
+        val people = board.total.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.ranking_people, it, it) }
+        MBCaption(listOfNotNull(district, people).joinToString(" · "))
+    }
+}
+
+@Composable
+private fun RankingRow(entry: RankingEntry, scope: RankingScope, isMine: Boolean, onOpen: ((String) -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     MBPanel(
         modifier = Modifier.fillMaxWidth().openable(entry.id, onOpen),
-        color = if (isMine) colors.primaryContainer else null,
-        borderColor = if (isMine) colors.primary else null,
+        selected = isMine,
         contentPadding = MBSpacing.sm,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
@@ -188,14 +208,24 @@ private fun RankingRow(entry: RankingEntry, isMine: Boolean, onOpen: ((String) -
                 style = MaterialTheme.typography.headlineMedium,
                 color = colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(min = 32.dp),
+                modifier = Modifier.widthIn(min = 28.dp),
             )
+            Face(entry, scope, size = 40.dp)
             Column(modifier = Modifier.weight(1f)) {
                 MBCardTitle(entry.title)
                 entry.subtitle?.takeIf { it.isNotBlank() }?.let { MBCaption(it, maxLines = 1) }
             }
             MBCounter(stringResource(R.string.ranking_score_xp, entry.score))
         }
+    }
+}
+
+/** A person has a face, a mahalla has a house. */
+@Composable
+internal fun Face(entry: RankingEntry, scope: RankingScope, size: Dp) {
+    when (scope) {
+        RankingScope.USERS -> MBAvatar(entry.id, chosen = entry.avatarUrl, size = size)
+        RankingScope.DISTRICTS -> MBIconTile(MBIcon.HOUSE, size = size)
     }
 }
 

@@ -4,18 +4,15 @@
     <string name="home_error_title">Не удалось открыть махаллю</string>
     <string name="home_retry">Повторить</string>
     <string name="home_offline">Нет сети, показаны сохранённые данные.</string>
-    <string name="home_members_active">%1$s, активны: %2$d</string>
     <string name="home_quick_events">События</string>
     <string name="home_quick_shop">Магазин</string>
-    <string name="home_beast_level">уровень %1$d</string>
+    <string name="home_beast_level">%1$s, уровень %2$d</string>
     <string name="home_beast_name_fallback">Зверь махалли</string>
     <string name="home_mood_sleepy">%1$s спит</string>
     <string name="home_mood_calm">%1$s спокоен</string>
     <string name="home_mood_happy">%1$s рад</string>
     <string name="home_mood_excited">%1$s в восторге</string>
     <string name="home_mood_proud">%1$s гордится</string>
-    <string name="home_egg_title">Скоро вылупится</string>
-    <string name="home_egg_progress">Собралось %1$d из %2$d соседей</string>
     <string name="home_voting_title">Выберите, кто вылупится</string>
     <string name="home_voting_ends">Голосование до %1$s</string>
     <string name="home_vote_button">Голосовать</string>
@@ -25,14 +22,18 @@
     <string name="home_invite_text">Присоединяйся к махалле «%1$s» в Mahalla Beast: вместе растим зверя.</string>
     <string name="home_tasks_title">Задания</string>
     <string name="home_tasks_done">На сегодня всё сделано</string>
-    <string name="home_help_button">Помочь махалле</string>
+    <string name="home_help_button">Сделать доброе дело</string>
     <string name="home_goal_eyebrow">Цель махалли</string>
     <string name="home_goal_completed">Цель махалли выполнена</string>
     <string name="home_last_day">последний день</string>
     <string name="home_diary_title">Дневник зверя</string>
     <string name="home_diary_all">Весь</string>
     <string name="home_contributors_title">Кто помог сегодня</string>
-    <string name="home_contributors_xp">%1$d XP</string>
+    <string name="home_xp">%1$d XP</string>
+    <string name="home_helped_title">Помогли сегодня</string>
+    <string name="home_helped_nobody">Пока никто</string>
+    <string name="home_egg_neighbours">Соседей собралось</string>
+    <string name="home_all_neighbours">Соседей в махалле</string>
     <plurals name="home_members">
         <item quantity="one">%1$d сосед</item>
         <item quantity="few">%1$d соседа</item>
@@ -57,4 +58,5 @@
         <item quantity="many">%1$d заданий ждут отправки.</item>
         <item quantity="other">%1$d задания ждут отправки.</item>
     </plurals>
+    <string name="home_egg_title">Скоро вылупится</string>
 </resources>

@@ -7,13 +7,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +27,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import uz.mahalla.beast.core.common.userMessage
-import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.components.MBAvatar
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
@@ -71,9 +69,16 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
             retry = viewModel::load,
             dismissError = viewModel::consumeError,
             logout = viewModel::logout,
+            edit = viewModel::openEditor,
+            editor = EditorActions(
+                name = viewModel::editName,
+                username = viewModel::editUsername,
+                avatar = viewModel::editAvatar,
+                save = viewModel::saveProfile,
+                close = viewModel::closeEditor,
+            ),
             settings = SettingsActions(
                 language = viewModel::setLanguage,
-                theme = viewModel::setTheme,
                 graphics = viewModel::setGraphics,
                 profilePublic = viewModel::setProfilePublic,
                 notifications = viewModel::setNotificationsEnabled,
@@ -92,6 +97,8 @@ internal class ProfileActions(
     val retry: () -> Unit,
     val dismissError: () -> Unit,
     val logout: () -> Unit,
+    val edit: () -> Unit,
+    val editor: EditorActions,
     val settings: SettingsActions,
 )
 
@@ -100,7 +107,9 @@ internal fun ProfileContent(state: ProfileUiState, actions: ProfileActions) {
     val account = state.context
     val error = state.error
     Box(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        val editor = state.editor
         when {
+            account != null && editor != null -> EditProfile(account.profile.id, editor, actions.editor)
             account != null -> {
                 MBPullToRefresh(state.refreshing, actions.refresh) { Account(account, state, actions) }
                 ProfileMessages(state, actions.dismissError)
@@ -148,18 +157,19 @@ private fun AboutPerson(account: MyContext, state: ProfileUiState, actions: Prof
     val stats = state.stats
     MBScreenTitle(title = stringResource(R.string.profile_title)) {
         MBIconCircleButton(
-            icon = Icons.Rounded.Refresh,
+            icon = MBIcon.REFRESH,
             contentDescription = stringResource(R.string.profile_refresh),
             onClick = actions.refresh,
         )
     }
     Person(account, state.language)
+    MBSecondaryButton(text = stringResource(R.string.profile_edit_title), onClick = actions.edit)
     if (stats != null) {
         MBStatRow(
             listOf(
-                MBStat(MBIllustration.STAR, stats.totalXp.toString(), stringResource(R.string.profile_stat_xp)),
-                MBStat(MBIllustration.CLIPBOARD, stats.tasksCompleted.toString(), stringResource(R.string.profile_stat_tasks)),
-                MBStat(MBIllustration.FLAME, stats.currentStreakDays.toString(), stringResource(R.string.profile_stat_streak)),
+                MBStat(stringResource(R.string.profile_stat_xp), stats.totalXp.toString()),
+                MBStat(stringResource(R.string.profile_stat_tasks), stats.tasksCompleted.toString()),
+                MBStat(stringResource(R.string.profile_stat_streak), stats.currentStreakDays.toString()),
             ),
         )
     } else {
@@ -198,7 +208,7 @@ private fun Person(account: MyContext, language: Language) {
         UserRole.USER -> null
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.md)) {
-        MBAvatar(name, size = 76.dp)
+        MBAvatar(profile.id, chosen = profile.avatarUrl, size = 76.dp)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = name,

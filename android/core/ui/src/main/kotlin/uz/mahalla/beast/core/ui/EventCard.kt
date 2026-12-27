@@ -3,30 +3,24 @@ package uz.mahalla.beast.core.ui
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import java.time.Instant
-import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardBody
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBCounter
+import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBPanel
-import uz.mahalla.beast.core.designsystem.components.MBPictureRow
-import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
+import uz.mahalla.beast.core.designsystem.components.MBSmallButton
 import uz.mahalla.beast.core.designsystem.components.MBStatus
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
-import uz.mahalla.beast.core.ui.picture
 import uz.mahalla.beast.domain.model.EventItem
 import uz.mahalla.beast.domain.model.EventType
 import uz.mahalla.beast.domain.model.Language
@@ -49,22 +43,21 @@ fun EventCard(
     MBPanel(modifier = modifier.fillMaxWidth()) {
         MBCardBody(
             footer = {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-                    Rewards(event.rewardXp, event.rewardCoins, Modifier.weight(1f))
+                RewardFooter(event.rewardXp, event.rewardCoins) {
                     val extended = MBTheme.extended
                     when {
                         event.rewardClaimed ->
-                            MBStatus(Icons.Rounded.CheckCircle, stringResource(R.string.ui_event_reward_received), extended.success)
+                            MBStatus(MBIcon.CHECK_CIRCLE, stringResource(R.string.ui_event_reward_received), extended.success)
                         event.joined && goalReached -> EventButton(R.string.ui_event_claim, busy, enabled, onClaim)
                         ended -> MBCounter(stringResource(R.string.ui_event_ended))
                         event.joined ->
-                            MBStatus(Icons.Rounded.CheckCircle, stringResource(R.string.ui_event_joined), extended.success)
+                            MBStatus(MBIcon.CHECK_CIRCLE, stringResource(R.string.ui_event_joined), extended.success)
                         else -> EventButton(R.string.ui_event_join, busy, enabled, onJoin)
                     }
                 }
             },
         ) {
-            MBPictureRow(event.type.picture, pictureSize = 48.dp) {
+            MBIconRow(event.type.icon, tint = event.type.color) {
                 MBCardTitle(event.title.forLanguage(language))
                 MBCaption(dates(event, language))
             }
@@ -83,10 +76,9 @@ fun EventCard(
 
 @Composable
 private fun EventButton(@StringRes text: Int, busy: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    MBPrimaryButton(
+    MBSmallButton(
         text = stringResource(text),
         onClick = onClick,
-        modifier = Modifier.width(164.dp),
         loading = busy,
         enabled = enabled || busy,
     )
@@ -99,12 +91,20 @@ private fun dates(event: EventItem, language: Language): String {
     return stringResource(R.string.ui_event_dates, type, formatDate(event.startsAt, language), formatDate(event.endsAt, language))
 }
 
-private val EventType.picture: MBIllustration
+private val EventType.icon: MBIcon
     get() = when (this) {
-        EventType.DAILY -> MBIllustration.LIGHTNING
-        EventType.WEEKLY, EventType.MONTHLY -> MBIllustration.CALENDAR
-        EventType.SEASONAL -> MBIllustration.SEEDLING
-        EventType.SPECIAL -> MBIllustration.SPARKLES
+        EventType.DAILY -> MBIcon.LIGHTNING
+        EventType.WEEKLY, EventType.MONTHLY -> MBIcon.CALENDAR
+        EventType.SEASONAL -> MBIcon.LEAF
+        EventType.SPECIAL -> MBIcon.SPARKLE
+    }
+
+private val EventType.color: Color
+    @Composable get() = when (this) {
+        EventType.DAILY -> MBTheme.extended.gold
+        EventType.WEEKLY, EventType.MONTHLY -> MBTheme.extended.lavender
+        EventType.SEASONAL -> MBTheme.extended.success
+        EventType.SPECIAL -> MBTheme.extended.accent
     }
 
 @get:StringRes

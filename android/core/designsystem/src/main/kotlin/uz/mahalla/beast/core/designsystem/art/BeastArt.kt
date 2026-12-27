@@ -42,11 +42,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
-import kotlin.math.max
 
 /** Where the feet touch the ground in every picture, as a share of its height. */
 private const val GROUND = 0.915f
@@ -122,7 +122,7 @@ fun BeastArt(
     val idle = rememberIdle(enabled = !reduceMotion)
     val stageScale = spec.stage.scale
     val glow = remember(spec.glowHex) { parseHexColor(spec.glowHex, Color(0xFF8BD3A8)) }
-    val shadow = MBTheme.extended.scenery.shadow
+    val shadow = MBTheme.extended.shadow
     val currentOnTap by rememberUpdatedState(onTap)
 
     Box(
@@ -147,12 +147,11 @@ fun BeastArt(
                         val radius = size.width * 0.54f
                         drawCircle(Brush.radialGradient(EmeraldAura, center, radius), radius, center)
                     }
-                    val shadowWidth = size.width * stageScale * (if (isEgg) 0.42f else 0.56f) * (1f - 0.28f * max(hop.value, 0f))
-                    val shadowHeight = size.height * 0.055f * stageScale
-                    drawOval(
+                    val shadowWidth = size.width * stageScale * (if (isEgg) 0.56f else 0.72f) * (1f - 0.28f * max(hop.value, 0f))
+                    softShadow(
                         color = shadow,
-                        topLeft = Offset(size.width * FEET_CENTER - shadowWidth / 2f, size.height * GROUND - shadowHeight * 0.62f),
-                        size = Size(shadowWidth, shadowHeight),
+                        center = Offset(size.width * FEET_CENTER, size.height * GROUND),
+                        size = Size(shadowWidth, size.height * 0.10f * stageScale),
                     )
                 },
         ) {
@@ -189,8 +188,8 @@ private fun Layer(picture: ImageBitmap) {
 private val BeastArtStage.scale: Float
     get() = when (this) {
         BeastArtStage.EGG -> 0.92f
-        BeastArtStage.BABY -> 0.80f
-        BeastArtStage.YOUNG -> 0.90f
+        BeastArtStage.BABY -> 0.88f
+        BeastArtStage.YOUNG -> 0.95f
         BeastArtStage.ADULT, BeastArtStage.ADVANCED -> 1f
     }
 

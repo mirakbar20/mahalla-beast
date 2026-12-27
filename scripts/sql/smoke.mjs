@@ -19,6 +19,7 @@ const files = [
   "migrations/20261227000200_regions.sql",
   "migrations/20261227000300_places_of_uzbekistan.sql",
   "migrations/20261227000400_say_mahalla.sql",
+  "migrations/20261228000100_ranking_avatars.sql",
   "seed.sql",
 ];
 const db = new PGlite();
@@ -183,6 +184,10 @@ r = await db.query(`select get_rankings('districts', 'weekly', 50, 0, null) as j
 check(r.rows[0].j.entries.length === 1 && r.rows[0].j.entries[0].id === DISTRICT_ID, "district ranking: only the inhabited one, first place");
 r = await db.query(`select get_rankings('users', 'weekly', 50, 0, '${DISTRICT_ID}') as j`);
 check(r.rows[0].j.entries.length === 1 && r.rows[0].j.my_entry !== null, "users ranking includes me");
+check(r.rows[0].j.entries[0].avatar_url === null, "nobody has a face before choosing one");
+await db.query(`select update_profile(p_avatar_url => 'beast:irbis') as j`);
+r = await db.query(`select get_rankings('users', 'weekly', 100, 0, '${DISTRICT_ID}') as j`);
+check(r.rows[0].j.entries[0].avatar_url === "beast:irbis" && r.rows[0].j.my_entry.avatar_url === "beast:irbis", "the ranking shows the chosen face");
 
 r = await db.query(`select get_events('${DISTRICT_ID}') as j`);
 check(r.rows[0].j.events.length === 3, "get_events returns 3 events");

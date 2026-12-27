@@ -19,10 +19,6 @@
     <string name="profile_language_ru">Русский</string>
     <string name="profile_language_uz">O‘zbekcha</string>
     <string name="profile_language_en">English</string>
-    <string name="profile_theme">Тема</string>
-    <string name="profile_theme_system">Системная</string>
-    <string name="profile_theme_light">Светлая</string>
-    <string name="profile_theme_dark">Тёмная</string>
     <string name="profile_graphics">Графика</string>
     <string name="profile_graphics_high">Высокая</string>
     <string name="profile_graphics_balanced">Баланс</string>
@@ -33,7 +29,7 @@
     <string name="profile_notifications_desc">Новости махалли, задания и события. Можно отключить в любой момент.</string>
     <string name="profile_saved">Сохранено</string>
     <string name="profile_logout">Выйти из аккаунта</string>
-    <string name="profile_version_footer">Mahalla Beast · версия 0.2.0</string>
+    <string name="profile_version_footer">Mahalla Beast · версия 0.4.0</string>
     <string name="profile_registered">С нами с %1$s</string>
     <string name="profile_activity_title">Активность</string>
     <string name="profile_activity_empty">Пока нет активности. Выполните первое задание — и здесь появится история.</string>
@@ -43,4 +39,15 @@
     <string name="profile_notify_district">Новости махалли</string>
     <string name="profile_activity_period">Последние 14 дней</string>
     <string name="profile_stats_unknown">Нет связи. Опыт и достижения появятся, когда она вернётся.</string>
+    <string name="profile_edit_title">Изменить профиль</string>
+    <string name="profile_edit_subtitle">Имя, ник и аватар видят соседи</string>
+    <string name="profile_edit_avatar">Аватар</string>
+    <string name="profile_edit_name">Имя</string>
+    <string name="profile_edit_username">Никнейм</string>
+    <string name="profile_edit_save">Сохранить</string>
+    <string name="profile_edit_avatar_number">Аватар %1$d</string>
+    <string name="profile_edit_error_name">Имя должно быть от 2 до 40 символов</string>
+    <string name="profile_edit_error_username">Ник: 3–20 символов, a-z, 0-9 и _</string>
+    <string name="profile_edit_error_username_taken">Этот ник уже занят</string>
+    <string name="profile_edit_username_hint">3–20 символов: латиница, цифры и _</string>
 </resources>

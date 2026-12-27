@@ -18,8 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,17 +31,17 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.first
 import uz.mahalla.beast.core.common.userMessage
-import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardRow
 import uz.mahalla.beast.core.designsystem.components.MBChip
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
+import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
 import uz.mahalla.beast.core.designsystem.components.MBPanel
-import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBTopBar
 import uz.mahalla.beast.core.designsystem.components.cardColumns
 import uz.mahalla.beast.core.designsystem.theme.MBReadablePane
@@ -51,7 +49,6 @@ import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.readableWidth
 import uz.mahalla.beast.core.ui.WalletRow
-import uz.mahalla.beast.core.ui.picture
 import uz.mahalla.beast.domain.model.CatalogItem
 import uz.mahalla.beast.domain.model.Currency
 import uz.mahalla.beast.domain.model.InventoryItem
@@ -89,10 +86,10 @@ internal class ShopActions(
     val dismissMessages: () -> Unit,
 )
 
-internal enum class ShopTab(@StringRes val label: Int, val picture: MBIllustration) {
-    ITEMS(R.string.shop_tab_items, MBIllustration.BAGS),
-    CRYSTALS(R.string.shop_crystals_title, MBIllustration.GEM),
-    MINE(R.string.shop_tab_mine, MBIllustration.GIFT),
+internal enum class ShopTab(@StringRes val label: Int, val icon: MBIcon) {
+    ITEMS(R.string.shop_tab_items, MBIcon.BAG),
+    CRYSTALS(R.string.shop_crystals_title, MBIcon.DIAMOND),
+    MINE(R.string.shop_tab_mine, MBIcon.GIFT),
 }
 
 @Composable
@@ -111,7 +108,7 @@ internal fun ShopContent(
             onBack = actions.back,
         ) {
             MBIconCircleButton(
-                icon = Icons.Rounded.Refresh,
+                icon = MBIcon.REFRESH,
                 contentDescription = stringResource(R.string.shop_refresh),
                 onClick = actions.refresh,
             )
@@ -165,7 +162,7 @@ private fun Shop(shop: ShopData, state: ShopUiState, packs: List<CrystalPack>, a
                 ShopTab.MINE -> if (shop.inventory.isEmpty()) {
                     item(key = "mine-empty") {
                         MBPanel(modifier = Modifier.fillMaxWidth()) {
-                            MBPictureRow(MBIllustration.GIFT) { MBCaption(stringResource(R.string.shop_inventory_empty)) }
+                            MBIconRow(MBIcon.GIFT) { MBCaption(stringResource(R.string.shop_inventory_empty)) }
                         }
                     }
                 } else {
@@ -198,7 +195,7 @@ private fun ShopTabs(selected: ShopTab, onSelect: (ShopTab) -> Unit) {
                 text = stringResource(tab.label),
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
-                picture = tab.picture,
+                icon = tab.icon,
             )
         }
     }

@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,11 +19,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.components.MBPanel
-import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
-import uz.mahalla.beast.core.designsystem.components.MBSecondaryButton
+import uz.mahalla.beast.core.designsystem.components.MBSmallButton
 import uz.mahalla.beast.core.designsystem.components.MBStatus
 import uz.mahalla.beast.core.designsystem.theme.MBSize
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
@@ -35,8 +33,8 @@ import uz.mahalla.beast.core.ui.crystals
 import uz.mahalla.beast.core.ui.picture
 import uz.mahalla.beast.domain.model.CatalogItem
 import uz.mahalla.beast.domain.model.Currency
-import uz.mahalla.beast.domain.model.ItemCategory
 import uz.mahalla.beast.domain.model.InventoryItem
+import uz.mahalla.beast.domain.model.ItemCategory
 import uz.mahalla.beast.domain.model.Language
 
 @Composable
@@ -51,12 +49,12 @@ internal fun CatalogCard(
 ) {
     ItemCard(item, language, modifier) {
         if (owned) {
-            MBStatus(Icons.Rounded.CheckCircle, stringResource(R.string.shop_owned), MBTheme.extended.success)
+            MBStatus(MBIcon.CHECK_CIRCLE, stringResource(R.string.shop_owned), MBTheme.extended.success)
         } else {
             val inCrystals = item.currency == Currency.CRYSTALS
             val price = if (inCrystals) crystals(item.price) else coins(item.price)
             val action = stringResource(R.string.shop_buy_for, item.name.forLanguage(language), price)
-            MBPrimaryButton(
+            MBSmallButton(
                 text = item.price.toString(),
                 onClick = onBuy,
                 modifier = Modifier.semantics { contentDescription = action },
@@ -87,9 +85,9 @@ internal fun OwnedCard(
             },
         )
         if (owned.equipped) {
-            MBSecondaryButton(text = text, onClick = onToggle, loading = busy, enabled = enabled || busy)
+            MBSmallButton(text = text, onClick = onToggle, secondary = true, loading = busy, enabled = enabled || busy)
         } else {
-            MBPrimaryButton(text = text, onClick = onToggle, loading = busy, enabled = enabled || busy)
+            MBSmallButton(text = text, onClick = onToggle, loading = busy, enabled = enabled || busy)
         }
     }
 }
@@ -112,7 +110,7 @@ private fun ItemCard(item: CatalogItem, language: Language, modifier: Modifier, 
                 color = rarityColor(item.rarity),
             )
             Spacer(Modifier.height(MBSpacing.sm).weight(1f))
-            Box(Modifier.fillMaxWidth().heightIn(min = MBSize.button), contentAlignment = Alignment.Center) { action() }
+            Box(Modifier.fillMaxWidth().heightIn(min = MBSize.touch), contentAlignment = Alignment.Center) { action() }
         }
     }
 }

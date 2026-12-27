@@ -32,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
@@ -44,9 +45,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import uz.mahalla.beast.core.designsystem.art.backdrop
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
-import uz.mahalla.beast.core.designsystem.theme.MBSize
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.designsystem.theme.MBWindow
 import uz.mahalla.beast.core.navigation.MBBottomBar
@@ -76,10 +77,8 @@ fun MahallaBeastRoot(viewModel: MainViewModel) {
     val accountState by viewModel.accountState.collectAsStateWithLifecycle()
     val inRecovery by viewModel.inRecovery.collectAsStateWithLifecycle()
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
+    // One backdrop for the whole app: screens change in front of it and it stays where it is.
+    Surface(modifier = Modifier.fillMaxSize().backdrop(), color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground) {
         // On its side the phone has the camera and the system buttons at the left and at the right.
         Box(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
             when {
@@ -104,9 +103,7 @@ fun MahallaBeastRoot(viewModel: MainViewModel) {
 
 @Composable
 private fun BrandedLoading() {
-    Surface(modifier = Modifier.fillMaxSize()) {
-        MBLoadingState(label = stringResource(R.string.app_tagline))
-    }
+    MBLoadingState(label = stringResource(R.string.app_tagline))
 }
 
 @Composable
@@ -225,7 +222,7 @@ private fun NavGraphBuilder.tab(route: String, content: @Composable () -> Unit) 
         val besideTabs = if (MBWindow.usesRail) {
             Modifier.padding(start = MBScreen.railWidth)
         } else {
-            Modifier.navigationBarsPadding().padding(bottom = MBScreen.bottomBarHeight + MBSize.border)
+            Modifier.navigationBarsPadding().padding(bottom = MBScreen.bottomBarHeight)
         }
         Box(modifier = besideTabs) { content() }
     }

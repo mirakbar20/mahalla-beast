@@ -3,6 +3,7 @@ package uz.mahalla.beast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,13 +23,11 @@ import uz.mahalla.beast.domain.model.AuthSessionState
 import uz.mahalla.beast.domain.model.GraphicsMode
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.MyContext
-import uz.mahalla.beast.domain.model.ThemeMode
 import uz.mahalla.beast.domain.repository.PreferencesRepository
 import uz.mahalla.beast.domain.repository.PushRepository
 import uz.mahalla.beast.domain.usecase.GetCachedContextUseCase
 import uz.mahalla.beast.domain.usecase.GetMyContextUseCase
 import uz.mahalla.beast.domain.usecase.ObserveAuthStateUseCase
-import javax.inject.Inject
 
 enum class AccountState { UNKNOWN, CHECKING, ONBOARDING, READY }
 
@@ -45,9 +44,6 @@ class MainViewModel @Inject constructor(
 
     val sessionState: StateFlow<AuthSessionState> = observeAuthState()
         .stateIn(viewModelScope, SharingStarted.Eagerly, AuthSessionState.Loading)
-
-    val themeMode: StateFlow<ThemeMode> = preferences.themeMode
-        .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.SYSTEM)
 
     val language: Flow<Language> = preferences.language.distinctUntilChanged()
 

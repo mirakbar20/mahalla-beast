@@ -429,6 +429,7 @@ fun RankingEntryDto.toDomain(): RankingEntry = RankingEntry(
     subtitle = subtitle,
     score = score,
     level = level,
+    avatarUrl = avatarUrl,
 )
 
 fun RankingBoardDto.toDomain(): RankingBoard = RankingBoard(

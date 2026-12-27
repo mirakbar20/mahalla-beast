@@ -13,13 +13,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,10 +28,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.R as CommonR
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
@@ -139,16 +136,14 @@ private fun StepBar(step: OnboardingStep, onBack: () -> Unit) {
     ) {
         if (step != OnboardingStep.LANGUAGE) {
             MBIconCircleButton(
-                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                icon = MBIcon.BACK,
                 contentDescription = stringResource(CommonR.string.core_back),
                 onClick = onBack,
-                modifier = Modifier.offset(x = -MBSpacing.sm),
             )
         }
         MBProgressBar(
             progress = number.toFloat() / total,
             modifier = Modifier.weight(1f).semantics { contentDescription = counter },
-            height = 16.dp,
         )
     }
 }

@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -18,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.userMessage
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBCardRow
 import uz.mahalla.beast.core.designsystem.components.MBEmptyState
@@ -70,7 +69,7 @@ internal fun EventsContent(state: EventsUiState, actions: EventsActions) {
             onBack = actions.back,
         ) {
             MBIconCircleButton(
-                icon = Icons.Rounded.Refresh,
+                icon = MBIcon.REFRESH,
                 contentDescription = stringResource(R.string.events_refresh),
                 onClick = actions.refresh,
             )

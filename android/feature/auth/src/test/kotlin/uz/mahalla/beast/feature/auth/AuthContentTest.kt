@@ -51,7 +51,7 @@ class AuthContentTest : ScreenTest() {
 
     @Test
     fun `without a server nobody can start`() {
-        show("welcome-off", dark = true) { Welcome(AuthFormState()) }
+        show("welcome-off") { Welcome(AuthFormState()) }
         compose.onNodeWithText("Создать аккаунт").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Продолжить с Google").assertDoesNotExist()
     }
@@ -81,7 +81,7 @@ class AuthContentTest : ScreenTest() {
     @Test
     fun `sign up asks for the password twice`() {
         val actions = SignUpActions({ }, { }, { }, { }, { done += "sign up" }, { done += "in" })
-        show("signup", dark = true) { SignUpContent(ready.copy(email = "malika@example.com"), actions) }
+        show("signup") { SignUpContent(ready.copy(email = "malika@example.com"), actions) }
         compose.onNodeWithText("Повторите пароль").assertIsDisplayed()
         compose.onNodeWithText("Создать аккаунт").performClick()
         assertEquals(listOf("sign up"), done)

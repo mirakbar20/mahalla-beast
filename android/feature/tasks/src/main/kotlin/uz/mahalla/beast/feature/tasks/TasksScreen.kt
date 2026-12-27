@@ -9,15 +9,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +30,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import uz.mahalla.beast.core.common.userMessage
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.components.MBCardRow
 import uz.mahalla.beast.core.designsystem.components.MBChip
 import uz.mahalla.beast.core.designsystem.components.MBEmptyState
@@ -45,7 +44,7 @@ import uz.mahalla.beast.core.designsystem.theme.MBReadablePane
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.ui.RefreshOnReturn
-import uz.mahalla.beast.core.ui.picture
+import uz.mahalla.beast.core.ui.icon
 import uz.mahalla.beast.domain.model.Task
 import uz.mahalla.beast.domain.model.TaskCategory
 import uz.mahalla.beast.domain.model.VerificationType
@@ -132,7 +131,7 @@ internal fun TasksContent(state: TasksUiState, actions: TasksActions) {
                 item(key = "title") {
                     MBScreenTitle(stringResource(R.string.tasks_title), Modifier.padding(horizontal = side)) {
                         MBIconCircleButton(
-                            icon = Icons.Rounded.Refresh,
+                            icon = MBIcon.REFRESH,
                             contentDescription = stringResource(R.string.tasks_refresh),
                             onClick = actions.refresh,
                         )
@@ -197,7 +196,7 @@ private fun CategoryChips(selected: TaskCategory?, onSelect: (TaskCategory?) -> 
                 text = stringResource(category.label),
                 selected = category == selected,
                 onClick = { onSelect(category) },
-                picture = category.picture,
+                icon = category.icon,
             )
         }
     }

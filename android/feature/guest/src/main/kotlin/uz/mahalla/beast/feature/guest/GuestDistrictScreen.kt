@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,17 +25,17 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.BeastArt
-import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.art.MBSceneLayout
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
-import uz.mahalla.beast.core.designsystem.components.MBLevelBadge
+import uz.mahalla.beast.core.designsystem.components.MBIconRow
+import uz.mahalla.beast.core.designsystem.components.MBLevelRing
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
 import uz.mahalla.beast.core.designsystem.components.MBPanel
-import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.components.MBSectionHeader
 import uz.mahalla.beast.core.designsystem.components.MBStat
@@ -106,8 +104,9 @@ internal fun GuestContent(state: GuestDistrictUiState, actions: GuestActions) {
 private fun GuestDistrictContent(guest: GuestDistrict, state: GuestDistrictUiState, actions: GuestActions) {
     val language = state.language
     MBSceneLayout(
-        height = 380.dp,
-        beastSize = 290.dp,
+        header = 60.dp,
+        beastSize = 340.dp,
+        visibleDetails = 170.dp,
         scene = { size -> GuestScene(guest, language, actions, size) },
         details = {
             GuestMessages(state, actions.dismissMessages)
@@ -116,16 +115,16 @@ private fun GuestDistrictContent(guest: GuestDistrict, state: GuestDistrictUiSta
             guest.district.description.forLanguage(language).takeIf { it.isNotBlank() }?.let { MBCaption(it) }
             MBStatRow(
                 listOf(
-                    MBStat(MBIllustration.HOUSE, (guest.district.membersCount ?: 0).toString(), stringResource(R.string.guest_stat_members)),
-                    MBStat(MBIllustration.TROPHY, guest.district.level.toString(), stringResource(R.string.guest_stat_level)),
-                    MBStat(MBIllustration.STAR, guest.district.totalXp.toString(), stringResource(R.string.guest_stat_xp)),
+                    MBStat(stringResource(R.string.guest_stat_members), (guest.district.membersCount ?: 0).toString()),
+                    MBStat(stringResource(R.string.guest_stat_level), guest.district.level.toString()),
+                    MBStat(stringResource(R.string.guest_stat_xp), guest.district.totalXp.toString()),
                 ),
             )
 
             MBSectionHeader(title = stringResource(R.string.guest_events_title))
             if (guest.guestEvents.isEmpty()) {
                 MBPanel(modifier = Modifier.fillMaxWidth()) {
-                    MBPictureRow(MBIllustration.CALENDAR) { MBCaption(stringResource(R.string.guest_events_empty)) }
+                    MBIconRow(MBIcon.CALENDAR) { MBCaption(stringResource(R.string.guest_events_empty)) }
                 }
             }
             guest.guestEvents.forEach { event ->
@@ -168,10 +167,10 @@ private fun BoxScope.GuestScene(guest: GuestDistrict, language: Language, action
             .joinToString(", ") { it.forLanguage(language) }
             .ifBlank { null },
         onBack = actions.back,
-        color = MBTheme.extended.scenery.onSky,
+        subtitleColor = MBTheme.extended.stage.soft,
     ) {
         MBIconCircleButton(
-            icon = Icons.Rounded.Refresh,
+            icon = MBIcon.REFRESH,
             contentDescription = stringResource(R.string.guest_refresh),
             onClick = actions.refresh,
         )
@@ -189,13 +188,12 @@ private fun GuestMessages(state: GuestDistrictUiState, onDismiss: () -> Unit) {
 
 @Composable
 private fun BeastOrEgg(guest: GuestDistrict, language: Language) {
-    val gold = listOf(MBTheme.extended.gold)
     val beast = guest.beast
     if (beast == null) {
         val egg = guest.egg
         Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
             MBSectionHeader(title = stringResource(R.string.guest_egg_title))
-            MBProgressBar(progress = egg?.fraction ?: 0f, height = 16.dp, colors = gold)
+            MBProgressBar(progress = egg?.fraction ?: 0f)
             MBCaption(stringResource(R.string.guest_egg_progress, egg?.progress ?: 0, egg?.threshold ?: guest.district.eggThreshold))
         }
         return
@@ -203,14 +201,13 @@ private fun BeastOrEgg(guest: GuestDistrict, language: Language) {
     val levelLabel = stringResource(R.string.guest_beast_level, beast.level)
     val progress = beast.levelProgress
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-        MBLevelBadge(beast.level, Modifier.clearAndSetSemantics { contentDescription = levelLabel })
+        MBLevelRing(beast.level, progress.fraction, Modifier.clearAndSetSemantics { contentDescription = levelLabel })
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MBSpacing.xxs)) {
             MBSectionHeader(
                 title = beast.name
                     .ifBlank { beast.species?.names?.forLanguage(language).orEmpty() }
                     .ifBlank { stringResource(R.string.guest_beast_fallback) },
             )
-            MBProgressBar(progress = progress.fraction, height = 16.dp, colors = gold)
             MBCaption(stringResource(R.string.guest_beast_xp, progress.xpIntoLevel, progress.xpForNextLevel, beast.level + 1))
         }
     }

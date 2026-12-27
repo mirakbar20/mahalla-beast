@@ -3,6 +3,7 @@ package uz.mahalla.beast.feature.profile
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -33,9 +34,16 @@ class ProfileContentTest : ScreenTest() {
         retry = { done += "retry" },
         dismissError = { done += "dismiss" },
         logout = { done += "logout" },
+        edit = { done += "edit" },
+        editor = EditorActions(
+            name = { done += "name $it" },
+            username = { done += "username $it" },
+            avatar = { done += it },
+            save = { done += "save" },
+            close = { done += "close" },
+        ),
         settings = SettingsActions(
             language = { done += it.name },
-            theme = { done += it.name },
             graphics = { done += it.name },
             profilePublic = { done += "public $it" },
             notifications = { done += "notifications $it" },
@@ -72,16 +80,15 @@ class ProfileContentTest : ScreenTest() {
         compose.onNodeWithText("Малика Каримова").assertIsDisplayed()
         compose.onNodeWithText("Русский").assertIsSelected()
         compose.onNodeWithText("O‘zbekcha").performClick()
-        compose.onNodeWithText("Тёмная").performClick()
         compose.onNodeWithText("Публичный профиль").assertIsOn().performClick()
         compose.onNodeWithText("Новости махалли").performClick()
         compose.onNodeWithText("Выйти из аккаунта").performClick()
-        assertEquals(listOf("UZ", "DARK", "public false", "district false", "logout"), done)
+        assertEquals(listOf("UZ", "public false", "district false", "logout"), done)
     }
 
     @Test
     fun `a refused change is explained above the page`() {
-        show(state.copy(error = AppError(AppErrorKey.NETWORK)), "error", dark = true)
+        show(state.copy(error = AppError(AppErrorKey.NETWORK)), "error")
         compose.onNodeWithText("Скрыть").performClick()
         assertEquals(listOf("dismiss"), done)
     }
@@ -107,6 +114,32 @@ class ProfileContentTest : ScreenTest() {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "ru-w390dp-h1000dp-xhdpi")
+    fun `a person chooses a face and saves`() {
+        show(state.copy(editor = editor), "edit")
+        compose.onNodeWithContentDescription("Аватар 7").assertIsSelected()
+        compose.onNodeWithContentDescription("Аватар 2").performClick()
+        compose.onNodeWithText("Сохранить").performClick()
+        compose.onNodeWithContentDescription("Назад").performClick()
+        assertEquals(listOf("beast:zumrad", "save", "close"), done)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "uz-w320dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun `a taken nickname is explained on a narrow phone`() {
+        show(state.copy(editor = editor.copy(usernameError = R.string.profile_edit_error_username_taken)), "edit-narrow")
+        compose.onNodeWithText("Bu nik allaqachon band").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Saqlash").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w1280dp-h800dp-land-hdpi")
+    fun `editing on a tablet`() {
+        show(state.copy(editor = editor), "edit-tablet")
+        compose.onNodeWithText("Сохранить").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun `days without tasks are part of the chart`() {
         val today = LocalDate.of(2026, 12, 26)
         val days = lastDays(listOf(ActivityDay("2026-12-24", 40, 1), ActivityDay("2026-11-01", 90, 2)), today, count = 3)
@@ -114,10 +147,12 @@ class ProfileContentTest : ScreenTest() {
         assertEquals(today, days.last().date)
     }
 
-    private fun show(state: ProfileUiState, name: String, dark: Boolean = false) =
-        show("profile-$name", dark) { ProfileContent(state, actions) }
+    private fun show(state: ProfileUiState, name: String) =
+        show("profile-$name") { ProfileContent(state, actions) }
 
     private fun text(value: String) = LocalizedText(ru = value)
+
+    private val editor = ProfileEditor(name = "Малика Каримова", username = "malika", avatar = "beast:irbis")
 
     private val state = ProfileUiState(
         loading = false,

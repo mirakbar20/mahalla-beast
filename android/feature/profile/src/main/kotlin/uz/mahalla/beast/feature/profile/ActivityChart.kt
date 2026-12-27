@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,14 +16,15 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBCounter
+import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBPanel
-import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
+import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.ui.formatDay
 import uz.mahalla.beast.domain.model.ActivityDay
 import uz.mahalla.beast.domain.model.Language
@@ -44,13 +44,13 @@ internal fun lastDays(activity: List<ActivityDay>, today: LocalDate, count: Int 
 internal fun ActivityChart(activity: List<ActivityDay>, language: Language, today: LocalDate = LocalDate.now(ZoneOffset.UTC)) {
     if (activity.isEmpty()) {
         MBPanel(modifier = Modifier.fillMaxWidth()) {
-            MBPictureRow(MBIllustration.LIGHTNING) { MBCaption(stringResource(R.string.profile_activity_empty)) }
+            MBIconRow(MBIcon.LIGHTNING) { MBCaption(stringResource(R.string.profile_activity_empty)) }
         }
         return
     }
     val days = lastDays(activity, today)
     val best = days.maxOf { it.xp }
-    val colors = MaterialTheme.colorScheme
+    val extended = MBTheme.extended
     MBPanel(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
             Column {
@@ -68,7 +68,7 @@ internal fun ActivityChart(activity: List<ActivityDay>, language: Language, toda
                         Modifier
                             .weight(1f)
                             .height(height.coerceAtLeast(MBSpacing.xs))
-                            .background(if (day.xp > 0) colors.primary else colors.outlineVariant, MBShape.tag),
+                            .background(if (day.xp > 0) extended.accent else extended.glassStrong, MBShape.tag),
                     )
                 }
             }

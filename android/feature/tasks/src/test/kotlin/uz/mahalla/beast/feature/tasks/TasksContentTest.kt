@@ -68,7 +68,7 @@ class TasksContentTest : ScreenTest() {
 
     @Test
     fun `only one task is sent at a time`() {
-        show(TasksUiState(loading = false, tasks = tasks(), submittingTaskId = "walk"), "sending", dark = true)
+        show(TasksUiState(loading = false, tasks = tasks(), submittingTaskId = "walk"), "sending")
         compose.onNodeWithText("Выполнить").performClick()
         assertEquals(emptyList<String>(), done)
     }
@@ -112,8 +112,8 @@ class TasksContentTest : ScreenTest() {
         compose.onNodeWithText("Прочитать главу").assertIsDisplayed()
     }
 
-    private fun show(state: TasksUiState, name: String, dark: Boolean = false) =
-        show("tasks-$name", dark) { TasksContent(state, actions) }
+    private fun show(state: TasksUiState, name: String) =
+        show("tasks-$name") { TasksContent(state, actions) }
 
     private fun tasks() = listOf(
         task("walk", "Пройти 6 000 шагов", TaskCategory.PHYSICAL, TaskScope.DAILY, VerificationType.HEALTH_CONNECT),
