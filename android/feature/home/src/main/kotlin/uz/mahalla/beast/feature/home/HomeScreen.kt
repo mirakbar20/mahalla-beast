@@ -136,11 +136,11 @@ private fun HomeDetails(state: HomeUiState, dashboard: HomeDashboard, actions: H
         MBPrimaryButton(text = stringResource(R.string.home_help_button), onClick = actions.openTasks)
         GoalCard(dashboard.currentGoal, dashboard.tasksAvailableCount, language)
     } else {
-        EggProgress(dashboard)
+        val gathered = dashboard.egg?.fraction ?: 0f
         if (voting != null) {
-            VotingCard(voting.endsAt, language, onVote = actions.openBeast)
+            VotingCard(gathered, voting.endsAt, language, onVote = actions.openBeast)
         } else {
-            InviteCard(onInvite = { context.shareText(inviteText) })
+            InviteCard(gathered, onInvite = { context.shareText(inviteText) })
         }
     }
 

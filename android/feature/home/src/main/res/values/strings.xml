@@ -13,8 +13,6 @@
     <string name="home_mood_happy">%1$s рад</string>
     <string name="home_mood_excited">%1$s в восторге</string>
     <string name="home_mood_proud">%1$s гордится</string>
-    <string name="home_egg_title">Скоро вылупится</string>
-    <string name="home_egg_progress">Собралось %1$d из %2$d соседей</string>
     <string name="home_voting_title">Выберите, кто вылупится</string>
     <string name="home_voting_ends">Голосование до %1$s</string>
     <string name="home_vote_button">Голосовать</string>
@@ -60,4 +58,5 @@
         <item quantity="many">%1$d заданий ждут отправки.</item>
         <item quantity="other">%1$d задания ждут отправки.</item>
     </plurals>
+    <string name="home_egg_title">Скоро вылупится</string>
 </resources>

@@ -13,8 +13,6 @@
     <string name="home_mood_happy">%1$s xursand</string>
     <string name="home_mood_excited">%1$s hayajonda</string>
     <string name="home_mood_proud">%1$s faxrlanmoqda</string>
-    <string name="home_egg_title">Tez orada tug‘iladi</string>
-    <string name="home_egg_progress">%2$d qo‘shnidan %1$d nafari yig‘ildi</string>
     <string name="home_voting_title">Kim tug‘ilishini tanlang</string>
     <string name="home_voting_ends">Ovoz berish tugashi: %1$s</string>
     <string name="home_vote_button">Ovoz berish</string>
@@ -48,4 +46,5 @@
     <plurals name="home_pending">
         <item quantity="other">%1$d ta vazifa yuborilishini kutmoqda.</item>
     </plurals>
+    <string name="home_egg_title">Tez orada tug‘iladi</string>
 </resources>

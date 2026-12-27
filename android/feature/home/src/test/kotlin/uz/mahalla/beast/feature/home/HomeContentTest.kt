@@ -96,7 +96,7 @@ class HomeContentTest : ScreenTest() {
     @Test
     fun `egg home invites neighbours`() {
         show(HomeUiState(loading = false, dashboard = egg()), "egg")
-        compose.onNodeWithText("Собралось 31 из 50 соседей").assertIsDisplayed()
+        compose.onNodeWithText("31/50").assertIsDisplayed()
         compose.onNodeWithText("Пригласить").assertIsDisplayed()
     }
 

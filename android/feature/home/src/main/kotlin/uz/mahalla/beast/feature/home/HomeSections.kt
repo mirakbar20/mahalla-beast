@@ -81,46 +81,39 @@ internal fun TodayCards(beast: Beast, dashboard: HomeDashboard, language: Langua
 }
 
 @Composable
-internal fun EggProgress(dashboard: HomeDashboard) {
-    val joined = dashboard.egg?.progress ?: dashboard.membersCount
-    val needed = dashboard.egg?.threshold ?: dashboard.district.eggThreshold
-    MBPanel(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-            MBCardTitle(stringResource(R.string.home_egg_title))
-            MBProgressBar(progress = dashboard.egg?.fraction ?: 0f)
-            MBCaption(stringResource(R.string.home_egg_progress, joined, needed))
-        }
-    }
-}
-
-@Composable
-internal fun VotingCard(endsAt: Instant?, language: Language, onVote: () -> Unit) {
+internal fun VotingCard(progress: Float, endsAt: Instant?, language: Language, onVote: () -> Unit) {
     ActionCard(
         icon = MBIcon.VOTE,
         title = stringResource(R.string.home_voting_title),
         text = endsAt?.let { stringResource(R.string.home_voting_ends, formatDateTime(it, language)) },
         button = stringResource(R.string.home_vote_button),
+        progress = progress,
         onClick = onVote,
     )
 }
 
 @Composable
-internal fun InviteCard(onInvite: () -> Unit) {
+internal fun InviteCard(progress: Float, onInvite: () -> Unit) {
     ActionCard(
         icon = MBIcon.INVITE,
         title = stringResource(R.string.home_invite_title),
         text = stringResource(R.string.home_invite_message),
         button = stringResource(R.string.home_invite_button),
+        progress = progress,
         onClick = onInvite,
     )
 }
 
+/** What brings the beast closer, with the bar for the number above the egg. */
 @Composable
-private fun ActionCard(icon: MBIcon, title: String, text: String?, button: String, onClick: () -> Unit) {
+private fun ActionCard(icon: MBIcon, title: String, text: String?, button: String, progress: Float, onClick: () -> Unit) {
     MBPanel(modifier = Modifier.fillMaxWidth()) {
-        MBIconRow(icon) {
-            MBCardTitle(title)
-            if (!text.isNullOrBlank()) MBCaption(text)
+        Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
+            MBIconRow(icon) {
+                MBCardTitle(title)
+                if (!text.isNullOrBlank()) MBCaption(text)
+            }
+            MBProgressBar(progress = progress)
         }
     }
     MBPrimaryButton(text = button, onClick = onClick)

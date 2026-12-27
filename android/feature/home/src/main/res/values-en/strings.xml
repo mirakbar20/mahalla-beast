@@ -13,8 +13,6 @@
     <string name="home_mood_happy">%1$s is happy</string>
     <string name="home_mood_excited">%1$s is excited</string>
     <string name="home_mood_proud">%1$s is proud</string>
-    <string name="home_egg_title">Hatching soon</string>
-    <string name="home_egg_progress">%1$d of %2$d neighbours are here</string>
     <string name="home_voting_title">Choose who hatches</string>
     <string name="home_voting_ends">Voting ends %1$s</string>
     <string name="home_vote_button">Vote</string>
@@ -52,4 +50,5 @@
         <item quantity="one">%1$d task is waiting to be sent.</item>
         <item quantity="other">%1$d tasks are waiting to be sent.</item>
     </plurals>
+    <string name="home_egg_title">Hatching soon</string>
 </resources>
