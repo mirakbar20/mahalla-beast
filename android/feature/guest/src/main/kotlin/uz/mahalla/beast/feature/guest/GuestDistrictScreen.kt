@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,17 +44,25 @@ import uz.mahalla.beast.core.designsystem.components.MBStatRow
 import uz.mahalla.beast.core.designsystem.components.MBTopBar
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
+import uz.mahalla.beast.core.report.ReportSheet
+import uz.mahalla.beast.core.report.ReportViewModel
 import uz.mahalla.beast.core.ui.AchievementList
 import uz.mahalla.beast.core.ui.DiaryList
 import uz.mahalla.beast.core.ui.EggArtSpec
 import uz.mahalla.beast.core.ui.EventCard
 import uz.mahalla.beast.core.ui.toArtSpec
+import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.EventItem
 import uz.mahalla.beast.domain.model.GuestDistrict
 import uz.mahalla.beast.domain.model.Language
+import uz.mahalla.beast.domain.model.ReportTarget
 
 @Composable
-fun GuestDistrictScreen(onBack: () -> Unit, viewModel: GuestDistrictViewModel = hiltViewModel()) {
+fun GuestDistrictScreen(
+    onBack: () -> Unit,
+    viewModel: GuestDistrictViewModel = hiltViewModel(),
+    reports: ReportViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     GuestContent(
         state = state,
@@ -64,8 +73,12 @@ fun GuestDistrictScreen(onBack: () -> Unit, viewModel: GuestDistrictViewModel = 
             refresh = viewModel::refresh,
             retry = viewModel::load,
             dismissMessages = viewModel::dismissMessages,
+            report = { district ->
+                reports.open(ReportTarget(ReportTarget.Kind.DISTRICT, district.id, district.names.forLanguage(state.language)))
+            },
         ),
     )
+    ReportSheet(reports)
 }
 
 internal class GuestActions(
@@ -75,6 +88,7 @@ internal class GuestActions(
     val refresh: () -> Unit,
     val retry: () -> Unit,
     val dismissMessages: () -> Unit,
+    val report: (District) -> Unit,
 )
 
 @Composable
@@ -169,6 +183,12 @@ private fun BoxScope.GuestScene(guest: GuestDistrict, language: Language, action
         onBack = actions.back,
         subtitleColor = MBTheme.extended.stage.soft,
     ) {
+        MBIconCircleButton(
+            icon = MBIcon.FLAG,
+            contentDescription = stringResource(R.string.guest_report),
+            onClick = { actions.report(guest.district) },
+            modifier = Modifier.padding(end = MBSpacing.xs),
+        )
         MBIconCircleButton(
             icon = MBIcon.REFRESH,
             contentDescription = stringResource(R.string.guest_refresh),

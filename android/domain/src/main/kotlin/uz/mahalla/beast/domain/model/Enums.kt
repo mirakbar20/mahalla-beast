@@ -178,6 +178,35 @@ enum class RankingPeriod(val wire: String, val titleKey: String) {
     }
 }
 
+/** What the places are given for. */
+enum class RankingMetric(val wire: String) {
+    XP("xp"),
+
+    /** Days on which something was done. */
+    ACTIVITY("activity"),
+    TASKS("tasks"),
+}
+
+enum class League {
+    BRONZE, SILVER, GOLD, PLATINUM, DIAMOND;
+
+    /** The server counts leagues from one. */
+    val number: Int get() = ordinal + 1
+
+    companion object {
+        fun fromNumber(number: Int): League = entries[(number - 1).coerceIn(entries.indices)]
+    }
+}
+
+/** Where a mahalla goes when the week is over. */
+enum class LeagueMove {
+    UP, STAY, DOWN;
+
+    companion object {
+        fun fromWire(value: String?): LeagueMove = entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: STAY
+    }
+}
+
 enum class TaskPeriodStatus {
     AVAILABLE,
     PENDING_REVIEW,

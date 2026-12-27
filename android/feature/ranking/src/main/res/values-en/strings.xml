@@ -21,4 +21,48 @@
         <item quantity="one">%1$d member</item>
         <item quantity="other">%1$d members</item>
     </plurals>
+    <string name="ranking_scope_league">League</string>
+    <string name="ranking_metric_xp">Experience</string>
+    <string name="ranking_metric_activity">Activity</string>
+    <string name="ranking_metric_tasks">Tasks</string>
+    <string name="ranking_league_bronze">Bronze</string>
+    <string name="ranking_league_silver">Silver</string>
+    <string name="ranking_league_gold">Gold</string>
+    <string name="ranking_league_platinum">Platinum</string>
+    <string name="ranking_league_diamond">Diamond</string>
+    <string name="ranking_league_bronze_full">Bronze league</string>
+    <string name="ranking_league_silver_full">Silver league</string>
+    <string name="ranking_league_gold_full">Gold league</string>
+    <string name="ranking_league_platinum_full">Platinum league</string>
+    <string name="ranking_league_diamond_full">Diamond league</string>
+    <string name="ranking_league_mine">Your mahalla plays here</string>
+    <string name="ranking_league_up">Moving up</string>
+    <string name="ranking_league_stay">Staying</string>
+    <string name="ranking_league_down">May move down</string>
+    <string name="ranking_league_last_up">Last week: place %1$d of %2$d. Your mahalla moved up.</string>
+    <string name="ranking_league_last_stay">Last week: place %1$d of %2$d.</string>
+    <string name="ranking_league_last_down">Last week: place %1$d of %2$d. A new week is a new chance.</string>
+    <string name="ranking_league_empty">There is nobody in this league yet.</string>
+    <string name="ranking_league_rules">A week starts on Monday. The best fifth of the mahallas moves up, the last fifth moves down.</string>
+    <plurals name="ranking_score_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="ranking_score_tasks">
+        <item quantity="one">%1$d task</item>
+        <item quantity="other">%1$d tasks</item>
+    </plurals>
+    <plurals name="ranking_league_size">
+        <item quantity="one">%1$d mahalla</item>
+        <item quantity="other">%1$d mahallas</item>
+    </plurals>
+    <plurals name="ranking_league_days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <plurals name="ranking_league_hours_left">
+        <item quantity="one">%1$d hour left</item>
+        <item quantity="other">%1$d hours left</item>
+    </plurals>
+    <string name="ranking_report_hint">Tap a neighbour whose name is offensive or who plays unfairly.</string>
 </resources>

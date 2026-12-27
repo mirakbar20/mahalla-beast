@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
           android: {
             priority: "HIGH",
             notification: {
-              channel_id: row.kind === "task" ? "tasks" : "district_events",
+              channel_id: row.kind.startsWith("task") ? "tasks" : "district_events",
             },
           },
         },

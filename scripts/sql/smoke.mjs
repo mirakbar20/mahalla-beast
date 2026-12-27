@@ -20,6 +20,9 @@ const files = [
   "migrations/20261227000300_places_of_uzbekistan.sql",
   "migrations/20261227000400_say_mahalla.sql",
   "migrations/20261228000100_ranking_avatars.sql",
+  "migrations/20261228000200_leagues.sql",
+  "migrations/20261228000300_announcements.sql",
+  "migrations/20261228000400_admin_tools.sql",
   "seed.sql",
 ];
 const db = new PGlite();
@@ -336,6 +339,119 @@ r = await asGuest(`select search_districts('qoshtepa') as j`);
 check(r.rows?.[0].j.some((d) => d.names.uz === "Qo‘shtepa"), "search does not need the apostrophe");
 r = await asGuest(`select get_rankings('districts', 'all_time', 100, 0, null) as j`);
 check(r.rows?.[0].j.total === 2, "only mahallas with residents are ranked");
+
+// --- Rankings by activity and tasks, leagues -----------------------------------
+await db.exec(`select set_config('request.jwt.claim.sub', '${USER_ID}', false);`);
+r = await db.query(`select get_rankings('users', 'weekly', 100, 0, '${DISTRICT_ID}', 'tasks') as j`);
+check(r.rows[0].j.metric === "tasks" && r.rows[0].j.my_entry.score === 4, "ranking by tasks counts the approved ones");
+r = await db.query(`select get_rankings('users', 'all_time', 100, 0, '${DISTRICT_ID}', 'activity') as j`);
+check(r.rows[0].j.my_entry.score === 1, "ranking by activity counts days");
+r = await db.query(`select get_rankings('districts', 'all_time', 100, 0, null, 'tasks') as j`);
+check(r.rows[0].j.entries[0].id === DISTRICT_ID && r.rows[0].j.entries[0].score === 4, "a mahalla ranking by tasks");
+r = await db.query(`select get_rankings(p_scope => 'districts', p_period => 'weekly', p_limit => 50, p_offset => 0) as j`);
+check(r.rows[0].j.metric === "xp", "an older app still gets the ranking by experience");
+
+r = await db.query(`select get_league() as j`);
+const league = r.rows[0].j;
+check(league.league === 1 && league.my_league === 1 && league.my_entry.id === DISTRICT_ID, "everyone starts in the first league");
+check(league.total === 2 && league.entries.every((e) => e.zone !== "up"), "two mahallas are too few to move up");
+check(league.last_week === null, "no results before the first week is over");
+
+// Ten more mahallas played last week; the calendar is moved by pretending that the last closed week is two weeks ago.
+await db.exec(`
+  insert into districts (id, city_id, slug, names, total_xp)
+  select gen_random_uuid(), (select city_id from districts where id = '${DISTRICT_ID}'), 'league-' || i, jsonb_build_object('ru', 'Лига ' || i), 10 from generate_series(1, 10) i;
+  insert into district_daily_stats (district_id, stat_date, xp_gained)
+  select id, date_trunc('week', now() at time zone 'utc')::date - 5, 100 * substr(slug, 8)::int from districts where slug like 'league-%';
+  insert into district_daily_stats (district_id, stat_date, xp_gained)
+  values ('${DISTRICT_ID}', date_trunc('week', now() at time zone 'utc')::date - 7, 5000)
+  on conflict (district_id, stat_date) do update set xp_gained = 5000;
+  update league_weeks set week_start = week_start - 7;
+`);
+r = await db.query(`select get_league() as j`);
+const next = r.rows[0].j;
+check(next.league === 2 && next.last_week.outcome === "up" && next.last_week.place === 1 && next.last_week.participants === 12, "the best of the week moves up: " + JSON.stringify(next.last_week));
+r = await db.query(`select count(*)::int as n from district_leagues where league = 2`);
+check(r.rows[0].n === 2, "a fifth of twelve is two");
+r = await db.query(`select body ->> 'ru' as t from notifications where kind = 'league_result' and user_id = '${USER_ID}'`);
+check(r.rows.length === 1 && /Серебряная/.test(r.rows[0].t), "residents hear about the new league");
+await db.query(`select get_league() as j`);
+r = await db.query(`select (select count(*)::int from league_weeks) as weeks, (select count(*)::int from notifications where kind = 'league_result' and user_id = '${USER_ID}') as told`);
+check(r.rows[0].weeks === 2 && r.rows[0].told === 1, "a week is closed once");
+
+// Seven sit in the second league; the last of them did nothing.
+await db.exec(`
+  insert into district_leagues (district_id, league) select id, 2 from districts where slug in ('league-1','league-2','league-3','league-4','league-5')
+  on conflict (district_id) do update set league = 2;
+  delete from league_weeks where week_start = date_trunc('week', now() at time zone 'utc')::date - 7;
+`);
+await db.query(`select get_league() as j`);
+r = await db.query(`select d.slug, r.outcome, r.participants from league_results r join districts d on d.id = r.district_id where r.league = 2 order by r.place`);
+check(r.rows.length === 7 && r.rows[0].outcome === "up" && r.rows[6].outcome === "down" && r.rows.filter((x) => x.outcome !== "stay").length === 2, "one goes up and one goes down of seven");
+r = await db.query(`select get_league(5) as j`);
+check(r.rows[0].j.league === 5 && r.rows[0].j.total === 0, "other leagues can be looked at");
+r = await asGuest(`select * from district_leagues`);
+check(/permission denied/.test(r.error ?? ""), "league tables are closed to clients");
+r = await asGuest(`select _close_league_weeks()`);
+check(/permission denied/.test(r.error ?? ""), "clients cannot close a week themselves");
+await db.exec(`delete from league_weeks; delete from district_leagues; delete from notifications where kind = 'league_result'; delete from districts where slug like 'league-%'`);
+
+// --- Announcements --------------------------------------------------------------
+const NOON = "2030-05-06T07:00:00Z"; // 12:00 in Tashkent
+const announce = async (at) => (await db.query(`select _announce_news('${at}') as j`)).rows[0].j;
+await db.exec(`update events set ends_at = '2031-01-01', announced_at = now(); update tasks set ends_at = null, announced_at = now()`);
+let news = await announce(NOON);
+check(news.tasks === 0 && news.events === 0 && news.notifications === 0, "old tasks and events are not news");
+await db.exec(`update tasks set announced_at = null where id in (select id from tasks where scope = 'daily' and is_active order by code limit 3)`);
+await db.exec(`update events set announced_at = null, starts_at = '2030-05-01' where code = 'weekly_competition'`);
+await db.exec(`update user_settings set notifications = notifications || '{"tasks": false}' where user_id = '${GUEST_ID}'`);
+news = await announce("2030-05-06T20:00:00Z");
+check(news.notifications === 0, "nobody is woken up at one in the morning");
+news = await announce(NOON);
+check(news.tasks === 3 && news.events === 1 && news.notifications === 3, "three tasks in one message, one event: " + JSON.stringify(news));
+r = await db.query(`select user_id, body ->> 'ru' as t from notifications where kind = 'task_new'`);
+check(r.rows.length === 1 && r.rows[0].user_id === USER_ID && / и ещё 2$/.test(r.rows[0].t), "who switched tasks off is not told about them");
+news = await announce(NOON);
+check(news.notifications === 0, "the same news is not told twice");
+r = await asGuest(`select _announce_news()`);
+check(/permission denied/.test(r.error ?? ""), "clients cannot send announcements");
+
+// --- Admin tools ----------------------------------------------------------------
+const asAdmin = (sql) => asClient("authenticated", USER_ID, sql);
+r = await asAdmin(`select admin_upsert_achievement(p_code => 'three_tasks', p_title => '{"ru":"Три дела"}', p_condition => '{"type":"tasks","value":1}') as j`);
+check(r.rows?.[0].j.code === "three_tasks", "an achievement is added: " + (r.error ?? ""));
+r = await asAdmin(`select admin_upsert_achievement(p_code => 'broken', p_title => '{"ru":"?"}', p_condition => '{"type":"moon"}')`);
+check(/achievements_condition_check/.test(r.error ?? ""), "an achievement that can never be reached is refused");
+await db.exec(`select _check_district_achievements(d.id) from districts d where exists (select 1 from district_daily_stats s where s.district_id = d.id and s.approved_tasks > 0)`);
+r = await db.query(`select count(*)::int as n from district_achievements da join achievements a on a.id = da.achievement_id where a.code = 'three_tasks'`);
+check(r.rows[0].n >= 1, "a new achievement is unlocked by its own condition");
+
+const gift = (await db.query(`select id from catalog_items where id not in (select item_id from user_inventory where user_id = '${GUEST_ID}') order by code limit 1`)).rows[0].id;
+const gifted = (await db.query(`select id from tasks order by code limit 1`)).rows[0].id;
+r = await asGuest(`select admin_set_task_gifts('${gifted}', array['${gift}']::uuid[])`);
+check(/forbidden/.test(r.error ?? ""), "residents cannot set gifts");
+r = await asAdmin(`select admin_set_task_gifts('${gifted}', array['${gift}','${gift}']::uuid[]) as j`);
+check(r.rows?.[0].j.items.length === 1, "one gift is one gift: " + (r.error ?? ""));
+r = await asAdmin(`select admin_set_task_gifts('${gifted}', array['${gifted}']::uuid[])`);
+check(/item not found/.test(r.error ?? ""), "a gift has to be a thing from the shop");
+const giftDistrict = (await db.query(`select id from districts order by created_at limit 1`)).rows[0].id;
+r = await db.query(`insert into task_submissions (user_id, district_id, task_id) values ('${GUEST_ID}', '${giftDistrict}', '${gifted}') returning id`);
+await db.query(`select _apply_task_rewards('${r.rows[0].id}')`);
+r = await db.query(`select (select count(*)::int from user_inventory where user_id = '${GUEST_ID}' and item_id = '${gift}' and source = 'task_reward') as had,
+  (select count(*)::int from notifications where user_id = '${GUEST_ID}' and kind = 'gift') as told`);
+check(r.rows[0].had === 1 && r.rows[0].told === 1, "the gift is in the inventory and the resident is told");
+await asAdmin(`select admin_set_task_gifts('${gifted}', '{}')`);
+
+await db.exec(`delete from task_submissions where user_id = '${GUEST_ID}'; delete from moderation_reports`);
+r = await asAdmin(`select admin_suspicious_activity() as j`);
+check(r.rows?.[0].j.every((p) => p.user_id !== GUEST_ID), "a quiet resident is not suspicious " + (r.error ?? ""));
+await db.exec(`insert into task_submissions (user_id, district_id, task_id, status, created_at)
+  select '${GUEST_ID}', '${giftDistrict}', '${gifted}', case when n > 3 then 'rejected' else 'approved' end, now() - n * interval '10 seconds' from generate_series(1, 6) n`);
+r = await asAdmin(`select admin_suspicious_activity() as j`);
+const suspect = r.rows?.[0].j.find((p) => p.user_id === GUEST_ID);
+check(suspect?.signals.map((s) => `${s.code} ${s.amount}`).join() === "burst 2,rejected 3", "a burst and refused proofs are seen: " + JSON.stringify(suspect ?? r.error));
+r = await asGuest(`select admin_suspicious_activity()`);
+check(/forbidden/.test(r.error ?? ""), "residents do not see the list");
 
 // --- Unconfirmed email --------------------------------------------------------
 r = await asGuest(`select check_request()`);

@@ -15,6 +15,7 @@ import uz.mahalla.beast.data.repository.PreferencesRepositoryImpl
 import uz.mahalla.beast.data.repository.ProofUploadRepositoryImpl
 import uz.mahalla.beast.data.repository.PushRepositoryImpl
 import uz.mahalla.beast.data.repository.RankingRepositoryImpl
+import uz.mahalla.beast.data.repository.ReportRepositoryImpl
 import uz.mahalla.beast.data.repository.SupabaseAuthRepository
 import uz.mahalla.beast.data.repository.TaskRepositoryImpl
 import uz.mahalla.beast.data.repository.UserRepositoryImpl
@@ -34,6 +35,7 @@ import uz.mahalla.beast.domain.repository.PreferencesRepository
 import uz.mahalla.beast.domain.repository.ProofUploadRepository
 import uz.mahalla.beast.domain.repository.PushRepository
 import uz.mahalla.beast.domain.repository.RankingRepository
+import uz.mahalla.beast.domain.repository.ReportRepository
 import uz.mahalla.beast.domain.repository.TaskRepository
 import uz.mahalla.beast.domain.repository.UserRepository
 import javax.inject.Singleton
@@ -97,6 +99,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindGuestRepository(impl: GuestRepositoryImpl): GuestRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindReportRepository(impl: ReportRepositoryImpl): ReportRepository
 
     @Binds
     abstract fun bindPendingProofStore(impl: FilePendingProofStore): PendingProofStore

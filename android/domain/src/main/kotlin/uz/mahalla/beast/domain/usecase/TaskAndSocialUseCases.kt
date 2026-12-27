@@ -3,7 +3,10 @@ package uz.mahalla.beast.domain.usecase
 import kotlinx.coroutines.flow.Flow
 import uz.mahalla.beast.domain.model.PendingSyncResult
 import uz.mahalla.beast.domain.model.ProfileStats
+import uz.mahalla.beast.domain.model.League
+import uz.mahalla.beast.domain.model.LeagueBoard
 import uz.mahalla.beast.domain.model.RankingBoard
+import uz.mahalla.beast.domain.model.RankingMetric
 import uz.mahalla.beast.domain.model.RankingPeriod
 import uz.mahalla.beast.domain.model.RankingScope
 import uz.mahalla.beast.domain.model.TaskFeed
@@ -64,7 +67,12 @@ class GetRankingsUseCase @Inject constructor(private val repository: RankingRepo
         limit: Int = 50,
         offset: Int = 0,
         districtId: String? = null,
-    ): Result<RankingBoard> = repository.getRankings(scope, period, limit, offset, districtId)
+        metric: RankingMetric = RankingMetric.XP,
+    ): Result<RankingBoard> = repository.getRankings(scope, period, limit, offset, districtId, metric)
+}
+
+class GetLeagueUseCase @Inject constructor(private val repository: RankingRepository) {
+    suspend operator fun invoke(league: League? = null): Result<LeagueBoard> = repository.getLeague(league)
 }
 
 class GetProfileStatsUseCase @Inject constructor(private val repository: UserRepository) {

@@ -14,14 +14,19 @@ import uz.mahalla.beast.domain.model.HomeDashboard
 import uz.mahalla.beast.domain.model.InventoryItem
 import uz.mahalla.beast.domain.model.JoinDistrictResult
 import uz.mahalla.beast.domain.model.Language
+import uz.mahalla.beast.domain.model.League
+import uz.mahalla.beast.domain.model.LeagueBoard
 import uz.mahalla.beast.domain.model.MyContext
 import uz.mahalla.beast.domain.model.PendingSyncResult
 import uz.mahalla.beast.domain.model.ProfileStats
 import uz.mahalla.beast.domain.model.PurchaseResult
 import uz.mahalla.beast.domain.model.RankingBoard
+import uz.mahalla.beast.domain.model.RankingMetric
 import uz.mahalla.beast.domain.model.RankingPeriod
 import uz.mahalla.beast.domain.model.RankingScope
 import uz.mahalla.beast.domain.model.Region
+import uz.mahalla.beast.domain.model.ReportReason
+import uz.mahalla.beast.domain.model.ReportTarget
 import uz.mahalla.beast.domain.model.ShopData
 import uz.mahalla.beast.domain.model.TaskFeed
 import uz.mahalla.beast.domain.model.TaskSubmission
@@ -103,7 +108,15 @@ interface RankingRepository {
         limit: Int = 50,
         offset: Int = 0,
         districtId: String? = null,
+        metric: RankingMetric = RankingMetric.XP,
     ): Result<RankingBoard>
+
+    /** Without a [league] it is the one of the user's mahalla. */
+    suspend fun getLeague(league: League? = null): Result<LeagueBoard>
+}
+
+interface ReportRepository {
+    suspend fun report(target: ReportTarget, reason: ReportReason): Result<Unit>
 }
 
 interface EventRepository {

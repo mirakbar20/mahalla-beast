@@ -20,6 +20,9 @@ const files = [
   "migrations/20261227000300_places_of_uzbekistan.sql",
   "migrations/20261227000400_say_mahalla.sql",
   "migrations/20261228000100_ranking_avatars.sql",
+  "migrations/20261228000200_leagues.sql",
+  "migrations/20261228000300_announcements.sql",
+  "migrations/20261228000400_admin_tools.sql",
   "seed.sql",
 ];
 

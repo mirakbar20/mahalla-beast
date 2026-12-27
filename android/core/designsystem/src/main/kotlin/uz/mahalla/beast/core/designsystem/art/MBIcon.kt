@@ -65,6 +65,7 @@ enum class MBIcon(@DrawableRes internal val res: Int) {
     PLUS(R.drawable.ic_plus),
     GIFT(R.drawable.ic_gift),
     DIAMOND(R.drawable.ic_diamond),
+    FLAG(R.drawable.ic_flag),
 }
 
 @Composable

@@ -37,6 +37,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:navigation"))
     implementation(project(":core:ui"))
+    implementation(project(":core:report"))
     implementation(project(":domain"))
     implementation(project(":core:analytics"))
     implementation(platform(libs.androidx.compose.bom))
@@ -52,4 +53,6 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     testImplementation(project(":core:uitest"))
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
 }

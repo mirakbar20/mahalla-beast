@@ -23,4 +23,5 @@
     <string name="guest_diary_title">Дневник зверя</string>
     <string name="guest_diary_empty">Зверь пока не успел ничего рассказать.</string>
     <string name="guest_dismiss">Скрыть</string>
+    <string name="guest_report">Пожаловаться на махаллю</string>
 </resources>

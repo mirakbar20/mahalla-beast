@@ -75,6 +75,32 @@ export interface TaskRow {
   ends_at: string | null;
 }
 
+export type AchievementCondition =
+  | { type: "beast_exists" }
+  | { type: "xp" | "members" | "beast_level" | "tasks"; value: number };
+
+export interface AchievementRow {
+  id: string;
+  code: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  condition: AchievementCondition;
+  is_active: boolean;
+}
+
+export interface TaskGiftRow {
+  task_id: string;
+  item_id: string;
+}
+
+export interface SuspectRow {
+  user_id: string;
+  name: string | null;
+  mahalla: string | null;
+  signals: Array<{ code: string; amount: number }>;
+  last_at: string;
+}
+
 export interface EventRow {
   id: string;
   code: string;

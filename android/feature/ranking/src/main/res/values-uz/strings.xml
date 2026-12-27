@@ -21,4 +21,48 @@
         <item quantity="one">%1$d ishtirokchi</item>
         <item quantity="other">%1$d ishtirokchi</item>
     </plurals>
+    <string name="ranking_scope_league">Liga</string>
+    <string name="ranking_metric_xp">Tajriba</string>
+    <string name="ranking_metric_activity">Faollik</string>
+    <string name="ranking_metric_tasks">Topshiriqlar</string>
+    <string name="ranking_league_bronze">Bronza</string>
+    <string name="ranking_league_silver">Kumush</string>
+    <string name="ranking_league_gold">Oltin</string>
+    <string name="ranking_league_platinum">Platina</string>
+    <string name="ranking_league_diamond">Olmos</string>
+    <string name="ranking_league_bronze_full">Bronza ligasi</string>
+    <string name="ranking_league_silver_full">Kumush ligasi</string>
+    <string name="ranking_league_gold_full">Oltin liga</string>
+    <string name="ranking_league_platinum_full">Platina ligasi</string>
+    <string name="ranking_league_diamond_full">Olmos ligasi</string>
+    <string name="ranking_league_mine">Mahallangiz shu yerda</string>
+    <string name="ranking_league_up">Yuqoriga ko‘tariladi</string>
+    <string name="ranking_league_stay">Ligada qoladi</string>
+    <string name="ranking_league_down">Pastga tushishi mumkin</string>
+    <string name="ranking_league_last_up">O‘tgan hafta: %2$d ta ichida %1$d-o‘rin. Mahalla ko‘tarildi.</string>
+    <string name="ranking_league_last_stay">O‘tgan hafta: %2$d ta ichida %1$d-o‘rin.</string>
+    <string name="ranking_league_last_down">O‘tgan hafta: %2$d ta ichida %1$d-o‘rin. Yangi hafta, yangi imkoniyat.</string>
+    <string name="ranking_league_empty">Bu ligada hozircha hech kim yo‘q.</string>
+    <string name="ranking_league_rules">Hafta dushanbadan boshlanadi. Eng yaxshi mahallalarning beshdan biri ko‘tariladi, oxirgi beshdan biri tushadi.</string>
+    <plurals name="ranking_score_days">
+        <item quantity="one">%1$d kun</item>
+        <item quantity="other">%1$d kun</item>
+    </plurals>
+    <plurals name="ranking_score_tasks">
+        <item quantity="one">%1$d topshiriq</item>
+        <item quantity="other">%1$d topshiriq</item>
+    </plurals>
+    <plurals name="ranking_league_size">
+        <item quantity="one">%1$d mahalla</item>
+        <item quantity="other">%1$d mahalla</item>
+    </plurals>
+    <plurals name="ranking_league_days_left">
+        <item quantity="one">%1$d kun qoldi</item>
+        <item quantity="other">%1$d kun qoldi</item>
+    </plurals>
+    <plurals name="ranking_league_hours_left">
+        <item quantity="one">%1$d soat qoldi</item>
+        <item quantity="other">%1$d soat qoldi</item>
+    </plurals>
+    <string name="ranking_report_hint">Qo‘shnining ismi haqoratli bo‘lsa yoki u halol o‘ynamasa, uni bosing.</string>
 </resources>
