@@ -32,7 +32,7 @@
     <string name="profile_photos_title">Hayvonlar suratlari</string>
     <string name="profile_photos_note">Suratlar fondan kesib olingan va yorug‘ligi moslangan.</string>
     <string name="profile_photos_link">Barcha suratlar va litsenziyalar</string>
-    <string name="profile_version_footer">Mahalla Beast · versiya 0.4.0</string>
+    <string name="profile_version_footer">Mahalla Beast · versiya 0.5.0</string>
     <string name="profile_registered">Biz bilan %1$s dan</string>
     <string name="profile_activity_title">Faollik</string>
     <string name="profile_activity_empty">Hozircha faollik yo‘q. Birinchi vazifani bajarib, tarixni boshlang.</string>

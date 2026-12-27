@@ -32,7 +32,7 @@
     <string name="profile_photos_title">Photos of the animals</string>
     <string name="profile_photos_note">The photos were cut out and adjusted in light.</string>
     <string name="profile_photos_link">All photos and licences</string>
-    <string name="profile_version_footer">Mahalla Beast · version 0.4.0</string>
+    <string name="profile_version_footer">Mahalla Beast · version 0.5.0</string>
     <string name="profile_registered">With us since %1$s</string>
     <string name="profile_activity_title">Activity</string>
     <string name="profile_activity_empty">No activity yet. Complete your first task to start your history.</string>
