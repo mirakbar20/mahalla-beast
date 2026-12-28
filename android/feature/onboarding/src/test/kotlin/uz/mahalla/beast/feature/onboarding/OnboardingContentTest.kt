@@ -64,7 +64,7 @@ class OnboardingContentTest : ScreenTest() {
         show(state, "profile")
         compose.onNodeWithText("@malika").assertIsDisplayed()
         compose.onNodeWithText("Этот ник уже занят").assertIsDisplayed()
-        compose.onNodeWithText("Выбрать район").performClick()
+        compose.onNodeWithText("Выбрать город").performClick()
         compose.onNodeWithContentDescription("Назад").performClick()
         assertEquals(listOf("profile done", "back"), done)
     }

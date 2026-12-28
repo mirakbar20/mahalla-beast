@@ -9,6 +9,10 @@ import java.util.Locale
 
 fun formatDate(instant: Instant?, language: Language): String = format(instant, "d MMM", language)
 
+/** "January", and not "of January" where a language tells them apart. */
+fun formatMonth(instant: Instant?, language: Language): String =
+    format(instant, "LLLL", language).replaceFirstChar { it.titlecase(Locale.forLanguageTag(language.code)) }
+
 fun formatDateTime(instant: Instant?, language: Language): String = format(instant, "d MMM, HH:mm", language)
 
 private fun format(instant: Instant?, pattern: String, language: Language): String {

@@ -128,10 +128,11 @@ private fun GuestDistrictContent(guest: GuestDistrict, state: GuestDistrictUiSta
             if (!guest.viewerIsMember) MBNotice(stringResource(R.string.guest_banner_guest))
             guest.district.description.forLanguage(language).takeIf { it.isNotBlank() }?.let { MBCaption(it) }
             MBStatRow(
-                listOf(
+                listOfNotNull(
                     MBStat(stringResource(R.string.guest_stat_members), (guest.district.membersCount ?: 0).toString()),
                     MBStat(stringResource(R.string.guest_stat_level), guest.district.level.toString()),
-                    MBStat(stringResource(R.string.guest_stat_xp), guest.district.totalXp.toString()),
+                    // The points of another city are secret, the server does not send them.
+                    MBStat(stringResource(R.string.guest_stat_xp), guest.district.totalXp.toString()).takeIf { guest.viewerIsMember },
                 ),
             )
 
@@ -216,16 +217,20 @@ private fun BeastOrEgg(guest: GuestDistrict, language: Language) {
         return
     }
     val levelLabel = stringResource(R.string.guest_beast_level, beast.level)
-    val progress = beast.levelProgress
+    // Without the points of another city its ring stays empty.
+    val progress = beast.levelProgress.takeIf { guest.viewerIsMember }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-        MBLevelRing(beast.level, progress.fraction, Modifier.clearAndSetSemantics { contentDescription = levelLabel })
+        MBLevelRing(beast.level, progress?.fraction ?: 0f, Modifier.clearAndSetSemantics { contentDescription = levelLabel })
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MBSpacing.xxs)) {
             MBSectionHeader(
                 title = beast.name
                     .ifBlank { beast.species?.names?.forLanguage(language).orEmpty() }
                     .ifBlank { stringResource(R.string.guest_beast_fallback) },
             )
-            MBCaption(stringResource(R.string.guest_beast_xp, progress.xpIntoLevel, progress.xpForNextLevel, beast.level + 1))
+            MBCaption(
+                if (progress == null) levelLabel
+                else stringResource(R.string.guest_beast_xp, progress.xpIntoLevel, progress.xpForNextLevel, beast.level + 1),
+            )
         }
     }
 }

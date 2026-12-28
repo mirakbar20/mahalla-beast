@@ -26,8 +26,8 @@ class GetCitiesUseCase @Inject constructor(private val repository: GeographyRepo
         repository.getCities(countryId, regionId)
 }
 
-class GetDistrictsUseCase @Inject constructor(private val repository: GeographyRepository) {
-    suspend operator fun invoke(cityId: String): Result<List<District>> = repository.getDistricts(cityId)
+class GetCityPlaceUseCase @Inject constructor(private val repository: GeographyRepository) {
+    suspend operator fun invoke(cityId: String): Result<District> = repository.getCityPlace(cityId)
 }
 
 class SearchDistrictsUseCase @Inject constructor(private val repository: GeographyRepository) {

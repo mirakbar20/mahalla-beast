@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="shop_title">Shop</string>
-    <string name="shop_subtitle">Cosmetics for your beast and district</string>
+    <string name="shop_subtitle">Cosmetics for your beast and city</string>
     <string name="shop_refresh">Refresh</string>
     <string name="shop_loading">Loading the shop…</string>
     <string name="shop_error_title">Could not open the shop</string>

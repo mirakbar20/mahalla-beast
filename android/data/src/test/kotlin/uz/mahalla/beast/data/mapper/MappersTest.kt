@@ -1,5 +1,8 @@
 package uz.mahalla.beast.data.mapper
 
+import java.time.Instant
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNamingStrategy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -33,6 +36,7 @@ import uz.mahalla.beast.core.network.dto.TaskDto
 import uz.mahalla.beast.core.network.dto.TaskSubmissionDto
 import uz.mahalla.beast.core.network.dto.TaskSubmitResultDto
 import uz.mahalla.beast.core.network.dto.TopContributorDto
+import uz.mahalla.beast.core.network.dto.TournamentDto
 import uz.mahalla.beast.core.network.dto.UserTaskStateDto
 import uz.mahalla.beast.core.network.dto.WalletDto
 import uz.mahalla.beast.domain.model.BeastMood
@@ -42,12 +46,14 @@ import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.LevelMath
 import uz.mahalla.beast.domain.model.MembershipRole
 import uz.mahalla.beast.domain.model.RankingPeriod
-import uz.mahalla.beast.domain.model.RankingScope
 import uz.mahalla.beast.domain.model.SubmissionStatus
 import uz.mahalla.beast.domain.model.TaskCategory
 import uz.mahalla.beast.domain.model.TaskPeriodStatus
 import uz.mahalla.beast.domain.model.TaskScope
 import uz.mahalla.beast.domain.model.ThemeMode
+import uz.mahalla.beast.domain.model.LocalizedText
+import uz.mahalla.beast.domain.model.TournamentPlace
+import uz.mahalla.beast.domain.model.TournamentStage
 import uz.mahalla.beast.domain.model.UserRole
 import uz.mahalla.beast.domain.model.VerificationType
 
@@ -295,9 +301,8 @@ class MappersTest {
     }
 
     @Test
-    fun `ranking board mapping parses scope and period`() {
+    fun `ranking board mapping parses the period`() {
         val dto = RankingBoardDto(
-            scope = "users",
             period = "daily",
             entries = listOf(RankingEntryDto(rank = 1, id = "u1", title = "Азиз", subtitle = "@aziz_01", score = 120, level = 3)),
             total = 1,
@@ -305,12 +310,32 @@ class MappersTest {
         )
 
         val board = dto.toDomain()
-        assertEquals(RankingScope.USERS, board.scope)
         assertEquals(RankingPeriod.DAILY, board.period)
         assertEquals(1, board.total)
         assertEquals("Азиз", board.entries.first().title)
         assertEquals(120L, board.myEntry?.score)
         assertEquals("u1", board.myEntry?.id)
+    }
+
+    @Test
+    fun `tournament mapping reads what the server sends`() {
+        val answer = """{"season":2,"stage":"final","ends_at":"2027-02-01T00:00:00+00:00","countries":7,"counted_residents":50,"country_names":{"ru":"Узбекистан"},
+            "plan":[{"stage":"cities","starts_at":"2027-01-01T00:00:00+00:00","ends_at":"2027-01-22T00:00:00+00:00"},
+                    {"stage":"final","starts_at":"2027-01-22T00:00:00+00:00","ends_at":"2027-02-01T00:00:00+00:00"}],
+            "mine":{"id":"d1","names":{"ru":"Самарканд"},"place":1,"participants":7,"score":420,"people":3,"passing":true},
+            "results":[{"season":2,"stage":"cities","ends_at":"2027-01-22T00:00:00+00:00","mine":{"place":4,"participants":178,"score":900,"passed":false},
+                        "winners":[{"place":1,"id":"d1","names":{"ru":"Самарканд"},"country_names":{"ru":"Узбекистан"},"score":900}]}]}"""
+        val json = Json { ignoreUnknownKeys = true; namingStrategy = JsonNamingStrategy.SnakeCase }
+
+        val tournament = json.decodeFromString<TournamentDto>(answer).toDomain()
+        assertEquals(TournamentStage.FINAL, tournament.stage)
+        assertEquals("Узбекистан", tournament.countryNames.ru)
+        assertEquals(TournamentPlace(1, 7, 420, 3, passes = true, names = LocalizedText(ru = "Самарканд")), tournament.mine)
+        assertEquals(tournament.plan.last().startsAt, tournament.plan.first().endsAt)
+        val result = tournament.results.single()
+        assertEquals("Самарканд", result.winners.single().names.ru)
+        assertEquals(4, result.mine?.place)
+        assertEquals(Instant.parse("2027-01-22T00:00:00Z"), result.endsAt)
     }
 
     @Test

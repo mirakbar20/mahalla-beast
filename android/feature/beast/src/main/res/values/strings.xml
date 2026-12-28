@@ -4,9 +4,9 @@
     <string name="beast_error_title">Не удалось открыть зверя</string>
     <string name="beast_retry">Повторить</string>
     <string name="beast_refresh">Обновить</string>
-    <string name="beast_egg_title">Яйцо района</string>
+    <string name="beast_egg_title">Яйцо города</string>
     <string name="beast_egg_progress">%1$d из %2$d жителей</string>
-    <string name="beast_egg_hint">Яйцо откроется, когда в районе наберётся %1$d жителей. Голосование начнётся автоматически.</string>
+    <string name="beast_egg_hint">Яйцо откроется, когда в городе наберётся %1$d жителей. Голосование начнётся автоматически.</string>
     <string name="beast_voting_title">Кто вылупится?</string>
     <string name="beast_voting_subtitle">Выберите вид зверя. Голос можно изменить до конца голосования.</string>
     <string name="beast_voting_ends">До конца: %1$s</string>
@@ -15,7 +15,7 @@
     <string name="beast_vote_button">Голосовать</string>
     <string name="beast_voted_button">Ваш голос</string>
     <string name="beast_vote_cast">Голос учтён</string>
-    <string name="beast_name_fallback">Зверь района</string>
+    <string name="beast_name_fallback">Зверь города</string>
     <string name="beast_level">Уровень %1$d</string>
     <string name="beast_stage_egg">Яйцо</string>
     <string name="beast_stage_baby">Малыш</string>

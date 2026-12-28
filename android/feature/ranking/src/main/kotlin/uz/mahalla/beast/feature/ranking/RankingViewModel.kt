@@ -15,44 +15,38 @@ import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.Language
-import uz.mahalla.beast.domain.model.League
-import uz.mahalla.beast.domain.model.LeagueBoard
+import uz.mahalla.beast.domain.model.Tournament
 import uz.mahalla.beast.domain.model.RankingBoard
 import uz.mahalla.beast.domain.model.RankingMetric
 import uz.mahalla.beast.domain.model.RankingPeriod
-import uz.mahalla.beast.domain.model.RankingScope
 import uz.mahalla.beast.domain.repository.PreferencesRepository
-import uz.mahalla.beast.domain.usecase.GetLeagueUseCase
+import uz.mahalla.beast.domain.usecase.GetTournamentUseCase
 import uz.mahalla.beast.domain.usecase.GetMyContextUseCase
 import uz.mahalla.beast.domain.usecase.GetRankingsUseCase
 import javax.inject.Inject
 
-enum class RankingTab(val scope: RankingScope?) {
-    DISTRICTS(RankingScope.DISTRICTS),
-    LEAGUE(null),
-    USERS(RankingScope.USERS),
-}
+enum class RankingTab { TOURNAMENT, USERS }
 
 data class RankingUiState(
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val language: Language = Language.RU,
-    val tab: RankingTab = RankingTab.DISTRICTS,
+    val tab: RankingTab = RankingTab.TOURNAMENT,
     val metric: RankingMetric = RankingMetric.XP,
-    val period: RankingPeriod = RankingPeriod.WEEKLY,
+    val period: RankingPeriod = RankingPeriod.SEASONAL,
     val board: RankingBoard? = null,
-    val league: LeagueBoard? = null,
+    val tournament: Tournament? = null,
     val error: AppError? = null,
     val district: District? = null,
 ) {
     /** Whether the open tab has something to show. */
-    val filled: Boolean get() = if (tab == RankingTab.LEAGUE) league != null else board != null
+    val filled: Boolean get() = if (tab == RankingTab.TOURNAMENT) tournament != null else board != null
 }
 
 @HiltViewModel
 class RankingViewModel @Inject constructor(
     private val getRankings: GetRankingsUseCase,
-    private val getLeague: GetLeagueUseCase,
+    private val getTournament: GetTournamentUseCase,
     private val getMyContext: GetMyContextUseCase,
     private val preferences: PreferencesRepository,
     private val analytics: AnalyticsTracker,
@@ -77,7 +71,7 @@ class RankingViewModel @Inject constructor(
 
     fun selectTab(tab: RankingTab) {
         if (_state.value.tab == tab) return
-        _state.update { it.copy(tab = tab, board = null, league = null, refreshing = false) }
+        _state.update { it.copy(tab = tab, board = null, refreshing = false) }
         load()
     }
 
@@ -85,11 +79,6 @@ class RankingViewModel @Inject constructor(
         if (_state.value.metric == metric) return
         _state.update { it.copy(metric = metric, board = null, refreshing = false) }
         load()
-    }
-
-    fun selectLeague(league: League) {
-        if (_state.value.league?.league == league) return
-        load(league = league)
     }
 
     fun selectPeriod(period: RankingPeriod) {
@@ -111,29 +100,26 @@ class RankingViewModel @Inject constructor(
     }
 
     /** Only the latest choice counts: an answer for the previous tab must not replace it. */
-    private fun load(quiet: Boolean = false, league: League? = _state.value.league?.league) {
+    private fun load(quiet: Boolean = false) {
         loading?.cancel()
         loading = viewModelScope.launch {
             val current = _state.value
             _state.update { it.copy(loading = !it.filled, error = null) }
-            val scope = current.tab.scope
-            val answer = if (scope == null) {
-                getLeague(league).map { board -> current.copy(league = board) }
-            } else {
-                getRankings(
-                    scope = scope,
+            val answer = when (current.tab) {
+                RankingTab.TOURNAMENT -> getTournament().map { current.copy(tournament = it) }
+                RankingTab.USERS -> getRankings(
                     period = current.period,
                     limit = TOP,
                     offset = 0,
-                    districtId = if (scope == RankingScope.USERS) current.district?.id else null,
+                    districtId = current.district?.id,
                     metric = current.metric,
-                ).map { board -> current.copy(board = board) }
+                ).map { current.copy(board = it) }
             }
             answer.fold(
                 onSuccess = { loaded ->
                     if (!quiet) track(current)
                     _state.update {
-                        it.copy(loading = false, refreshing = false, board = loaded.board, league = loaded.league, error = null)
+                        it.copy(loading = false, refreshing = false, board = loaded.board, tournament = loaded.tournament, error = null)
                     }
                 },
                 onFailure = { error ->

@@ -4,9 +4,9 @@
     <string name="beast_error_title">Could not open the beast</string>
     <string name="beast_retry">Retry</string>
     <string name="beast_refresh">Refresh</string>
-    <string name="beast_egg_title">District egg</string>
+    <string name="beast_egg_title">City egg</string>
     <string name="beast_egg_progress">%1$d of %2$d residents</string>
-    <string name="beast_egg_hint">The egg opens once the district reaches %1$d residents. Voting starts automatically.</string>
+    <string name="beast_egg_hint">The egg opens once the city reaches %1$d residents. Voting starts automatically.</string>
     <string name="beast_voting_title">Who hatches?</string>
     <string name="beast_voting_subtitle">Choose the species. You can change your mind until voting ends.</string>
     <string name="beast_voting_ends">Ends: %1$s</string>
@@ -15,7 +15,7 @@
     <string name="beast_vote_button">Vote</string>
     <string name="beast_voted_button">Your vote</string>
     <string name="beast_vote_cast">Vote counted</string>
-    <string name="beast_name_fallback">District beast</string>
+    <string name="beast_name_fallback">City beast</string>
     <string name="beast_level">Level %1$d</string>
     <string name="beast_stage_egg">Egg</string>
     <string name="beast_stage_baby">Baby</string>

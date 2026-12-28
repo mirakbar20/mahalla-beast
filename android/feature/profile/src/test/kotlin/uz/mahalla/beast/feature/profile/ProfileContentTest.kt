@@ -81,7 +81,7 @@ class ProfileContentTest : ScreenTest() {
         compose.onNodeWithText("Русский").assertIsSelected()
         compose.onNodeWithText("O‘zbekcha").performClick()
         compose.onNodeWithText("Публичный профиль").assertIsOn().performClick()
-        compose.onNodeWithText("Новости района").performClick()
+        compose.onNodeWithText("Новости города").performClick()
         compose.onNodeWithText("Выйти из аккаунта").performClick()
         assertEquals(listOf("UZ", "public false", "district false", "logout"), done)
     }

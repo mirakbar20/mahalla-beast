@@ -1,25 +1,24 @@
--- The tournament. In the qualification the cities of one region play against each other and the best one goes on. In the
--- semifinal the winners of all regions meet, and the best of them plays the final for its country, against the best cities
--- of other countries. Then a new season begins.
+-- The tournament. A season is a calendar month. For the first three weeks all cities of a country play against each other;
+-- the best one represents the country in the final, which goes on to the end of the month. Then the five best countries are
+-- announced, everybody learns the place of their own one in the world, and the next month starts from zero.
 --
--- Every stage starts from zero. The score of a city is what its most active residents earned during the stage, a fixed
--- number of people, so that a small town can beat the capital. While a stage goes on a city knows only its own points and
--- its own place; when it is over, those who went through are shown with their points.
+-- Every stage starts from zero too. The score of a city is what its most active residents earned during the stage, a fixed
+-- number of people, so that a small town can beat the capital. Experience and levels are not touched: they stay for good.
+-- While a stage goes on a city knows only its own points and place, and in the final a country knows only its own.
 --
 -- Days are those of the statistics (UTC). Stages are closed by the hourly job or by whoever opens the tournament first.
 
 create table if not exists public.tournament_settings (
     id boolean primary key default true check (id),
-    qualification_weeks integer not null default 4 check (qualification_weeks between 1 and 26),
-    semifinal_weeks integer not null default 1 check (semifinal_weeks between 1 and 26),
-    final_weeks integer not null default 1 check (final_weeks between 1 and 26),
+    -- The cities play on the first days of a month, the countries on the rest; the shortest month still leaves them a week.
+    city_days integer not null default 21 check (city_days between 7 and 21),
     counted_residents integer not null default 50 check (counted_residents >= 1)
 );
 insert into public.tournament_settings default values on conflict do nothing;
 
 create table if not exists public.tournament_stages (
     season integer not null check (season >= 1),
-    stage text not null check (stage in ('qualification', 'semifinal', 'final')),
+    stage text not null check (stage in ('cities', 'final')),
     starts_on date not null,
     ends_on date not null check (ends_on > starts_on),
     closed_at timestamptz,
@@ -35,7 +34,7 @@ create table if not exists public.tournament_results (
     place integer not null,
     participants integer not null,
     score bigint not null,
-    -- The first of the group, with points: goes on, or has won the final.
+    -- The first, with points: represents its country, or has won the final.
     passed boolean not null,
     primary key (season, stage, district_id),
     foreign key (season, stage) references public.tournament_stages(season, stage) on delete cascade
@@ -51,7 +50,7 @@ grant all on public.tournament_settings, public.tournament_stages, public.tourna
 
 create index if not exists user_contributions_district_date_idx on public.user_contributions (district_id, contrib_date);
 
--- Everybody who plays a stage, with places inside the region, then inside the country, then among countries. Of two cities with
+-- Everybody who plays a stage: all cities, with places inside their country, then one city for each country. Of two cities with
 -- the same points the one where more people helped is higher. Only points earned count: a zero never goes through.
 create or replace function public._tournament_table(p_season integer, p_stage text)
 returns table (district_id uuid, country_id uuid, score bigint, people integer, place integer, participants integer, passed boolean)
@@ -65,17 +64,16 @@ as $$
         where s.season = p_season and s.stage = p_stage
     ), players as (
         select d.id, c.country_id, d.slug,
-               case p_stage when 'qualification' then coalesce(c.region_id, c.country_id) when 'semifinal' then c.country_id end as rivals
+               case p_stage when 'cities' then c.country_id end as rivals
         from public.districts d
         join public.cities c on c.id = d.city_id
         where d.is_active and d.deleted_at is null
           and case p_stage
-              when 'qualification' then d.total_xp > 0
+              when 'cities' then d.total_xp > 0
                   or exists (select 1 from public.district_members m where m.district_id = d.id and m.left_at is null)
               else exists (
                   select 1 from public.tournament_results r
-                  where r.season = p_season and r.district_id = d.id and r.passed
-                    and r.stage = case p_stage when 'semifinal' then 'qualification' else 'semifinal' end
+                  where r.season = p_season and r.stage = 'cities' and r.district_id = d.id and r.passed
               )
           end
     ), residents as (
@@ -113,21 +111,44 @@ set search_path = public, pg_temp
 as $$
     insert into public.notifications (user_id, kind, title, body, payload)
     select m.user_id, 'tournament',
-        case
-            when r.passed and p_stage = 'final' then jsonb_build_object('ru', 'Мы победили в финале стран!', 'uz', 'Biz mamlakatlar finalida g‘olibmiz!', 'en', 'We have won the final of countries!')
-            when r.passed and p_stage = 'semifinal' then jsonb_build_object('ru', 'Мы чемпионы страны!', 'uz', 'Biz mamlakat chempionimiz!', 'en', 'We are the champions of the country!')
-            when r.passed then jsonb_build_object('ru', 'Мы в полуфинале!', 'uz', 'Biz yarim finaldamiz!', 'en', 'We are in the semifinal!')
-            else jsonb_build_object('ru', 'Этап турнира завершён', 'uz', 'Turnir bosqichi tugadi', 'en', 'A stage of the tournament is over')
+        case when r.passed
+            then jsonb_build_object('ru', 'Мы чемпионы страны!', 'uz', 'Biz mamlakat chempionimiz!', 'en', 'We are the champions of the country!')
+            else jsonb_build_object('ru', 'Турнир городов завершён', 'uz', 'Shaharlar turniri tugadi', 'en', 'The tournament of cities is over')
         end,
-        jsonb_build_object(
-            'ru', r.place || '-е место из ' || r.participants || case when r.passed then '. Спасибо каждому, кто помогал!' else '. Новый сезон уже скоро.' end,
-            'uz', r.participants || ' tadan ' || r.place || '-o‘rin' || case when r.passed then '. Yordam bergan har biringizga rahmat!' else '. Yangi mavsum yaqin.' end,
-            'en', 'Place ' || r.place || ' of ' || r.participants || case when r.passed then '. Thank you to everyone who helped!' else '. A new season is coming soon.' end
-        ),
-        jsonb_build_object('season', p_season, 'stage', p_stage, 'place', r.place, 'passed', r.passed)
+        case when r.passed
+            then jsonb_build_object(
+                'ru', 'Теперь наш город играет за страну в финале.',
+                'uz', 'Endi shahrimiz finalda mamlakat nomidan o‘ynaydi.',
+                'en', 'Now our city plays the final for the country.')
+            else jsonb_build_object(
+                'ru', r.place || '-е место из ' || r.participants || '. В финале за страну играет ' || coalesce(best.names ->> 'ru', '') || '.',
+                'uz', r.participants || ' tadan ' || r.place || '-o‘rin. Finalda mamlakat nomidan o‘ynaydi: ' || coalesce(best.names ->> 'uz', best.names ->> 'ru', '') || '.',
+                'en', 'Place ' || r.place || ' of ' || r.participants || '. Playing the final for the country: ' || coalesce(best.names ->> 'en', best.names ->> 'ru', '') || '.')
+        end,
+        jsonb_build_object('season', p_season, 'stage', p_stage, 'place', r.place)
     from public.tournament_results r
     join public.district_members m on m.district_id = r.district_id and m.left_at is null
-    where r.season = p_season and r.stage = p_stage and r.score > 0;
+    join public.tournament_results w on w.season = r.season and w.stage = r.stage and w.country_id = r.country_id and w.passed
+    join public.districts best on best.id = w.district_id
+    where p_stage = 'cities' and r.season = p_season and r.stage = p_stage and r.score > 0
+    union all
+    -- The place of a country is news for all its people. A country alone in the world has no place.
+    select m.user_id, 'tournament',
+        jsonb_build_object(
+            'ru', (home.names ->> 'ru') || ': ' || r.place || '-е место в мире',
+            'uz', coalesce(home.names ->> 'uz', home.names ->> 'ru') || ': dunyoda ' || r.place || '-o‘rin',
+            'en', coalesce(home.names ->> 'en', home.names ->> 'ru') || ': place ' || r.place || ' in the world'),
+        jsonb_build_object(
+            'ru', 'Топ-5 стран месяца уже в приложении. Новый месяц начинается с нуля.',
+            'uz', 'Oyning eng yaxshi 5 mamlakati ilovada. Yangi oy noldan boshlanadi.',
+            'en', 'The top 5 countries of the month are in the app. A new month starts from zero.'),
+        jsonb_build_object('season', p_season, 'stage', p_stage, 'place', r.place)
+    from public.tournament_results r
+    join public.countries home on home.id = r.country_id
+    join public.cities c on c.country_id = r.country_id
+    join public.districts d on d.city_id = c.id
+    join public.district_members m on m.district_id = d.id and m.left_at is null
+    where p_stage = 'final' and r.season = p_season and r.stage = p_stage and r.participants > 1;
 $$;
 
 -- Closes what is over and opens what comes next. Returns the number of closed stages.
@@ -139,57 +160,49 @@ set search_path = public, pg_temp
 as $$
 declare
     v_today date := (now() at time zone 'utc')::date;
-    v_settings public.tournament_settings;
+    v_month date := date_trunc('month', now() at time zone 'utc')::date;
+    v_city_days integer;
     s public.tournament_stages;
-    v_next text;
-    v_season integer;
-    v_start date;
     v_closed integer := 0;
 begin
     if exists (select 1 from public.tournament_stages where closed_at is null and ends_on > v_today) then
         return 0;
     end if;
     perform pg_advisory_xact_lock(hashtext('beast.tournament'));
-    select * into v_settings from public.tournament_settings;
+    select city_days into v_city_days from public.tournament_settings;
 
     loop
         select * into s from public.tournament_stages where closed_at is null;
         exit when s.season is not null and s.ends_on > v_today;
 
         if s.season is null then
-            -- The very first season starts with the week it is opened in.
-            v_season := 1;
-            v_next := 'qualification';
-            v_start := date_trunc('week', v_today)::date;
-        else
-            insert into public.tournament_results (season, stage, district_id, country_id, place, participants, score, passed)
-            select s.season, s.stage, t.district_id, t.country_id, t.place, t.participants, t.score, t.passed
-            from public._tournament_table(s.season, s.stage) t;
-            update public.tournament_stages set closed_at = now() where season = s.season and stage = s.stage;
-            -- After a long silence only the last stage is news.
-            if s.ends_on > v_today - 7 then
-                perform public._tournament_tell(s.season, s.stage);
-            end if;
-            v_closed := v_closed + 1;
-
-            v_season := s.season;
-            v_start := s.ends_on;
-            v_next := case s.stage when 'qualification' then 'semifinal' when 'semifinal' then 'final' end;
-            -- Nobody left to play with: one country alone has no final, and a stage without points has no winners.
-            if v_next is null
-               or (select count(*) from public.tournament_results r where r.season = s.season and r.stage = s.stage and r.passed)
-                  < (case v_next when 'final' then 2 else 1 end) then
-                v_season := v_season + 1;
-                v_next := 'qualification';
-            end if;
+            -- The very first season. Opened in the days of a final it begins at once and is a few days longer.
+            insert into public.tournament_stages (season, stage, starts_on, ends_on)
+            values (
+                1, 'cities',
+                case when v_today < v_month + v_city_days then v_month else v_today end,
+                case when v_today < v_month + v_city_days then v_month else (v_month + interval '1 month')::date end + v_city_days
+            );
+            continue;
         end if;
 
-        insert into public.tournament_stages (season, stage, starts_on, ends_on)
-        values (v_season, v_next, v_start, v_start + 7 * case v_next
-            when 'qualification' then v_settings.qualification_weeks
-            when 'semifinal' then v_settings.semifinal_weeks
-            else v_settings.final_weeks
-        end);
+        insert into public.tournament_results (season, stage, district_id, country_id, place, participants, score, passed)
+        select s.season, s.stage, t.district_id, t.country_id, t.place, t.participants, t.score, t.passed
+        from public._tournament_table(s.season, s.stage) t;
+        update public.tournament_stages set closed_at = now() where season = s.season and stage = s.stage;
+        -- After a long silence only the last stage is news.
+        if s.ends_on > v_today - 7 then
+            perform public._tournament_tell(s.season, s.stage);
+        end if;
+        v_closed := v_closed + 1;
+
+        if s.stage = 'cities' then
+            insert into public.tournament_stages (season, stage, starts_on, ends_on)
+            values (s.season, 'final', s.ends_on, (date_trunc('month', s.ends_on) + interval '1 month')::date);
+        else
+            insert into public.tournament_stages (season, stage, starts_on, ends_on)
+            values (s.season + 1, 'cities', s.ends_on, s.ends_on + v_city_days);
+        end if;
     end loop;
     return v_closed;
 end;
@@ -205,13 +218,11 @@ declare
     v_uid uuid := auth.uid();
     v_mine uuid;
     v_country uuid;
-    v_settings public.tournament_settings;
     s public.tournament_stages;
     t record;
-    v_plan jsonb := '[]'::jsonb;
-    v_from date;
-    v_to date;
-    v_stage text;
+    v_cities_from date;
+    v_final_from date;
+    v_final_to date;
 begin
     if v_uid is null then
         raise exception 'not authenticated' using errcode = '28000';
@@ -220,60 +231,57 @@ begin
 
     v_mine := public.current_district_id();
     select c.country_id into v_country from public.districts d join public.cities c on c.id = d.city_id where d.id = v_mine;
-    select * into v_settings from public.tournament_settings;
     select * into s from public.tournament_stages where closed_at is null;
-    select x.* into t from public._tournament_table(s.season, s.stage) x where x.district_id = v_mine;
+    -- In the final the whole country follows the city that plays for it.
+    select x.*, d.names into t
+    from public._tournament_table(s.season, s.stage) x
+    join public.districts d on d.id = x.district_id
+    where case s.stage when 'cities' then x.district_id = v_mine else x.country_id = v_country end;
 
-    -- The whole season with its dates: what is over, what goes on, what is planned.
-    foreach v_stage in array array['qualification', 'semifinal', 'final'] loop
-        select x.starts_on, x.ends_on into v_from, v_to from public.tournament_stages x where x.season = s.season and x.stage = v_stage;
-        if not found then
-            v_from := v_plan -> -1 ->> 'end';
-            v_to := v_from + 7 * case v_stage
-                when 'semifinal' then v_settings.semifinal_weeks
-                else v_settings.final_weeks
-            end;
-        end if;
-        v_plan := v_plan || jsonb_build_object(
-            'stage', v_stage, 'start', v_from, 'end', v_to,
-            'starts_at', v_from::timestamp at time zone 'utc', 'ends_at', v_to::timestamp at time zone 'utc'
-        );
-    end loop;
+    select x.starts_on, x.ends_on into v_cities_from, v_final_from from public.tournament_stages x where x.season = s.season and x.stage = 'cities';
+    v_final_to := case s.stage when 'final' then s.ends_on else (date_trunc('month', v_final_from) + interval '1 month')::date end;
 
     return jsonb_build_object(
         'season', s.season,
         'stage', s.stage,
         'ends_at', s.ends_on::timestamp at time zone 'utc',
-        'plan', v_plan,
-        'counted_residents', v_settings.counted_residents,
-        -- The final waits for a second country.
+        'plan', jsonb_build_array(
+            jsonb_build_object('stage', 'cities', 'starts_at', v_cities_from::timestamp at time zone 'utc', 'ends_at', v_final_from::timestamp at time zone 'utc'),
+            jsonb_build_object('stage', 'final', 'starts_at', v_final_from::timestamp at time zone 'utc', 'ends_at', v_final_to::timestamp at time zone 'utc')
+        ),
+        'counted_residents', (select counted_residents from public.tournament_settings),
+        -- A country alone has nobody to be compared with.
         'countries', (select count(distinct c.country_id)::integer from public.districts d join public.cities c on c.id = d.city_id
                       join public.countries x on x.id = c.country_id and x.is_active where d.is_active and d.deleted_at is null),
+        'country_names', (select names from public.countries where id = v_country),
         'mine', case when t.district_id is null then null else jsonb_build_object(
+            'id', t.district_id, 'names', t.names,
             'place', t.place, 'participants', t.participants, 'score', t.score, 'people', t.people, 'passing', t.passed
         ) end,
-        -- Finished stages of this season and the champions of the last one.
+        -- What is finished: the cities of this month, and the last final with its five best countries.
         'results', coalesce((
             select jsonb_agg(jsonb_build_object(
                 'season', g.season,
                 'stage', g.stage,
+                'ends_at', g.ends_on::timestamp at time zone 'utc',
                 'mine', (select jsonb_build_object('place', r.place, 'participants', r.participants, 'score', r.score, 'passed', r.passed)
-                         from public.tournament_results r where r.season = g.season and r.stage = g.stage and r.district_id = v_mine),
+                         from public.tournament_results r
+                         where r.season = g.season and r.stage = g.stage
+                           and case g.stage when 'cities' then r.district_id = v_mine else r.country_id = v_country end),
                 'winners', coalesce((
                     select jsonb_agg(jsonb_build_object(
-                        'place', r.place, 'id', d.id, 'names', d.names, 'region_names', home.names, 'country_names', c.names, 'score', r.score, 'level', d.level
-                    ) order by r.score desc, d.slug)
+                        'place', r.place, 'id', d.id, 'names', d.names, 'country_names', c.names, 'score', r.score
+                    ) order by r.place)
                     from public.tournament_results r
                     join public.districts d on d.id = r.district_id
                     join public.countries c on c.id = r.country_id
-                    join public.cities town on town.id = d.city_id
-                    left join public.regions home on home.id = town.region_id
-                    where r.season = g.season and r.stage = g.stage and r.passed and (r.country_id = v_country or g.stage = 'final')
+                    where r.season = g.season and r.stage = g.stage and r.score > 0
+                      and case g.stage when 'cities' then r.passed and r.country_id = v_country else r.place <= 5 end
                 ), '[]'::jsonb)
             ) order by g.ends_on desc)
             from public.tournament_stages g
             where g.closed_at is not null
-              and (g.season = s.season or (g.season = s.season - 1 and g.stage <> 'qualification'))
+              and (g.season = s.season or (g.season = s.season - 1 and g.stage = 'final'))
         ), '[]'::jsonb)
     );
 end;
@@ -308,6 +316,28 @@ begin
     if exists (select 1 from pg_extension where extname = 'pg_cron') then
         perform cron.unschedule(jobid) from cron.job where jobname = 'mahalla-leagues';
         perform cron.schedule('beast-tournament', '1 * * * *', 'select public._advance_tournament()');
+    end if;
+end
+$$;
+
+-- The game lives by months now, and so does the "season" of the ranking of residents: it was a quarter.
+do $$
+declare
+    f record;
+    body text;
+    v_changed integer := 0;
+begin
+    for f in select p.oid from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'get_rankings' loop
+        body := pg_get_functiondef(f.oid);
+        if position('date_trunc(''quarter''' in body) > 0 then
+            execute replace(body, 'date_trunc(''quarter''', 'date_trunc(''month''');
+            v_changed := v_changed + 1;
+        elsif position('date_trunc(''month''' in body) > 0 then
+            v_changed := v_changed + 1;
+        end if;
+    end loop;
+    if v_changed = 0 then
+        raise exception 'get_rankings has changed';
     end if;
 end
 $$;

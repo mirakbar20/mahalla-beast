@@ -28,7 +28,7 @@ import uz.mahalla.beast.domain.model.UserSettings
 import uz.mahalla.beast.domain.repository.PreferencesRepository
 import uz.mahalla.beast.domain.usecase.GetCitiesUseCase
 import uz.mahalla.beast.domain.usecase.GetCountriesUseCase
-import uz.mahalla.beast.domain.usecase.GetDistrictsUseCase
+import uz.mahalla.beast.domain.usecase.GetCityPlaceUseCase
 import uz.mahalla.beast.domain.usecase.GetGuestDistrictUseCase
 import uz.mahalla.beast.domain.usecase.GetMyContextUseCase
 import uz.mahalla.beast.domain.usecase.GetRegionsUseCase
@@ -75,7 +75,7 @@ class OnboardingViewModel @Inject constructor(
     private val getCountries: GetCountriesUseCase,
     private val getRegions: GetRegionsUseCase,
     private val getCities: GetCitiesUseCase,
-    private val getDistricts: GetDistrictsUseCase,
+    private val getCityPlace: GetCityPlaceUseCase,
     private val searchDistricts: SearchDistrictsUseCase,
     private val getMyContext: GetMyContextUseCase,
     private val updateProfile: UpdateProfileUseCase,
@@ -197,7 +197,10 @@ class OnboardingViewModel @Inject constructor(
         open(LocationLevel.CITY) { it.copy(selectedRegion = region, selectedCity = null, cities = emptyList()) }
         loadPlaces {
             val cities = getCities(region.countryId, region.id).getOrThrow()
-            return@loadPlaces { it.copy(cities = cities) }
+            // Tashkent is a region of one city: a list of one is not a choice.
+            val only = cities.singleOrNull()
+            if (only != null) selectDistrict(getCityPlace(only.id).getOrThrow())
+            return@loadPlaces { it.copy(cities = cities, selectedCity = only) }
         }
     }
 
@@ -205,8 +208,7 @@ class OnboardingViewModel @Inject constructor(
     fun selectCity(city: City) {
         _state.update { it.copy(selectedCity = city) }
         loadPlaces {
-            val district = getDistricts(city.id).getOrThrow().firstOrNull() ?: throw AppError(AppErrorKey.NOT_FOUND)
-            selectDistrict(district)
+            selectDistrict(getCityPlace(city.id).getOrThrow())
             return@loadPlaces { it }
         }
     }

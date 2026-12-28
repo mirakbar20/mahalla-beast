@@ -13,8 +13,8 @@
     <string name="core_error_rate_limited">Ketma-ket juda ko‘p amal bajarildi. Biroz kuting.</string>
     <string name="core_error_email_limit">Hozircha yangi xat yuborib bo‘lmaydi. «Kiruvchi» va «Spam» papkalarini tekshiring: oldingi xat kelgan bo‘lishi mumkin. Bo‘lmasa, bir soatdan keyin urinib ko‘ring.</string>
     <string name="core_error_google">Google orqali kirib bo‘lmadi. Telefonga Google hisobi qo‘shilganini tekshiring yoki email orqali kiring.</string>
-    <string name="core_error_cooldown">Tumanni 30 kunda bir marta almashtirish mumkin.</string>
-    <string name="core_error_not_member">Siz bu tumanda yashamaysiz.</string>
+    <string name="core_error_cooldown">Shaharni 30 kunda bir marta almashtirish mumkin.</string>
+    <string name="core_error_not_member">Siz bu shaharda yashamaysiz.</string>
     <string name="core_error_already_completed">Vazifa allaqachon bajarilgan.</string>
     <string name="core_error_insufficient_funds">Mablag‘ yetarli emas.</string>
     <string name="core_error_payment_failed">Xaridni tasdiqlab bo‘lmadi. Pul yechilgan bo‘lsa, kristallar Google Play tasdig‘idan so‘ng keladi.</string>

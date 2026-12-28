@@ -28,7 +28,7 @@ import uz.mahalla.beast.domain.repository.PreferencesRepository
 import uz.mahalla.beast.domain.repository.UserRepository
 import uz.mahalla.beast.domain.usecase.GetCitiesUseCase
 import uz.mahalla.beast.domain.usecase.GetCountriesUseCase
-import uz.mahalla.beast.domain.usecase.GetDistrictsUseCase
+import uz.mahalla.beast.domain.usecase.GetCityPlaceUseCase
 import uz.mahalla.beast.domain.usecase.GetMyContextUseCase
 import uz.mahalla.beast.domain.usecase.GetRegionsUseCase
 import uz.mahalla.beast.domain.usecase.SearchDistrictsUseCase
@@ -43,11 +43,12 @@ class OnboardingViewModelTest {
     private val bukhara = Region("bukhara", "uz", LocalizedText(ru = "Бухарская область"))
     private val urgench = City("urgench", "uz", LocalizedText(ru = "Ургенч"), regionId = "khorezm")
     private val urgenchDistrict = District("d1", "urgench", "urgench", LocalizedText(ru = "Ургенч"))
+    private val khiva = City("khiva", "uz", LocalizedText(ru = "Хива"), regionId = "khorezm")
     private val places = mockk<GeographyRepository> {
         coEvery { getCountries() } returns Result.success(listOf(uzbekistan))
         coEvery { getRegions("uz") } returns Result.success(listOf(bukhara, khorezm))
-        coEvery { getCities("uz", "khorezm") } returns Result.success(listOf(urgench))
-        coEvery { getDistricts("urgench") } returns Result.success(listOf(urgenchDistrict))
+        coEvery { getCities("uz", "khorezm") } returns Result.success(listOf(urgench, khiva))
+        coEvery { getCityPlace("urgench") } returns Result.success(urgenchDistrict)
     }
     private val users = mockk<UserRepository> {
         coEvery { getMyContext() } returns Result.failure(AppError(AppErrorKey.NETWORK))
@@ -66,7 +67,7 @@ class OnboardingViewModelTest {
         getCountries = GetCountriesUseCase(places),
         getRegions = GetRegionsUseCase(places),
         getCities = GetCitiesUseCase(places),
-        getDistricts = GetDistrictsUseCase(places),
+        getCityPlace = GetCityPlaceUseCase(places),
         searchDistricts = SearchDistrictsUseCase(places),
         getMyContext = GetMyContextUseCase(users),
         updateProfile = UpdateProfileUseCase(users),
@@ -87,7 +88,7 @@ class OnboardingViewModelTest {
         model.selectCountry(uzbekistan)
         assertEquals(LocationLevel.REGION, model.state.value.locationLevel)
         model.selectRegion(khorezm)
-        assertEquals(listOf(urgench), model.state.value.cities)
+        assertEquals(listOf(urgench, khiva), model.state.value.cities)
         model.selectCity(urgench)
 
         val state = model.state.value
@@ -97,8 +98,17 @@ class OnboardingViewModelTest {
     }
 
     @Test
+    fun `a region of one city opens this city at once`() {
+        coEvery { places.getCities("uz", "bukhara") } returns Result.success(listOf(urgench))
+        val model = viewModel()
+        model.selectCountry(uzbekistan)
+        model.selectRegion(bukhara)
+        assertEquals(OnboardingStep.DISTRICT to urgenchDistrict, model.state.value.run { step to selectedDistrict })
+    }
+
+    @Test
     fun `a city that did not load can be asked for again or left`() {
-        coEvery { places.getDistricts("urgench") } returns Result.failure(AppError(AppErrorKey.NETWORK))
+        coEvery { places.getCityPlace("urgench") } returns Result.failure(AppError(AppErrorKey.NETWORK))
         val model = viewModel()
         model.selectCountry(uzbekistan)
         model.selectRegion(khorezm)
@@ -106,10 +116,10 @@ class OnboardingViewModelTest {
         assertEquals(AppErrorKey.NETWORK, model.state.value.error?.key)
         model.navigateBack()
         assertNull(model.state.value.error)
-        assertEquals(LocationLevel.CITY to listOf(urgench), model.state.value.run { locationLevel to cities })
+        assertEquals(LocationLevel.CITY to listOf(urgench, khiva), model.state.value.run { locationLevel to cities })
 
         model.selectCity(urgench)
-        coEvery { places.getDistricts("urgench") } returns Result.success(listOf(urgenchDistrict))
+        coEvery { places.getCityPlace("urgench") } returns Result.success(urgenchDistrict)
         model.retryLocations()
         assertEquals(OnboardingStep.DISTRICT, model.state.value.step)
     }
@@ -135,7 +145,7 @@ class OnboardingViewModelTest {
         model.selectCity(urgench)
         model.navigateBack()
         assertEquals(OnboardingStep.LOCATION, model.state.value.step)
-        assertEquals(LocationLevel.CITY to listOf(urgench), model.state.value.run { locationLevel to cities })
+        assertEquals(LocationLevel.CITY to listOf(urgench, khiva), model.state.value.run { locationLevel to cities })
         model.navigateBack()
         assertEquals(LocationLevel.REGION to listOf(bukhara, khorezm), model.state.value.run { locationLevel to regions })
         model.navigateBack()
@@ -152,7 +162,7 @@ class OnboardingViewModelTest {
         model.navigateBack()
         model.selectRegion(khorezm)
         late.complete(Result.success(emptyList()))
-        assertEquals(listOf(urgench), model.state.value.cities)
+        assertEquals(listOf(urgench, khiva), model.state.value.cities)
         assertNull(model.state.value.error)
     }
 }

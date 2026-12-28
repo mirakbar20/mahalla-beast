@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="notifications_channel_district">Tuman yangiliklari</string>
-    <string name="notifications_channel_district_desc">Tuman voqealari, maxluq darajasi va musobaqa natijalari</string>
+    <string name="notifications_channel_district">Shahar yangiliklari</string>
+    <string name="notifications_channel_district_desc">Shahar voqealari, maxluq darajasi va musobaqa natijalari</string>
     <string name="notifications_channel_tasks">Vazifalar</string>
     <string name="notifications_channel_tasks_desc">Yangi vazifalar va eslatmalar</string>
     <string name="notifications_default_title">Mahalla Beast</string>

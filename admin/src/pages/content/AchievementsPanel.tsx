@@ -7,9 +7,9 @@ import { supabase } from "../../lib/supabase";
 import type { AchievementCondition, AchievementRow, LocalizedText } from "../../lib/types";
 
 const CONDITIONS: Record<AchievementCondition["type"], string> = {
-  beast_exists: "В районе вылупился зверь",
-  xp: "Опыт района",
-  members: "Жителей в районе",
+  beast_exists: "В городе вылупился зверь",
+  xp: "Опыт города",
+  members: "Жителей в городе",
   beast_level: "Уровень зверя",
   tasks: "Выполнено заданий",
 };
@@ -102,7 +102,7 @@ export function AchievementsPanel() {
       <div className="panel-head">
         <div>
           <h2>Достижения</h2>
-          <p className="muted">Их получает весь район, когда выполнено условие. Всего: {rows.length}</p>
+          <p className="muted">Их получает весь город, когда выполнено условие. Всего: {rows.length}</p>
         </div>
         <div className="head-actions">
           <button type="button" className="btn btn-secondary" onClick={() => void load()} disabled={loading}>

@@ -61,6 +61,7 @@ class GuestContentTest : ScreenTest() {
         show(GuestDistrictUiState(loading = false, guest = grown), "beast")
         compose.onNodeWithText("Зумрад").assertIsDisplayed()
         compose.onNodeWithContentDescription("Уровень 7").assertIsDisplayed()
+        compose.onNodeWithText("Опыт города").assertDoesNotExist()
         compose.onNodeWithText("Участвовать").performClick()
         compose.onNodeWithContentDescription("Назад").performClick()
         assertEquals(listOf("join e", "back"), done)
@@ -71,6 +72,7 @@ class GuestContentTest : ScreenTest() {
         val guest = GuestDistrict(district = district, egg = DistrictEgg("d", 31, 50), viewerIsMember = true)
         show(GuestDistrictUiState(loading = false, guest = guest), "egg")
         compose.onNodeWithText("31 из 50 жителей").assertIsDisplayed()
+        compose.onNodeWithText("Опыт города").assertExists()
         compose.onNodeWithText("Сейчас нет событий, открытых для гостей.").assertIsDisplayed()
     }
 

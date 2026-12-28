@@ -24,7 +24,9 @@ supabase/
 │   ├── 20261227000300_places_of_uzbekistan.sql   # 14 regions, 206 cities and districts, 2348 rural mahallas
 │   ├── 20261227000400_say_mahalla.sql            # texts, taken back by 20261228000700
 │   ├── 20261228000100 … 20261228000600           # leagues, news, admin tools, live updates, items
-│   └── 20261228000700_one_beast_per_district.sql # one beast per city or district, no mahallas
+│   ├── 20261228000700_one_beast_per_district.sql # one beast per city, no mahallas, 178 places
+│   ├── 20261228000800_secret_scores.sql          # the points of other cities do not leave the server
+│   └── 20261228000900_tournament.sql             # the month: cities for three weeks, then the final of countries
 └── functions/
     ├── finalize-voting/index.ts              # cron: closes voting sessions, hatches beasts
     ├── process-events/index.ts               # cron: finalizes event results + notifications
@@ -118,7 +120,9 @@ Regions, cities and districts come from open MIT data (`supabase/licenses/open-d
 | `get_tasks_feed(p_district_id)` | available tasks with per-period user state + collective progress |
 | `submit_task(p_task_id, p_proof_url, p_metadata, p_idempotency_key)` | see rules below |
 | `get_my_submissions(p_limit, p_offset)` | own submission history |
-| `get_rankings(p_scope, p_period, p_limit, p_offset, p_district_id)` | districts or users; daily/weekly/seasonal/all_time |
+| `get_rankings(p_scope, p_period, p_limit, p_offset, p_district_id)` | users of the own city; daily/weekly/seasonal (this month)/all_time. Of cities only the own one is shown |
+| `get_tournament()` | the month: stage, dates, own place and points, results of finished stages, top 5 countries |
+| `get_city_place(p_city_id)` | the place of a city for the picker, foreign points are zero |
 | `get_profile_stats()` | total xp, tasks completed, streak, achievements, 30-day activity |
 | `get_events(p_district_id)`, `join_event(p_event_id)`, `claim_event_reward(p_event_id)` | event list / join / claim reward |
 | `get_inventory()`, `buy_item(p_item_id, p_idempotency_key)` | shop + wallet; atomic purchase |

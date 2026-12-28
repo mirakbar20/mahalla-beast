@@ -396,19 +396,20 @@ const tournament = async () => (await asSpy(`select get_tournament() as j`)).row
 r = await asSpy(`select get_tournament() as j`);
 check(!r.error, "the tournament opens " + (r.error ?? ""));
 let cup = r.rows[0].j;
-check(cup.season === 1 && cup.stage === "qualification" && cup.plan.length === 3 && cup.countries === 1, "a season begins with the qualification");
-check(cup.plan.map((p) => (new Date(p.end) - new Date(p.start)) / 604800000).join() === "4,1,1", "four weeks, then one for each stage");
-check(cup.plan.every((p, i) => i === 0 || p.start === cup.plan[i - 1].end), "stages follow one another");
-check(cup.mine.participants === 1 && cup.results.length === 0, "Tashkent is alone in its region");
+check(cup.season === 1 && cup.stage === "cities" && cup.plan.length === 2 && cup.countries === 1, "a season begins with the cities");
+const day = (at) => at.slice(8, 10);
+check(day(cup.plan[0].ends_at) === "22" && day(cup.plan[1].ends_at) === "01", "cities play three weeks, countries until the end of the month: " + JSON.stringify(cup.plan));
+check(cup.plan[1].starts_at === cup.plan[0].ends_at && new Date(cup.plan[0].starts_at) <= new Date() && new Date(cup.ends_at) > new Date(), "stages follow one another");
+check(cup.mine.participants === 2 && cup.mine.names.ru && cup.results.length === 0, "all cities of the country are together: " + JSON.stringify(cup.mine));
 check(!JSON.stringify(cup).includes("Самарканд"), "while a stage goes on nobody else is named");
 r = await asSpy(`select * from tournament_results`);
 check(/permission denied/.test(r.error ?? ""), "tables of the tournament are closed to clients");
 r = await asSpy(`select _advance_tournament()`);
 check(/permission denied/.test(r.error ?? ""), "clients cannot close a stage");
-r = await asSpy(`select _tournament_table(1, 'qualification')`);
+r = await asSpy(`select _tournament_table(1, 'cities')`);
 check(/permission denied/.test(r.error ?? ""), "clients cannot see the table");
 
-// Every other place of the country gets one resident with its number as points, so the last place of a region wins it.
+// Every other place of the country gets one resident with its number as points.
 await db.exec(`
   create temp table cup as select d.id, c.region_id, row_number() over (order by d.slug)::int as n
     from districts d join cities c on c.id = d.city_id where d.is_active and d.id not in ('${DISTRICT_ID}', '${OTHER_DISTRICT}');
@@ -423,7 +424,7 @@ await db.exec(`
   insert into auth.users (id, email) select gen_random_uuid(), 'crowd-' || i || '@example.com' from generate_series(1, 60) i;
   insert into user_contributions (user_id, district_id, contrib_date, xp)
     select u.id, '${OTHER_DISTRICT}', (select starts_on from tournament_stages where closed_at is null), 5 from auth.users u where u.email like 'crowd-%';`);
-r = await db.query(`select score, people from _tournament_table(1, 'qualification') where district_id = '${OTHER_DISTRICT}'`);
+r = await db.query(`select score, people from _tournament_table(1, 'cities') where district_id = '${OTHER_DISTRICT}'`);
 const crowd = (await db.query(`select coalesce(sum(xp), 0)::int as own from user_contributions where district_id = '${OTHER_DISTRICT}' and user_id = '${GUEST_ID}'`)).rows[0].own;
 check(Number(r.rows[0].score) === (crowd > 5 ? crowd + 49 * 5 : 250), "only the fifty most active residents count: " + JSON.stringify(r.rows[0]));
 
@@ -437,52 +438,56 @@ const play = (stage) => db.exec(`insert into user_contributions (user_id, distri
   select u.id, c.id, (select starts_on from tournament_stages where closed_at is null and stage = '${stage}'), c.n from cup c join auth.users u on u.email = 'cup-' || c.n || '@example.com'
   on conflict (user_id, district_id, contrib_date) do update set xp = excluded.xp`);
 cup = await finish();
-check(cup.stage === "semifinal" && cup.results.length === 1 && cup.results[0].winners.length === 14, "one city of every region goes to the semifinal");
-check(new Set(cup.results[0].winners.map((w) => w.region_names.ru)).size === 14 && cup.results[0].winners.every((w) => w.score > 0), "their points are shown after the end");
-check(cup.results[0].winners.some((w) => w.names.ru === "Самарканд"), "Samarkand has won its region with fifty people");
-check(cup.results[0].mine.passed === true && cup.mine.score === 0 && cup.mine.participants === 14 && cup.mine.passing === false, "a new stage starts from zero: " + JSON.stringify(cup.mine));
-r = await db.query(`select title ->> 'ru' as t from notifications where kind = 'tournament' and user_id = '${SPY_ID}'`);
-check(r.rows.length === 1 && r.rows[0].t === "Мы в полуфинале!", "residents hear that they went through");
+check(cup.season === 1 && cup.stage === "final" && cup.results.length === 1 && cup.results[0].winners.length === 1, "one city represents the country");
+check(cup.results[0].winners[0].names.ru === "Самарканд" && cup.results[0].winners[0].score >= 250, "Samarkand has won with fifty people");
+check(cup.results[0].mine.participants === 178 && cup.results[0].mine.passed === false, "every city learns its place: " + JSON.stringify(cup.results[0].mine));
+check(cup.mine.names.ru === "Самарканд" && cup.mine.score === 0 && cup.mine.participants === 1 && cup.mine.passing === false, "the country follows its champion, from zero: " + JSON.stringify(cup.mine));
+r = await db.query(`select title ->> 'ru' as t, body ->> 'ru' as b from notifications where kind = 'tournament' and user_id = '${SPY_ID}'`);
+check(r.rows.length === 1 && r.rows[0].b.includes("В финале за страну играет Самарканд"), "residents hear their place and who plays on: " + JSON.stringify(r.rows));
 r = await db.query(`select _advance_tournament() as n`);
 check(r.rows[0].n === 0, "a stage is closed once");
-await play("semifinal");
+await db.exec(`delete from notifications where kind = 'tournament'`);
 cup = await finish();
-check(cup.season === 2 && cup.stage === "qualification" && cup.results.length === 1 && cup.results[0].stage === "semifinal" && cup.results[0].winners.length === 1,
-  "one country has no final: its champion is known and a new season begins");
+check(cup.season === 2 && cup.stage === "cities" && cup.mine.score === 0 && cup.results.length === 1 && cup.results[0].stage === "final", "a new month starts from zero");
+r = await db.query(`select count(*)::int as n from notifications where kind = 'tournament'`);
+check(r.rows[0].n === 0, "a country alone in the world is told no place");
 
-// A second country: both champions meet.
+// Six more countries with one city each; the first of them earns the most.
 await db.exec(`
-  insert into countries (id, code, names) values ('77777777-0000-4000-8000-000000000001', 'xx', '{"ru":"Страна Б"}');
-  insert into cities (id, country_id, names) values ('77777777-0000-4000-8000-000000000002', '77777777-0000-4000-8000-000000000001', '{"ru":"Город Б"}');
-  insert into districts (id, city_id, slug, names) values ('77777777-0000-4000-8000-000000000003', '77777777-0000-4000-8000-000000000002', 'b', '{"ru":"Город Б"}');
-  insert into auth.users (id, email) values ('77777777-0000-4000-8000-000000000004', 'b@example.com');
-  insert into district_members (district_id, user_id) values ('77777777-0000-4000-8000-000000000003', '77777777-0000-4000-8000-000000000004');`);
-const abroad = (xp) => db.exec(`insert into user_contributions (user_id, district_id, contrib_date, xp)
-  values ('77777777-0000-4000-8000-000000000004', '77777777-0000-4000-8000-000000000003', (select starts_on from tournament_stages where closed_at is null), ${xp})`);
-for (const stage of ["qualification", "semifinal"]) {
-  await play(stage);
-  await abroad(1);
-  cup = await finish();
-  if (stage === "qualification") check(cup.results[0].winners.every((w) => w.names.ru !== "Город Б"), "every country has its own places");
-}
-check(cup.season === 2 && cup.stage === "final" && cup.countries === 2, "the champions of two countries meet");
-r = await db.query(`select count(*)::int as n from _tournament_table(2, 'final')`);
-check(r.rows[0].n === 2, "one city plays for a country");
-await play("final");
-await abroad(500);
+  insert into countries (id, code, names) select ('77777777-0000-4000-8000-00000000001' || i)::uuid, 'x' || i, jsonb_build_object('ru', 'Страна ' || i) from generate_series(1, 6) i;
+  insert into cities (id, country_id, names) select ('77777777-0000-4000-8000-00000000002' || i)::uuid, ('77777777-0000-4000-8000-00000000001' || i)::uuid, jsonb_build_object('ru', 'Город ' || i) from generate_series(1, 6) i;
+  insert into districts (id, city_id, slug, names) select ('77777777-0000-4000-8000-00000000003' || i)::uuid, ('77777777-0000-4000-8000-00000000002' || i)::uuid, 'abroad-' || i, jsonb_build_object('ru', 'Город ' || i) from generate_series(1, 6) i;
+  insert into auth.users (id, email) select ('7777777' || i || '-0000-4000-8000-000000000004')::uuid, 'abroad-' || i || '@example.com' from generate_series(1, 6) i;
+  insert into district_members (district_id, user_id) select ('77777777-0000-4000-8000-00000000003' || i)::uuid, ('7777777' || i || '-0000-4000-8000-000000000004')::uuid from generate_series(1, 6) i;`);
+const abroad = () => db.exec(`insert into user_contributions (user_id, district_id, contrib_date, xp)
+  select ('7777777' || i || '-0000-4000-8000-000000000004')::uuid, ('77777777-0000-4000-8000-00000000003' || i)::uuid, (select starts_on from tournament_stages where closed_at is null), 7000 - i * 1000 + 1 from generate_series(1, 6) i`);
+await play("cities");
+await abroad();
 cup = await finish();
-check(cup.season === 3 && cup.results.map((x) => x.stage).join() === "final,semifinal" && cup.results[0].winners[0].country_names.ru === "Страна Б", "the world has a champion");
-// Nobody opens the app for two months.
-await db.exec(`update user_contributions set contrib_date = contrib_date - 200;
-  update tournament_stages set starts_on = starts_on - 84, ends_on = ends_on - 84`);
+check(cup.season === 2 && cup.stage === "final" && cup.countries === 7 && cup.mine.participants === 7, "the champions of seven countries meet");
+check(cup.results[0].winners.length === 1 && !cup.results[0].winners[0].names.ru.startsWith("Город "), "every country has its own champion, a foreign one is not shown");
+await play("final");
+await abroad();
 cup = await tournament();
-check(cup.season === 6 && cup.stage === "qualification" && new Date(cup.ends_at) > new Date(), "a long silence is closed at once");
+check(cup.mine.place === 7 && cup.mine.score > 0 && !JSON.stringify(cup).includes("Страна "), "in the final a country sees only its own points");
+await db.exec(`delete from notifications where kind = 'tournament'`);
+cup = await finish();
+check(cup.season === 3 && cup.stage === "cities" && cup.results.length === 1, "the month is over");
+check(cup.results[0].winners.map((w) => w.country_names.ru).join() === "Страна 1,Страна 2,Страна 3,Страна 4,Страна 5", "the five best countries are announced");
+check(cup.results[0].mine.place === 7 && cup.results[0].mine.participants === 7, "and everybody sees the place of their own one");
+r = await db.query(`select title ->> 'ru' as t from notifications where kind = 'tournament' and user_id = '${SPY_ID}'`);
+check(r.rows.length === 1 && r.rows[0].t === "Узбекистан: 7-е место в мире", "the whole country hears its place: " + JSON.stringify(r.rows));
+// Nobody opens the app for three months.
+await db.exec(`update user_contributions set contrib_date = contrib_date - 200;
+  update tournament_stages set starts_on = starts_on - 100, ends_on = ends_on - 100`);
+cup = await tournament();
+check(cup.season > 4 && new Date(cup.ends_at) > new Date() && day(cup.plan[0].ends_at) === "22" && day(cup.plan[0].starts_at) === "01", "a long silence is closed at once and months stay months");
 r = await asSpy(`select get_league() as j`);
 check(r.rows[0].j.entries.every((e) => e.id === DISTRICT_ID) && r.rows[0].j.last_week === null, "an older app sees only its own city in the league");
 await db.exec(`update user_contributions set contrib_date = current_date where district_id = '${DISTRICT_ID}'; delete from notifications where kind = 'tournament';
-  update district_members m set left_at = now() from auth.users u where u.id = m.user_id and (u.email like 'cup-%' or u.email in ('b@example.com', 'spy@example.com'));
-  update profiles set district_id = null where id in (select id from auth.users where email like 'cup-%' or email in ('b@example.com', 'spy@example.com'));
-  update districts set is_active = false where id = '77777777-0000-4000-8000-000000000003'; update cities set is_active = false where id = '77777777-0000-4000-8000-000000000002'`);
+  update district_members m set left_at = now() from auth.users u where u.id = m.user_id and (u.email like 'cup-%' or u.email like 'abroad-%' or u.email = 'spy@example.com');
+  update profiles set district_id = null where id in (select id from auth.users where email like 'cup-%' or email like 'abroad-%' or email = 'spy@example.com');
+  update districts set is_active = false where slug like 'abroad-%'; update cities set is_active = false where id::text like '77777777-%'; update countries set is_active = false where id::text like '77777777-%'`);
 await db.exec(`select set_config('request.jwt.claim.sub', '${USER_ID}', false);`);
 r = await asGuest(`select _close_league_weeks()`);
 check(/permission denied/.test(r.error ?? ""), "clients cannot close a week themselves");

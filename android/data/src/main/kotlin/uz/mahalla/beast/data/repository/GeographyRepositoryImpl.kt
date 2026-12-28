@@ -4,7 +4,6 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.core.network.SupabaseGateway
 import uz.mahalla.beast.core.network.dto.CityDto
@@ -68,17 +67,10 @@ class GeographyRepositoryImpl @Inject constructor(
             .sortedWith(compareBy({ it.kind }, { it.names.ru }))
     }
 
-    override suspend fun getDistricts(cityId: String): Result<List<District>> = safeSupabaseCall {
-        val raw = gateway.tableSelectRaw("districts") {
-            filter {
-                eq("city_id", cityId)
-                eq("is_active", true)
-            }
-        }
-        // The liveliest one first; a server that has not been updated yet may know several.
-        json.decodeFromString<List<DistrictDto>>(raw)
-            .map { it.toDomain() }
-            .sortedByDescending { it.totalXp }
+    /** Through a function and not from the table: the table is closed, because a row carries the points of its city. */
+    override suspend fun getCityPlace(cityId: String): Result<District> = safeSupabaseCall {
+        val raw = gateway.rpcRaw("get_city_place", buildJsonObject { put("p_city_id", cityId) })
+        json.decodeFromString<DistrictDto>(raw).toDomain()
     }
 
     override suspend fun searchDistricts(query: String): Result<List<District>> = safeSupabaseCall {
@@ -89,14 +81,5 @@ class GeographyRepositoryImpl @Inject constructor(
             buildJsonObject { put("p_query", trimmed) },
         )
         json.decodeFromString<List<DistrictDto>>(raw).map { it.toDomain() }
-    }
-
-    override suspend fun getDistrict(districtId: String): Result<District> = safeSupabaseCall {
-        val raw = gateway.tableSelectRaw("districts") {
-            filter { eq("id", districtId) }
-            limit(1)
-        }
-        json.decodeFromString<List<DistrictDto>>(raw).firstOrNull()?.toDomain()
-            ?: throw AppError(AppErrorKey.NOT_FOUND)
     }
 }

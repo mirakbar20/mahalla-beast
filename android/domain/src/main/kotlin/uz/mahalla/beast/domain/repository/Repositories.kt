@@ -14,8 +14,6 @@ import uz.mahalla.beast.domain.model.HomeDashboard
 import uz.mahalla.beast.domain.model.InventoryItem
 import uz.mahalla.beast.domain.model.JoinDistrictResult
 import uz.mahalla.beast.domain.model.Language
-import uz.mahalla.beast.domain.model.League
-import uz.mahalla.beast.domain.model.LeagueBoard
 import uz.mahalla.beast.domain.model.MyContext
 import uz.mahalla.beast.domain.model.PendingSyncResult
 import uz.mahalla.beast.domain.model.ProfileStats
@@ -23,7 +21,6 @@ import uz.mahalla.beast.domain.model.PurchaseResult
 import uz.mahalla.beast.domain.model.RankingBoard
 import uz.mahalla.beast.domain.model.RankingMetric
 import uz.mahalla.beast.domain.model.RankingPeriod
-import uz.mahalla.beast.domain.model.RankingScope
 import uz.mahalla.beast.domain.model.Region
 import uz.mahalla.beast.domain.model.ReportReason
 import uz.mahalla.beast.domain.model.ReportTarget
@@ -31,6 +28,7 @@ import uz.mahalla.beast.domain.model.ShopData
 import uz.mahalla.beast.domain.model.TaskFeed
 import uz.mahalla.beast.domain.model.TaskSubmission
 import uz.mahalla.beast.domain.model.TaskSubmitResult
+import uz.mahalla.beast.domain.model.Tournament
 import uz.mahalla.beast.domain.model.UserProfile
 import uz.mahalla.beast.domain.model.UserSettings
 import uz.mahalla.beast.domain.model.VotingState
@@ -55,11 +53,10 @@ interface GeographyRepository {
     /** Empty for a country that is not divided into regions; its cities are then listed at once. */
     suspend fun getRegions(countryId: String): Result<List<Region>>
     suspend fun getCities(countryId: String, regionId: String? = null): Result<List<City>>
-    suspend fun getDistricts(cityId: String): Result<List<District>>
-    suspend fun searchDistricts(query: String): Result<List<District>>
 
-    /** Adds a mahalla that is missing from the list, or returns the one that already has this name in the city. */
-    suspend fun getDistrict(districtId: String): Result<District>
+    /** The one beast's home of a city, without the points of a foreign one. */
+    suspend fun getCityPlace(cityId: String): Result<District>
+    suspend fun searchDistricts(query: String): Result<List<District>>
 }
 
 interface DistrictRepository {
@@ -102,7 +99,6 @@ interface TaskRepository {
 
 interface RankingRepository {
     suspend fun getRankings(
-        scope: RankingScope,
         period: RankingPeriod,
         limit: Int = 50,
         offset: Int = 0,
@@ -110,8 +106,7 @@ interface RankingRepository {
         metric: RankingMetric = RankingMetric.XP,
     ): Result<RankingBoard>
 
-    /** Without a [league] it is the one of the user's mahalla. */
-    suspend fun getLeague(league: League? = null): Result<LeagueBoard>
+    suspend fun getTournament(): Result<Tournament>
 }
 
 interface LiveUpdatesRepository {

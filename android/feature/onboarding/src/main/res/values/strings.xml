@@ -21,7 +21,7 @@
     <string name="onb_error_display_name">Имя должно быть от 2 до 40 символов</string>
     <string name="onb_error_username">Ник: 3–20 символов, a-z, 0-9 и _</string>
     <string name="onb_error_username_taken">Этот ник уже занят</string>
-    <string name="onb_profile_continue">Выбрать район</string>
+    <string name="onb_profile_continue">Выбрать город</string>
     <string name="onb_location_title">Где вы живёте?</string>
     <string name="onb_location_subtitle">Выберите страну, область, а потом свой город или район. Сменить его можно раз в 30 дней.</string>
     <string name="onb_search_placeholder">Поиск города или района</string>

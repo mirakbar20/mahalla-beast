@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="auth_brand">Mahalla Beast</string>
-    <string name="auth_welcome_title">One district, one beast</string>
-    <string name="auth_welcome_subtitle">Neighbours raise a shared beast together, complete tasks and turn their district into a place to be proud of.</string>
+    <string name="auth_welcome_title">One city, one beast</string>
+    <string name="auth_welcome_subtitle">Neighbours raise a shared beast together, complete tasks and turn their city into a place to be proud of.</string>
     <string name="auth_create_account">Create account</string>
     <string name="auth_continue_google">Continue with Google</string>
     <string name="auth_continue_apple">Continue with Apple</string>
     <string name="auth_have_account">Already have an account?</string>
     <string name="auth_sign_in">Sign in</string>
     <string name="auth_login_title">Welcome back</string>
-    <string name="auth_login_subtitle">Sign in to see how your district\'s beast is doing.</string>
+    <string name="auth_login_subtitle">Sign in to see how your city\'s beast is doing.</string>
     <string name="auth_email_label">Email</string>
     <string name="auth_email_placeholder">name@example.com</string>
     <string name="auth_password_label">Password</string>
     <string name="auth_confirm_password_label">Confirm password</string>
     <string name="auth_forgot_password">Forgot password?</string>
     <string name="auth_no_account">No account yet?</string>
-    <string name="auth_signup_title">Join your district</string>
-    <string name="auth_signup_subtitle">Create an account — the next step lets you pick your district.</string>
+    <string name="auth_signup_title">Join your city</string>
+    <string name="auth_signup_subtitle">Create an account — the next step lets you pick your city.</string>
     <string name="auth_signup_terms">By creating an account you agree to treat your neighbours with respect and never publish their personal data.</string>
     <string name="auth_password_hint">At least 8 characters, letters and digits</string>
     <string name="auth_error_email_invalid">Enter a valid email</string>
@@ -33,7 +33,7 @@
     <string name="auth_reset_subtitle">Once saved, you can sign in with your new password.</string>
     <string name="auth_new_password_label">New password</string>
     <string name="auth_save_password">Save password</string>
-    <string name="auth_password_updated_message">Password updated. Opening your district…</string>
+    <string name="auth_password_updated_message">Password updated. Opening your city…</string>
     <string name="auth_verify_title">Confirm your email</string>
     <string name="auth_verify_subtitle">We sent a letter to %1$s. Open the link in it and come back to the app.</string>
     <string name="auth_verify_hint">You can open the letter on another device too, such as a computer. Then come back here and sign in. No letter? Check Spam or send it again.</string>

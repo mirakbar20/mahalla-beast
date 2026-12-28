@@ -21,7 +21,7 @@
     <string name="onb_error_display_name">Ism 2–40 belgidan iborat bo‘lishi kerak</string>
     <string name="onb_error_username">Nik: 3–20 belgi, a-z, 0-9 va _</string>
     <string name="onb_error_username_taken">Bu nik allaqachon band</string>
-    <string name="onb_profile_continue">Tumanni tanlash</string>
+    <string name="onb_profile_continue">Shaharni tanlash</string>
     <string name="onb_location_title">Qayerda yashaysiz?</string>
     <string name="onb_location_subtitle">Davlat va viloyatni, keyin shahringiz yoki tumaningizni tanlang. Uni 30 kunda bir marta almashtirish mumkin.</string>
     <string name="onb_search_placeholder">Shahar yoki tuman qidirish</string>

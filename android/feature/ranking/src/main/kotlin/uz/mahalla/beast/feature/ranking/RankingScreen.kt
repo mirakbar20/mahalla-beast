@@ -30,13 +30,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.MBIcon
-import uz.mahalla.beast.core.designsystem.art.MBIconTile
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBAvatar
 import uz.mahalla.beast.core.designsystem.components.MBCaption
@@ -59,12 +57,10 @@ import uz.mahalla.beast.core.designsystem.theme.readableWidth
 import uz.mahalla.beast.core.report.ReportSheet
 import uz.mahalla.beast.core.report.ReportViewModel
 import uz.mahalla.beast.core.ui.RefreshOnReturn
-import uz.mahalla.beast.domain.model.League
 import uz.mahalla.beast.domain.model.RankingBoard
 import uz.mahalla.beast.domain.model.RankingEntry
 import uz.mahalla.beast.domain.model.RankingMetric
 import uz.mahalla.beast.domain.model.RankingPeriod
-import uz.mahalla.beast.domain.model.RankingScope
 import uz.mahalla.beast.domain.model.ReportTarget
 
 @Composable
@@ -80,7 +76,6 @@ fun RankingScreen(
         actions = RankingActions(
             selectTab = viewModel::selectTab,
             selectMetric = viewModel::selectMetric,
-            selectLeague = viewModel::selectLeague,
             selectPeriod = viewModel::selectPeriod,
             openDistrict = onOpenDistrict,
             refresh = viewModel::refresh,
@@ -93,7 +88,6 @@ fun RankingScreen(
 internal class RankingActions(
     val selectTab: (RankingTab) -> Unit,
     val selectMetric: (RankingMetric) -> Unit,
-    val selectLeague: (League) -> Unit,
     val selectPeriod: (RankingPeriod) -> Unit,
     val openDistrict: (String) -> Unit,
     val refresh: () -> Unit,
@@ -121,22 +115,22 @@ internal fun RankingContent(state: RankingUiState, actions: RankingActions) {
                 onSelect = actions.selectTab,
             )
         }
-        val league = state.league
-        if (state.tab == RankingTab.LEAGUE) {
-            Chips(League.entries, league?.league, { it.shortName }, actions.selectLeague)
-        } else {
+        if (state.tab == RankingTab.USERS) {
             Chips(RankingMetric.entries, state.metric, { it.label }, actions.selectMetric)
             Spacer(Modifier.height(MBSpacing.xs))
             Chips(RankingPeriod.entries, state.period, { it.label }, actions.selectPeriod)
         }
 
-        val board = state.board
+        val board = state.board.takeIf { state.tab == RankingTab.USERS }
+        val tournament = state.tournament.takeIf { state.tab == RankingTab.TOURNAMENT }
         val error = state.error
         when {
             board != null && board.entries.isNotEmpty() -> MBPullToRefresh(state.refreshing, actions.refresh) {
                 Board(board, state, actions)
             }
-            league != null -> MBPullToRefresh(state.refreshing, actions.refresh) { LeagueTable(league, actions.openDistrict) }
+            tournament != null -> MBPullToRefresh(state.refreshing, actions.refresh) {
+                TournamentPage(tournament, state.district, state.language, actions.openDistrict)
+            }
             state.loading && !state.filled -> MBLoadingState(label = stringResource(R.string.ranking_loading))
             error != null && !state.filled -> MBErrorState(
                 title = stringResource(R.string.ranking_error_title),
@@ -171,43 +165,34 @@ private fun <T> Chips(options: List<T>, selected: T?, label: (T) -> Int, onSelec
 
 @Composable
 private fun Board(board: RankingBoard, state: RankingUiState, actions: RankingActions) {
-    val scope = board.scope
     val metric = state.metric
     val myEntry = board.myEntry
-    // A mahalla has a page of its own. About a person there is only one thing to do: tell a moderator.
-    val open: (String) -> Unit = { id ->
-        when (scope) {
-            RankingScope.DISTRICTS -> actions.openDistrict(id)
-            RankingScope.USERS -> board.entries.firstOrNull { it.id == id }?.let(actions.report)
-        }
-    }
-    val openMine = open.takeIf { scope == RankingScope.DISTRICTS }
+    // About a person there is only one thing to do: tell a moderator. About oneself there is nothing.
+    val open: (String) -> Unit = { id -> board.entries.firstOrNull { it.id == id }?.let(actions.report) }
     MBReadablePane { side, _ ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = side, top = MBSpacing.lg, end = side, bottom = MBSpacing.xl),
             verticalArrangement = Arrangement.spacedBy(MBSpacing.xs),
         ) {
-            if (scope == RankingScope.USERS) {
-                item(key = "header") { TopHeader(state.district?.names?.forLanguage(state.language), board) }
-            }
-            item(key = "podium") { Podium(board.entries.take(PODIUM), scope, metric, myEntry?.id, open) }
+            item(key = "header") { TopHeader(state.district?.names?.forLanguage(state.language), board) }
+            item(key = "podium") { Podium(board.entries.take(PODIUM), metric, myEntry?.id, open) }
             // In a list of a hundred nobody should have to look for themselves.
             if (myEntry != null && myEntry.rank > PODIUM) {
                 item(key = "my-entry") {
                     Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
                         MBCardTitle(stringResource(R.string.ranking_your_position))
-                        RankingRow(myEntry, scope, metric.score(myEntry.score), isMine = true, onOpen = openMine)
+                        RankingRow(myEntry, metric.score(myEntry.score), isMine = true, onOpen = null)
                         Spacer(Modifier.height(MBSpacing.xs))
                     }
                 }
             }
             items(board.entries.drop(PODIUM), key = { it.id }) { entry ->
-                RankingRow(entry, scope, metric.score(entry.score), isMine = entry.id == myEntry?.id, onOpen = if (entry.id == myEntry?.id) openMine else open)
+                RankingRow(entry, metric.score(entry.score), isMine = entry.id == myEntry?.id, onOpen = open.takeIf { entry.id != myEntry?.id })
             }
             item(key = "privacy") {
                 Column(Modifier.padding(top = MBSpacing.sm), verticalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
-                    if (scope == RankingScope.USERS) MBCaption(stringResource(R.string.ranking_report_hint))
+                    MBCaption(stringResource(R.string.ranking_report_hint))
                     MBCaption(stringResource(R.string.ranking_privacy_note))
                 }
             }
@@ -226,7 +211,7 @@ private fun TopHeader(district: String?, board: RankingBoard) {
 }
 
 @Composable
-internal fun RankingRow(entry: RankingEntry, scope: RankingScope, score: String, isMine: Boolean, onOpen: ((String) -> Unit)?) {
+internal fun RankingRow(entry: RankingEntry, score: String, isMine: Boolean, onOpen: ((String) -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     MBPanel(
         modifier = Modifier.fillMaxWidth().openable(entry.id, onOpen),
@@ -241,7 +226,7 @@ internal fun RankingRow(entry: RankingEntry, scope: RankingScope, score: String,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.widthIn(min = 28.dp),
             )
-            Face(entry, scope, size = 40.dp)
+            MBAvatar(entry.id, chosen = entry.avatarUrl, size = 40.dp)
             Column(modifier = Modifier.weight(1f)) {
                 MBCardTitle(entry.title)
                 entry.subtitle?.takeIf { it.isNotBlank() }?.let { MBCaption(it, maxLines = 1) }
@@ -251,24 +236,14 @@ internal fun RankingRow(entry: RankingEntry, scope: RankingScope, score: String,
     }
 }
 
-/** A person has a face, a mahalla has a house. */
-@Composable
-internal fun Face(entry: RankingEntry, scope: RankingScope, size: Dp) {
-    when (scope) {
-        RankingScope.USERS -> MBAvatar(entry.id, chosen = entry.avatarUrl, size = size)
-        RankingScope.DISTRICTS -> MBIconTile(MBIcon.HOUSE, size = size)
-    }
-}
-
 internal fun Modifier.openable(id: String, onOpen: ((String) -> Unit)?): Modifier =
     if (onOpen == null) this else clip(MBShape.card).clickable { onOpen(id) }
 
 @get:StringRes
 private val RankingTab.label: Int
     get() = when (this) {
-        RankingTab.DISTRICTS -> R.string.ranking_scope_districts
-        RankingTab.LEAGUE -> R.string.ranking_scope_league
-        RankingTab.USERS -> R.string.ranking_scope_users
+        RankingTab.TOURNAMENT -> R.string.ranking_tab_tournament
+        RankingTab.USERS -> R.string.ranking_tab_users
     }
 
 @get:StringRes

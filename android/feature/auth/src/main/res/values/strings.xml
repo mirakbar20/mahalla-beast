@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="auth_brand">Mahalla Beast</string>
-    <string name="auth_welcome_title">Один район — один зверь</string>
-    <string name="auth_welcome_subtitle">Жители района вместе растят общего зверя, выполняют задания и превращают его в место, которым гордятся.</string>
+    <string name="auth_welcome_title">Один город — один зверь</string>
+    <string name="auth_welcome_subtitle">Жители города вместе растят общего зверя, выполняют задания и превращают его в место, которым гордятся.</string>
     <string name="auth_create_account">Создать аккаунт</string>
     <string name="auth_continue_google">Продолжить с Google</string>
     <string name="auth_continue_apple">Продолжить с Apple</string>
     <string name="auth_have_account">Уже есть аккаунт?</string>
     <string name="auth_sign_in">Войти</string>
     <string name="auth_login_title">С возвращением</string>
-    <string name="auth_login_subtitle">Войдите, чтобы проверить, как поживает зверь вашего района.</string>
+    <string name="auth_login_subtitle">Войдите, чтобы проверить, как поживает зверь вашего города.</string>
     <string name="auth_email_label">Email</string>
     <string name="auth_email_placeholder">name@example.com</string>
     <string name="auth_password_label">Пароль</string>
     <string name="auth_confirm_password_label">Повторите пароль</string>
     <string name="auth_forgot_password">Забыли пароль?</string>
     <string name="auth_no_account">Нет аккаунта?</string>
-    <string name="auth_signup_title">Присоединяйтесь к району</string>
-    <string name="auth_signup_subtitle">Создайте аккаунт, а на следующем шаге выберите свой район.</string>
+    <string name="auth_signup_title">Присоединяйтесь к городу</string>
+    <string name="auth_signup_subtitle">Создайте аккаунт, а на следующем шаге выберите свой город.</string>
     <string name="auth_signup_terms">Создавая аккаунт, вы соглашаетесь бережно относиться к соседям и не публиковать чужие данные.</string>
     <string name="auth_password_hint">Минимум 8 символов, буквы и цифры</string>
     <string name="auth_error_email_invalid">Введите корректный email</string>
@@ -33,7 +33,7 @@
     <string name="auth_reset_subtitle">После сохранения вы сможете войти с новым паролем.</string>
     <string name="auth_new_password_label">Новый пароль</string>
     <string name="auth_save_password">Сохранить пароль</string>
-    <string name="auth_password_updated_message">Пароль обновлён. Открываем ваш район…</string>
+    <string name="auth_password_updated_message">Пароль обновлён. Открываем ваш город…</string>
     <string name="auth_verify_title">Подтвердите email</string>
     <string name="auth_verify_subtitle">Мы отправили письмо на %1$s. Перейдите по ссылке из письма — и вернитесь в приложение.</string>
     <string name="auth_verify_hint">Письмо можно открыть и на другом устройстве, например на компьютере. Затем вернитесь сюда и войдите. Если письма нет, проверьте папку «Спам» или отправьте его ещё раз.</string>

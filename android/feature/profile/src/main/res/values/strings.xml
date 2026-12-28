@@ -5,7 +5,7 @@
     <string name="profile_loading">Открываем профиль…</string>
     <string name="profile_error_title">Не удалось открыть профиль</string>
     <string name="profile_retry">Повторить</string>
-    <string name="profile_unknown_user">Житель района</string>
+    <string name="profile_unknown_user">Житель города</string>
     <string name="profile_role_admin">Администратор</string>
     <string name="profile_role_moderator">Модератор</string>
     <string name="profile_stat_xp">Опыт</string>
@@ -24,9 +24,9 @@
     <string name="profile_graphics_balanced">Баланс</string>
     <string name="profile_graphics_performance">Экономия</string>
     <string name="profile_public_title">Публичный профиль</string>
-    <string name="profile_public_desc">Показывать имя и ник в рейтингах и на странице района</string>
+    <string name="profile_public_desc">Показывать имя и ник в рейтингах и на странице города</string>
     <string name="profile_notifications_master">Получать уведомления</string>
-    <string name="profile_notifications_desc">Новости района, задания и события. Можно отключить в любой момент.</string>
+    <string name="profile_notifications_desc">Новости города, задания и события. Можно отключить в любой момент.</string>
     <string name="profile_saved">Сохранено</string>
     <string name="profile_logout">Выйти из аккаунта</string>
     <string name="profile_photos_title">Фотографии животных</string>
@@ -39,7 +39,7 @@
     <string name="profile_activity_max">Больше всего за день: %1$d XP</string>
     <string name="profile_notify_tasks">Задания</string>
     <string name="profile_notify_events">События</string>
-    <string name="profile_notify_district">Новости района</string>
+    <string name="profile_notify_district">Новости города</string>
     <string name="profile_activity_period">Последние 14 дней</string>
     <string name="profile_stats_unknown">Нет связи. Опыт и достижения появятся, когда она вернётся.</string>
     <string name="profile_edit_title">Изменить профиль</string>
