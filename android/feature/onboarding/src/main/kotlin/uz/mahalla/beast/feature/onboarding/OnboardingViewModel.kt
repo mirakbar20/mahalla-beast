@@ -1,6 +1,5 @@
 package uz.mahalla.beast.feature.onboarding
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,10 +26,9 @@ import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.Region
 import uz.mahalla.beast.domain.model.UserSettings
 import uz.mahalla.beast.domain.repository.PreferencesRepository
-import uz.mahalla.beast.domain.usecase.AddMahallaUseCase
 import uz.mahalla.beast.domain.usecase.GetCitiesUseCase
 import uz.mahalla.beast.domain.usecase.GetCountriesUseCase
-import uz.mahalla.beast.domain.usecase.GetDistrictsUseCase
+import uz.mahalla.beast.domain.usecase.GetCityPlaceUseCase
 import uz.mahalla.beast.domain.usecase.GetGuestDistrictUseCase
 import uz.mahalla.beast.domain.usecase.GetMyContextUseCase
 import uz.mahalla.beast.domain.usecase.GetRegionsUseCase
@@ -42,7 +40,7 @@ import javax.inject.Inject
 
 enum class OnboardingStep { LANGUAGE, PROFILE, LOCATION, DISTRICT }
 
-enum class LocationLevel { COUNTRY, REGION, CITY, DISTRICT }
+enum class LocationLevel { COUNTRY, REGION, CITY }
 
 data class OnboardingUiState(
     val step: OnboardingStep = OnboardingStep.LANGUAGE,
@@ -54,7 +52,6 @@ data class OnboardingUiState(
     val countries: List<Country> = emptyList(),
     val regions: List<Region> = emptyList(),
     val cities: List<City> = emptyList(),
-    val districts: List<District> = emptyList(),
     val locationLevel: LocationLevel = LocationLevel.COUNTRY,
     val selectedCountry: Country? = null,
     val selectedRegion: Region? = null,
@@ -65,8 +62,6 @@ data class OnboardingUiState(
     val searchQuery: String = "",
     val searchResults: List<District> = emptyList(),
     val searching: Boolean = false,
-    /** Null while nobody is adding a mahalla that is missing from the list. */
-    val newMahalla: NewMahalla? = null,
     val loading: Boolean = false,
     val submitting: Boolean = false,
     val error: AppError? = null,
@@ -75,20 +70,13 @@ data class OnboardingUiState(
     val finished: Boolean = false,
 )
 
-data class NewMahalla(
-    val name: String = "",
-    val saving: Boolean = false,
-    @StringRes val errorRes: Int? = null,
-)
-
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
     private val getCountries: GetCountriesUseCase,
     private val getRegions: GetRegionsUseCase,
     private val getCities: GetCitiesUseCase,
-    private val getDistricts: GetDistrictsUseCase,
+    private val getCityPlace: GetCityPlaceUseCase,
     private val searchDistricts: SearchDistrictsUseCase,
-    private val addMahalla: AddMahallaUseCase,
     private val getMyContext: GetMyContextUseCase,
     private val updateProfile: UpdateProfileUseCase,
     private val joinDistrict: JoinDistrictUseCase,
@@ -189,8 +177,9 @@ class OnboardingViewModel @Inject constructor(
         when (current.locationLevel) {
             LocationLevel.COUNTRY -> loadCountries()
             LocationLevel.REGION -> current.selectedCountry?.let(::selectCountry)
-            LocationLevel.CITY -> current.selectedRegion?.let(::selectRegion) ?: current.selectedCountry?.let(::selectCountry)
-            LocationLevel.DISTRICT -> current.selectedCity?.let(::selectCity)
+            LocationLevel.CITY -> current.selectedCity?.let(::selectCity)
+                ?: current.selectedRegion?.let(::selectRegion)
+                ?: current.selectedCountry?.let(::selectCountry)
         }
     }
 
@@ -208,15 +197,19 @@ class OnboardingViewModel @Inject constructor(
         open(LocationLevel.CITY) { it.copy(selectedRegion = region, selectedCity = null, cities = emptyList()) }
         loadPlaces {
             val cities = getCities(region.countryId, region.id).getOrThrow()
-            return@loadPlaces { it.copy(cities = cities) }
+            // Tashkent is a region of one city: a list of one is not a choice.
+            val only = cities.singleOrNull()
+            if (only != null) selectDistrict(getCityPlace(only.id).getOrThrow())
+            return@loadPlaces { it.copy(cities = cities, selectedCity = only) }
         }
     }
 
+    /** A city or a district has one beast, so its page opens at once: there is nothing left to choose. */
     fun selectCity(city: City) {
-        open(LocationLevel.DISTRICT) { it.copy(selectedCity = city, selectedDistrict = null, districts = emptyList()) }
+        _state.update { it.copy(selectedCity = city) }
         loadPlaces {
-            val districts = getDistricts(city.id).getOrThrow()
-            return@loadPlaces { it.copy(districts = districts) }
+            selectDistrict(getCityPlace(city.id).getOrThrow())
+            return@loadPlaces { it }
         }
     }
 
@@ -231,7 +224,6 @@ class OnboardingViewModel @Inject constructor(
                 searchResults = emptyList(),
                 searching = false,
                 loading = false,
-                newMahalla = null,
                 error = null,
             )
         }
@@ -249,45 +241,6 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 
-    /** Starts with what the person was looking for, so that it need not be typed twice. */
-    fun startNewMahalla() {
-        _state.update { it.copy(newMahalla = NewMahalla(name = it.searchQuery.trim())) }
-    }
-
-    fun onNewMahallaNameChange(value: String) {
-        _state.update { it.copy(newMahalla = it.newMahalla?.copy(name = value.take(MAX_MAHALLA_NAME), errorRes = null)) }
-    }
-
-    fun cancelNewMahalla() {
-        _state.update { if (it.newMahalla?.saving == true) it else it.copy(newMahalla = null) }
-    }
-
-    fun saveNewMahalla() {
-        val city = _state.value.selectedCity ?: return
-        val form = _state.value.newMahalla ?: return
-        if (form.saving) return
-        viewModelScope.launch {
-            _state.update { it.copy(newMahalla = form.copy(saving = true, errorRes = null)) }
-            addMahalla(city.id, form.name).fold(
-                onSuccess = { district ->
-                    _state.update { it.copy(newMahalla = null, districts = (it.districts + district).distinctBy(District::id)) }
-                    selectDistrict(district)
-                },
-                onFailure = { error ->
-                    _state.update { it.copy(newMahalla = form.copy(saving = false, errorRes = newMahallaError(error.asAppError()))) }
-                },
-            )
-        }
-    }
-
-    @StringRes
-    private fun newMahallaError(error: AppError): Int = when (error.key) {
-        AppErrorKey.VALIDATION -> R.string.onb_add_error_name
-        AppErrorKey.RATE_LIMITED -> R.string.onb_add_error_limit
-        AppErrorKey.NETWORK, AppErrorKey.TIMEOUT -> R.string.onb_add_error_network
-        else -> R.string.onb_add_error_other
-    }
-
     fun onSearchQueryChange(value: String) {
         _state.update { it.copy(searchQuery = value, error = null) }
         searchJob?.cancel()
@@ -301,9 +254,10 @@ class OnboardingViewModel @Inject constructor(
             searchDistricts(value).fold(
                 onSuccess = { results ->
                     _state.update {
-                        // Names repeat all over the country: what is in the chosen city or region comes first.
-                        val nearest = compareByDescending<District> { found -> found.cityId == it.selectedCity?.id }
-                            .thenByDescending { found -> found.regionName != null && found.regionName == it.selectedRegion?.names }
+                        // Names repeat all over the country: what is in the chosen region comes first.
+                        val nearest = compareByDescending<District> { found ->
+                            found.regionName != null && found.regionName == it.selectedRegion?.names
+                        }
                         it.copy(searching = false, searchResults = results.sortedWith(nearest))
                     }
                 },
@@ -333,7 +287,7 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun backToLocationList() {
-        _state.update { it.copy(step = OnboardingStep.LOCATION, error = null) }
+        _state.update { it.copy(step = OnboardingStep.LOCATION, selectedCity = null, error = null) }
     }
 
     fun navigateBack() {
@@ -341,22 +295,22 @@ class OnboardingViewModel @Inject constructor(
         when (current.step) {
             OnboardingStep.LANGUAGE -> Unit
             OnboardingStep.PROFILE -> _state.update { it.copy(step = OnboardingStep.LANGUAGE, error = null) }
-            OnboardingStep.DISTRICT -> _state.update { it.copy(step = OnboardingStep.LOCATION, error = null) }
+            OnboardingStep.DISTRICT -> backToLocationList()
             OnboardingStep.LOCATION -> when (current.locationLevel) {
                 LocationLevel.COUNTRY -> _state.update { it.copy(step = OnboardingStep.PROFILE, error = null) }
                 LocationLevel.REGION -> openCountries()
-                LocationLevel.CITY -> if (current.regions.isEmpty()) {
-                    openCountries()
-                } else {
-                    open(LocationLevel.REGION) { it.copy(selectedRegion = null, cities = emptyList()) }
+                LocationLevel.CITY -> when {
+                    // The page of a city is still loading, or did not load: the list of cities is one step back.
+                    current.selectedCity != null -> open(LocationLevel.CITY) { it.copy(selectedCity = null) }
+                    current.regions.isEmpty() -> openCountries()
+                    else -> open(LocationLevel.REGION) { it.copy(selectedRegion = null, cities = emptyList()) }
                 }
-                LocationLevel.DISTRICT -> open(LocationLevel.CITY) { it.copy(selectedCity = null, districts = emptyList()) }
             }
         }
     }
 
     private fun openCountries() = open(LocationLevel.COUNTRY) {
-        it.copy(selectedCountry = null, selectedRegion = null, regions = emptyList(), cities = emptyList())
+        it.copy(selectedCountry = null, selectedRegion = null, selectedCity = null, regions = emptyList(), cities = emptyList())
     }
 
     fun joinSelectedDistrict() {

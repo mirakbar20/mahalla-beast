@@ -15,16 +15,16 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.Instant
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBAvatar
 import uz.mahalla.beast.core.designsystem.components.MBAvatarRow
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBCounter
-import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBListPanel
 import uz.mahalla.beast.core.designsystem.components.MBPanel
 import uz.mahalla.beast.core.designsystem.components.MBPanelDivider
+import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.components.MBSectionHeader
@@ -32,10 +32,9 @@ import uz.mahalla.beast.core.designsystem.components.MBStatCard
 import uz.mahalla.beast.core.designsystem.components.MBStatus
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
-import uz.mahalla.beast.core.ui.color
 import uz.mahalla.beast.core.ui.formatDate
 import uz.mahalla.beast.core.ui.formatDateTime
-import uz.mahalla.beast.core.ui.icon
+import uz.mahalla.beast.core.ui.picture
 import uz.mahalla.beast.domain.model.Beast
 import uz.mahalla.beast.domain.model.BeastDiaryEntry
 import uz.mahalla.beast.domain.model.HomeDashboard
@@ -83,7 +82,7 @@ internal fun TodayCards(beast: Beast, dashboard: HomeDashboard, language: Langua
 @Composable
 internal fun VotingCard(progress: Float, endsAt: Instant?, language: Language, onVote: () -> Unit) {
     ActionCard(
-        icon = MBIcon.VOTE,
+        picture = MBIllustration.BALLOT,
         title = stringResource(R.string.home_voting_title),
         text = endsAt?.let { stringResource(R.string.home_voting_ends, formatDateTime(it, language)) },
         button = stringResource(R.string.home_vote_button),
@@ -95,7 +94,7 @@ internal fun VotingCard(progress: Float, endsAt: Instant?, language: Language, o
 @Composable
 internal fun InviteCard(progress: Float, onInvite: () -> Unit) {
     ActionCard(
-        icon = MBIcon.INVITE,
+        picture = MBIllustration.MAIL,
         title = stringResource(R.string.home_invite_title),
         text = stringResource(R.string.home_invite_message),
         button = stringResource(R.string.home_invite_button),
@@ -106,10 +105,10 @@ internal fun InviteCard(progress: Float, onInvite: () -> Unit) {
 
 /** What brings the beast closer, with the bar for the number above the egg. */
 @Composable
-private fun ActionCard(icon: MBIcon, title: String, text: String?, button: String, progress: Float, onClick: () -> Unit) {
+private fun ActionCard(picture: MBIllustration, title: String, text: String?, button: String, progress: Float, onClick: () -> Unit) {
     MBPanel(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-            MBIconRow(icon) {
+            MBPictureRow(picture) {
                 MBCardTitle(title)
                 if (!text.isNullOrBlank()) MBCaption(text)
             }
@@ -128,7 +127,7 @@ internal fun GoalCard(goal: Task?, tasksAvailable: Int, language: Language) {
                 GoalRow(goal, language)
                 MBPanelDivider()
             }
-            MBIconRow(MBIcon.TASKS) {
+            MBPictureRow(MBIllustration.CLIPBOARD) {
                 MBCardTitle(stringResource(R.string.home_tasks_title))
                 MBCaption(
                     if (tasksAvailable > 0) {
@@ -145,13 +144,13 @@ internal fun GoalCard(goal: Task?, tasksAvailable: Int, language: Language) {
 @Composable
 private fun GoalRow(goal: Task, language: Language) {
     val completed = goal.collective?.isCompleted == true
-    MBIconRow(goal.category.icon, tint = goal.category.color) {
+    MBPictureRow(goal.category.picture) {
         MBCardTitle(stringResource(if (completed) R.string.home_goal_completed else R.string.home_goal_eyebrow))
         MBCaption(goal.title.forLanguage(language))
         goal.collective?.periodEnd?.takeUnless { completed }?.let { end ->
             val days = daysLeft(end)
             MBStatus(
-                icon = MBIcon.CLOCK,
+                picture = MBIllustration.CLOCK,
                 text = if (days > 0) pluralStringResource(R.plurals.home_days_left, days, days) else stringResource(R.string.home_last_day),
                 color = MBTheme.extended.warning,
             )
@@ -168,7 +167,7 @@ internal fun DiarySection(entries: List<BeastDiaryEntry>, language: Language, on
             onAction = onOpenDiary,
         )
         MBListPanel(entries.take(DIARY_PREVIEW)) { _, entry ->
-            MBIconRow(MBIcon.NOTEBOOK) {
+            MBPictureRow(MBIllustration.SCROLL) {
                 MBCardTitle(entry.title.forLanguage(language))
                 entry.body.forLanguage(language).takeIf { it.isNotBlank() }?.let { MBCaption(it, maxLines = 2) }
                 MBCaption(formatDate(entry.createdAt, language))

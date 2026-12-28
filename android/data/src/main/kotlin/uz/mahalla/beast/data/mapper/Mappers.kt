@@ -1,5 +1,7 @@
 package uz.mahalla.beast.data.mapper
 
+import java.time.Instant
+import java.time.OffsetDateTime
 import uz.mahalla.beast.core.network.dto.AchievementDto
 import uz.mahalla.beast.core.network.dto.ActivityDayDto
 import uz.mahalla.beast.core.network.dto.BeastDetailDto
@@ -9,6 +11,7 @@ import uz.mahalla.beast.core.network.dto.CatalogItemDto
 import uz.mahalla.beast.core.network.dto.CityDto
 import uz.mahalla.beast.core.network.dto.CollectiveTaskStateDto
 import uz.mahalla.beast.core.network.dto.CountryDto
+import uz.mahalla.beast.core.network.dto.CountryQuarterDto
 import uz.mahalla.beast.core.network.dto.DiaryEntryDto
 import uz.mahalla.beast.core.network.dto.DiaryPageDto
 import uz.mahalla.beast.core.network.dto.DistrictDto
@@ -19,7 +22,6 @@ import uz.mahalla.beast.core.network.dto.GuestDistrictDto
 import uz.mahalla.beast.core.network.dto.HomeDashboardDto
 import uz.mahalla.beast.core.network.dto.InventoryItemDto
 import uz.mahalla.beast.core.network.dto.JoinDistrictResultDto
-import uz.mahalla.beast.core.network.dto.LeagueBoardDto
 import uz.mahalla.beast.core.network.dto.LocalizedTextDto
 import uz.mahalla.beast.core.network.dto.MembershipDto
 import uz.mahalla.beast.core.network.dto.MyContextDto
@@ -38,6 +40,10 @@ import uz.mahalla.beast.core.network.dto.TaskFeedDto
 import uz.mahalla.beast.core.network.dto.TaskSubmissionDto
 import uz.mahalla.beast.core.network.dto.TaskSubmitResultDto
 import uz.mahalla.beast.core.network.dto.TopContributorDto
+import uz.mahalla.beast.core.network.dto.TournamentDto
+import uz.mahalla.beast.core.network.dto.TournamentPlaceDto
+import uz.mahalla.beast.core.network.dto.TournamentWinnerDto
+import uz.mahalla.beast.core.network.dto.TrophyDto
 import uz.mahalla.beast.core.network.dto.UserTaskStateDto
 import uz.mahalla.beast.core.network.dto.VotingCandidateDto
 import uz.mahalla.beast.core.network.dto.VotingSessionDto
@@ -56,6 +62,9 @@ import uz.mahalla.beast.domain.model.City
 import uz.mahalla.beast.domain.model.CityKind
 import uz.mahalla.beast.domain.model.CollectiveTaskState
 import uz.mahalla.beast.domain.model.Country
+import uz.mahalla.beast.domain.model.CountryPlace
+import uz.mahalla.beast.domain.model.CountryQuarter
+import uz.mahalla.beast.domain.model.CountryResult
 import uz.mahalla.beast.domain.model.Currency
 import uz.mahalla.beast.domain.model.DiaryPage
 import uz.mahalla.beast.domain.model.District
@@ -70,11 +79,6 @@ import uz.mahalla.beast.domain.model.ItemCategory
 import uz.mahalla.beast.domain.model.JoinDistrictResult
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.LevelMath
-import uz.mahalla.beast.domain.model.League
-import uz.mahalla.beast.domain.model.LeagueBoard
-import uz.mahalla.beast.domain.model.LeagueEntry
-import uz.mahalla.beast.domain.model.LeagueMove
-import uz.mahalla.beast.domain.model.LeagueResult
 import uz.mahalla.beast.domain.model.LocalizedText
 import uz.mahalla.beast.domain.model.Membership
 import uz.mahalla.beast.domain.model.MembershipRole
@@ -83,10 +87,11 @@ import uz.mahalla.beast.domain.model.ProfileStats
 import uz.mahalla.beast.domain.model.RankingBoard
 import uz.mahalla.beast.domain.model.RankingEntry
 import uz.mahalla.beast.domain.model.RankingPeriod
-import uz.mahalla.beast.domain.model.RankingScope
 import uz.mahalla.beast.domain.model.Region
 import uz.mahalla.beast.domain.model.SpeciesPalette
 import uz.mahalla.beast.domain.model.SpeciesTraits
+import uz.mahalla.beast.domain.model.StagePlan
+import uz.mahalla.beast.domain.model.StageResult
 import uz.mahalla.beast.domain.model.SubmissionStatus
 import uz.mahalla.beast.domain.model.Task
 import uz.mahalla.beast.domain.model.TaskCategory
@@ -97,6 +102,11 @@ import uz.mahalla.beast.domain.model.TaskSubmission
 import uz.mahalla.beast.domain.model.TaskSubmitResult
 import uz.mahalla.beast.domain.model.ThemeMode
 import uz.mahalla.beast.domain.model.TopContributor
+import uz.mahalla.beast.domain.model.Tournament
+import uz.mahalla.beast.domain.model.TournamentPlace
+import uz.mahalla.beast.domain.model.TournamentStage
+import uz.mahalla.beast.domain.model.TournamentWinner
+import uz.mahalla.beast.domain.model.Trophy
 import uz.mahalla.beast.domain.model.UserProfile
 import uz.mahalla.beast.domain.model.UserRole
 import uz.mahalla.beast.domain.model.UserSettings
@@ -107,8 +117,6 @@ import uz.mahalla.beast.domain.model.VotingSession
 import uz.mahalla.beast.domain.model.VotingState
 import uz.mahalla.beast.domain.model.VotingStatus
 import uz.mahalla.beast.domain.model.Wallet
-import java.time.Instant
-import java.time.OffsetDateTime
 
 fun String?.toInstantOrNull(): Instant? {
     if (this.isNullOrBlank()) return null
@@ -337,7 +345,14 @@ fun profileStatsFrom(dto: ProfileStatsDto): ProfileStats = ProfileStats(
     currentStreakDays = dto.currentStreakDays,
     achievements = dto.achievements.map { it.toDomain() },
     activity = dto.activity.map { it.toDomain() },
+    // A newer server may know victories that this version cannot name.
+    trophies = dto.trophies.mapNotNull { it.toDomainOrNull() },
 )
+
+private fun TrophyDto.toDomainOrNull(): Trophy? {
+    val known = Trophy.Kind.entries.firstOrNull { it.name.equals(kind, ignoreCase = true) } ?: return null
+    return Trophy(id, known, year, number, place, xp, cityNames.toDomain(), countryNames.toDomain())
+}
 
 fun AchievementDto.toDomain(): Achievement = Achievement(
     id = id,
@@ -439,23 +454,66 @@ fun RankingEntryDto.toDomain(): RankingEntry = RankingEntry(
 )
 
 fun RankingBoardDto.toDomain(): RankingBoard = RankingBoard(
-    scope = if (scope.equals("users", ignoreCase = true)) RankingScope.USERS else RankingScope.DISTRICTS,
     period = RankingPeriod.fromWire(period),
     entries = entries.map { it.toDomain() },
     total = total,
     myEntry = myEntry?.toDomain(),
 )
 
-private fun RankingEntryDto.toLeagueEntry() = LeagueEntry(toDomain(), LeagueMove.fromWire(zone))
-
-fun LeagueBoardDto.toDomain(): LeagueBoard = LeagueBoard(
-    league = League.fromNumber(league),
-    myLeague = myLeague?.let(League::fromNumber),
+fun TournamentDto.toDomain(): Tournament = Tournament(
+    season = season,
+    stage = TournamentStage.fromWire(stage),
     endsAt = endsAt.toInstantOrNull(),
-    entries = entries.map { it.toLeagueEntry() },
-    total = total,
-    myEntry = myEntry?.toLeagueEntry(),
-    lastWeek = lastWeek?.let { LeagueResult(League.fromNumber(it.league), it.place, it.participants, LeagueMove.fromWire(it.outcome)) },
+    plan = plan.map { StagePlan(TournamentStage.fromWire(it.stage), it.startsAt.toInstantOrNull(), it.endsAt.toInstantOrNull()) },
+    countedResidents = countedResidents,
+    countries = countries,
+    countryNames = countryNames?.toDomain() ?: LocalizedText.Empty,
+    mine = mine?.toDomain(),
+    results = results.map { result ->
+        StageResult(
+            season = result.season,
+            stage = TournamentStage.fromWire(result.stage),
+            endsAt = result.endsAt.toInstantOrNull(),
+            mine = result.mine?.toDomain(),
+            winners = result.winners.map { it.toDomain() },
+        )
+    },
+    quarter = quarter?.toDomain(),
+)
+
+private fun CountryQuarterDto.toDomain() = CountryQuarter(
+    year = year,
+    number = quarter,
+    endsAt = endsAt.toInstantOrNull(),
+    mine = mine?.toDomain(),
+    results = results.map { result ->
+        CountryResult(
+            year = result.year,
+            period = when {
+                result.half -> CountryResult.Period.HALF
+                else -> result.quarter?.let { CountryResult.Period.entries.getOrNull(it - 1) } ?: CountryResult.Period.YEAR
+            },
+            mine = result.mine?.toDomain(),
+            winners = result.winners.map { CountryPlace(it.id, it.place, it.names.toDomain(), it.score) },
+        )
+    },
+)
+
+private fun TournamentPlaceDto.toDomain() = TournamentPlace(
+    place = place,
+    participants = participants,
+    score = score,
+    people = people,
+    passes = passing || passed,
+    names = names?.toDomain() ?: LocalizedText.Empty,
+)
+
+private fun TournamentWinnerDto.toDomain() = TournamentWinner(
+    place = place,
+    districtId = id,
+    names = names.toDomain(),
+    countryNames = countryNames?.toDomain() ?: LocalizedText.Empty,
+    score = score,
 )
 
 fun EventDto.toDomain(): EventItem = EventItem(

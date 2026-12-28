@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,7 +28,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import uz.mahalla.beast.core.common.userMessage
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBAvatar
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
@@ -157,7 +158,7 @@ private fun AboutPerson(account: MyContext, state: ProfileUiState, actions: Prof
     val stats = state.stats
     MBScreenTitle(title = stringResource(R.string.profile_title)) {
         MBIconCircleButton(
-            icon = MBIcon.REFRESH,
+            picture = MBIllustration.REFRESH,
             contentDescription = stringResource(R.string.profile_refresh),
             onClick = actions.refresh,
         )
@@ -177,6 +178,9 @@ private fun AboutPerson(account: MyContext, state: ProfileUiState, actions: Prof
     }
     WalletRow(account.wallet)
     if (stats != null) {
+        MBSectionHeader(title = stringResource(R.string.profile_trophies_title))
+        Trophies(stats.trophies, state.language)
+
         MBSectionHeader(title = stringResource(R.string.profile_achievements_title))
         AchievementList(stats.achievements, state.language, stringResource(R.string.profile_achievements_empty))
 
@@ -197,7 +201,9 @@ private fun ColumnScope.AccountSettings(account: MyContext, state: ProfileUiStat
         onClick = actions.logout,
         loading = state.loggingOut,
     )
-    MBCaption(stringResource(R.string.profile_version_footer), Modifier.align(Alignment.CenterHorizontally))
+    val context = LocalContext.current
+    val version = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+    MBCaption(stringResource(R.string.profile_version_footer, version), Modifier.align(Alignment.CenterHorizontally))
 }
 
 @Composable

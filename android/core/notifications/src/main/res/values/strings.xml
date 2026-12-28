@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="notifications_channel_district">Новости махалли</string>
-    <string name="notifications_channel_district_desc">События махалли, уровни зверя и итоги соревнований</string>
+    <string name="notifications_channel_district">Новости города</string>
+    <string name="notifications_channel_district_desc">События города, уровни зверя и итоги соревнований</string>
     <string name="notifications_channel_tasks">Задания</string>
     <string name="notifications_channel_tasks_desc">Новые задания и напоминания</string>
     <string name="notifications_default_title">Mahalla Beast</string>

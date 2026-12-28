@@ -18,7 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.BeastArt
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBSceneLayout
 import uz.mahalla.beast.core.designsystem.art.Outfit
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
@@ -120,7 +120,7 @@ private fun BoxScope.BeastScene(state: BeastUiState, actions: BeastActions, outf
         modifier = Modifier.padding(horizontal = MBScreen.horizontal, vertical = MBSpacing.xs),
     ) {
         MBIconCircleButton(
-            icon = MBIcon.REFRESH,
+            picture = MBIllustration.REFRESH,
             contentDescription = stringResource(R.string.beast_refresh),
             onClick = actions.refresh,
         )

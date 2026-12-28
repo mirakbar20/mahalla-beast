@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="shop_title">Do‘kon</string>
-    <string name="shop_subtitle">Maxluq va mahalla uchun kosmetika</string>
+    <string name="shop_subtitle">Maxluq va shahar uchun kosmetika</string>
     <string name="shop_refresh">Yangilash</string>
     <string name="shop_loading">Do‘kon yuklanmoqda…</string>
     <string name="shop_error_title">Do‘konni ochib bo‘lmadi</string>

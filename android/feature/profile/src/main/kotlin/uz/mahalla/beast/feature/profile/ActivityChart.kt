@@ -16,12 +16,12 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBCounter
-import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBPanel
+import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
@@ -44,7 +44,7 @@ internal fun lastDays(activity: List<ActivityDay>, today: LocalDate, count: Int 
 internal fun ActivityChart(activity: List<ActivityDay>, language: Language, today: LocalDate = LocalDate.now(ZoneOffset.UTC)) {
     if (activity.isEmpty()) {
         MBPanel(modifier = Modifier.fillMaxWidth()) {
-            MBIconRow(MBIcon.LIGHTNING) { MBCaption(stringResource(R.string.profile_activity_empty)) }
+            MBPictureRow(MBIllustration.BOLT) { MBCaption(stringResource(R.string.profile_activity_empty)) }
         }
         return
     }

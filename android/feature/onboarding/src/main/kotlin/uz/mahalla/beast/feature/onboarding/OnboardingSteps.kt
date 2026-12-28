@@ -24,7 +24,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.common.userMessage
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBAvatar
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
@@ -100,7 +100,7 @@ internal fun ProfileStep(state: OnboardingUiState, actions: OnboardingActions) {
             onValueChange = actions.displayName,
             label = stringResource(R.string.onb_display_name_label),
             placeholder = stringResource(R.string.onb_display_name_placeholder),
-            leadingIcon = MBIcon.PERSON,
+            leadingPicture = MBIllustration.PERSON,
             enabled = !state.submitting,
             errorText = state.fieldErrors[OnboardingViewModel.DISPLAY_NAME_FIELD]?.let { stringResource(it) },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
@@ -110,7 +110,7 @@ internal fun ProfileStep(state: OnboardingUiState, actions: OnboardingActions) {
             onValueChange = actions.username,
             label = stringResource(R.string.onb_username_label),
             placeholder = "aziz_1990",
-            leadingIcon = MBIcon.AT,
+            leadingPicture = MBIllustration.AT,
             supportingText = stringResource(R.string.onb_username_hint),
             enabled = !state.submitting,
             errorText = state.fieldErrors[OnboardingViewModel.USERNAME_FIELD]?.let { stringResource(it) },

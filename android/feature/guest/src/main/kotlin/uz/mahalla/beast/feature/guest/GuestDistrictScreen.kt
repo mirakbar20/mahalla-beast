@@ -26,17 +26,17 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.BeastArt
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBSceneLayout
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
-import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBLevelRing
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
 import uz.mahalla.beast.core.designsystem.components.MBPanel
+import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.components.MBSectionHeader
 import uz.mahalla.beast.core.designsystem.components.MBStat
@@ -128,17 +128,18 @@ private fun GuestDistrictContent(guest: GuestDistrict, state: GuestDistrictUiSta
             if (!guest.viewerIsMember) MBNotice(stringResource(R.string.guest_banner_guest))
             guest.district.description.forLanguage(language).takeIf { it.isNotBlank() }?.let { MBCaption(it) }
             MBStatRow(
-                listOf(
+                listOfNotNull(
                     MBStat(stringResource(R.string.guest_stat_members), (guest.district.membersCount ?: 0).toString()),
                     MBStat(stringResource(R.string.guest_stat_level), guest.district.level.toString()),
-                    MBStat(stringResource(R.string.guest_stat_xp), guest.district.totalXp.toString()),
+                    // The points of another city are secret, the server does not send them.
+                    MBStat(stringResource(R.string.guest_stat_xp), guest.district.totalXp.toString()).takeIf { guest.viewerIsMember },
                 ),
             )
 
             MBSectionHeader(title = stringResource(R.string.guest_events_title))
             if (guest.guestEvents.isEmpty()) {
                 MBPanel(modifier = Modifier.fillMaxWidth()) {
-                    MBIconRow(MBIcon.CALENDAR) { MBCaption(stringResource(R.string.guest_events_empty)) }
+                    MBPictureRow(MBIllustration.CALENDAR) { MBCaption(stringResource(R.string.guest_events_empty)) }
                 }
             }
             guest.guestEvents.forEach { event ->
@@ -176,21 +177,18 @@ private fun BoxScope.GuestScene(guest: GuestDistrict, language: Language, action
     )
     MBTopBar(
         title = guest.district.names.forLanguage(language).ifBlank { stringResource(R.string.guest_title_fallback) },
-        subtitle = listOfNotNull(guest.district.regionName, guest.district.cityName)
-            .distinct()
-            .joinToString(", ") { it.forLanguage(language) }
-            .ifBlank { null },
+        subtitle = guest.district.regionName?.forLanguage(language)?.ifBlank { null },
         onBack = actions.back,
         subtitleColor = MBTheme.extended.stage.soft,
     ) {
         MBIconCircleButton(
-            icon = MBIcon.FLAG,
+            picture = MBIllustration.FLAG,
             contentDescription = stringResource(R.string.guest_report),
             onClick = { actions.report(guest.district) },
             modifier = Modifier.padding(end = MBSpacing.xs),
         )
         MBIconCircleButton(
-            icon = MBIcon.REFRESH,
+            picture = MBIllustration.REFRESH,
             contentDescription = stringResource(R.string.guest_refresh),
             onClick = actions.refresh,
         )
@@ -219,16 +217,20 @@ private fun BeastOrEgg(guest: GuestDistrict, language: Language) {
         return
     }
     val levelLabel = stringResource(R.string.guest_beast_level, beast.level)
-    val progress = beast.levelProgress
+    // Without the points of another city its ring stays empty.
+    val progress = beast.levelProgress.takeIf { guest.viewerIsMember }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-        MBLevelRing(beast.level, progress.fraction, Modifier.clearAndSetSemantics { contentDescription = levelLabel })
+        MBLevelRing(beast.level, progress?.fraction ?: 0f, Modifier.clearAndSetSemantics { contentDescription = levelLabel })
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MBSpacing.xxs)) {
             MBSectionHeader(
                 title = beast.name
                     .ifBlank { beast.species?.names?.forLanguage(language).orEmpty() }
                     .ifBlank { stringResource(R.string.guest_beast_fallback) },
             )
-            MBCaption(stringResource(R.string.guest_beast_xp, progress.xpIntoLevel, progress.xpForNextLevel, beast.level + 1))
+            MBCaption(
+                if (progress == null) levelLabel
+                else stringResource(R.string.guest_beast_xp, progress.xpIntoLevel, progress.xpForNextLevel, beast.level + 1),
+            )
         }
     }
 }

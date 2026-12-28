@@ -43,7 +43,7 @@ object MBSize {
     val touch = 48.dp
     val buttonSmall = 42.dp
     val icon = 22.dp
-    val iconSmall = 18.dp
+    val iconSmall = 20.dp
     val progress = 7.dp
     val divider = 1.dp
     val focus = 2.dp

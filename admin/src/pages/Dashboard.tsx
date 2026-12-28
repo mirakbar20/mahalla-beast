@@ -119,7 +119,7 @@ export function Dashboard({ onOpenModeration }: DashboardProps) {
 
           <section className="panel">
             <div className="panel-head">
-              <h2>Топ махаллей по опыту</h2>
+              <h2>Топ городов по опыту</h2>
             </div>
             <div className="table-wrap">
               <table className="table">

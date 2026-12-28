@@ -25,6 +25,11 @@ const files = [
   "migrations/20261228000400_admin_tools.sql",
   "migrations/20261228000500_live_updates.sql",
   "migrations/20261228000600_aura_items.sql",
+  "migrations/20261228000700_one_beast_per_district.sql",
+  "migrations/20261228000800_secret_scores.sql",
+  "migrations/20261228000900_tournament.sql",
+  "migrations/20261228001000_quarters_and_trophies.sql",
+  "migrations/20261228001100_one_team_per_region.sql",
   "seed.sql",
 ];
 

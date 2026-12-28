@@ -2,11 +2,10 @@
 <resources>
     <string name="ranking_title">Reyting</string>
     <string name="ranking_refresh">Yangilash</string>
-    <string name="ranking_scope_districts">Mahallalar</string>
-    <string name="ranking_scope_users">Top-100</string>
+    <string name="ranking_tab_users">Top-100</string>
     <string name="ranking_period_daily">Bugun</string>
     <string name="ranking_period_weekly">Hafta</string>
-    <string name="ranking_period_seasonal">Mavsum</string>
+    <string name="ranking_period_seasonal">Oy</string>
     <string name="ranking_period_all_time">Butun davr</string>
     <string name="ranking_loading">Reyting hisoblanmoqda…</string>
     <string name="ranking_error_title">Reytingni yuklab bo‘lmadi</string>
@@ -21,29 +20,9 @@
         <item quantity="one">%1$d ishtirokchi</item>
         <item quantity="other">%1$d ishtirokchi</item>
     </plurals>
-    <string name="ranking_scope_league">Liga</string>
     <string name="ranking_metric_xp">Tajriba</string>
     <string name="ranking_metric_activity">Faollik</string>
     <string name="ranking_metric_tasks">Topshiriqlar</string>
-    <string name="ranking_league_bronze">Bronza</string>
-    <string name="ranking_league_silver">Kumush</string>
-    <string name="ranking_league_gold">Oltin</string>
-    <string name="ranking_league_platinum">Platina</string>
-    <string name="ranking_league_diamond">Olmos</string>
-    <string name="ranking_league_bronze_full">Bronza ligasi</string>
-    <string name="ranking_league_silver_full">Kumush ligasi</string>
-    <string name="ranking_league_gold_full">Oltin liga</string>
-    <string name="ranking_league_platinum_full">Platina ligasi</string>
-    <string name="ranking_league_diamond_full">Olmos ligasi</string>
-    <string name="ranking_league_mine">Mahallangiz shu yerda</string>
-    <string name="ranking_league_up">Yuqoriga ko‘tariladi</string>
-    <string name="ranking_league_stay">Ligada qoladi</string>
-    <string name="ranking_league_down">Pastga tushishi mumkin</string>
-    <string name="ranking_league_last_up">O‘tgan hafta: %2$d ta ichida %1$d-o‘rin. Mahalla ko‘tarildi.</string>
-    <string name="ranking_league_last_stay">O‘tgan hafta: %2$d ta ichida %1$d-o‘rin.</string>
-    <string name="ranking_league_last_down">O‘tgan hafta: %2$d ta ichida %1$d-o‘rin. Yangi hafta, yangi imkoniyat.</string>
-    <string name="ranking_league_empty">Bu ligada hozircha hech kim yo‘q.</string>
-    <string name="ranking_league_rules">Hafta dushanbadan boshlanadi. Eng yaxshi mahallalarning beshdan biri ko‘tariladi, oxirgi beshdan biri tushadi.</string>
     <plurals name="ranking_score_days">
         <item quantity="one">%1$d kun</item>
         <item quantity="other">%1$d kun</item>
@@ -52,17 +31,54 @@
         <item quantity="one">%1$d topshiriq</item>
         <item quantity="other">%1$d topshiriq</item>
     </plurals>
-    <plurals name="ranking_league_size">
-        <item quantity="one">%1$d mahalla</item>
-        <item quantity="other">%1$d mahalla</item>
-    </plurals>
-    <plurals name="ranking_league_days_left">
+    <plurals name="ranking_days_left">
         <item quantity="one">%1$d kun qoldi</item>
         <item quantity="other">%1$d kun qoldi</item>
     </plurals>
-    <plurals name="ranking_league_hours_left">
+    <plurals name="ranking_hours_left">
         <item quantity="one">%1$d soat qoldi</item>
         <item quantity="other">%1$d soat qoldi</item>
     </plurals>
     <string name="ranking_report_hint">Qo‘shnining ismi haqoratli bo‘lsa yoki u halol o‘ynamasa, uni bosing.</string>
+    <string name="ranking_tab_tournament">Turnir</string>
+    <string name="ranking_place">%1$d-o‘rin</string>
+    <string name="ranking_place_of">%1$d tadan</string>
+    <string name="ranking_place_none">Hozircha ball yo‘q. Vazifani bajaring va shahringiz o‘rin oladi.</string>
+    <plurals name="ranking_people_helped">
+        <item quantity="one">%1$d nafar aholi ball keltirdi.</item>
+        <item quantity="other">%1$d nafar aholi ball keltirdi.</item>
+    </plurals>
+    <string name="ranking_no_city">Turnirda o‘ynash uchun shahringizni tanlang.</string>
+    <string name="ranking_dates">%1$s — %2$s</string>
+    <string name="ranking_stage_over">Tugadi</string>
+    <string name="ranking_stage_now">Hozir davom etmoqda</string>
+    <string name="ranking_results_none">Bu bosqichda hech kim ball to‘plamadi.</string>
+    <string name="ranking_stage_cities">Shaharlar turniri</string>
+    <string name="ranking_stage_final">Mamlakatlar finali</string>
+    <string name="ranking_stage_cities_about">Mamlakatning barcha shaharlari finaldagi bitta o‘rin uchun kurashadi</string>
+    <string name="ranking_stage_final_about">Har bir mamlakatning eng yaxshi shahri oy oxirigacha uning nomidan o‘ynaydi</string>
+    <string name="ranking_passing">Hozir siz birinchisiz va finalga chiqyapsiz</string>
+    <string name="ranking_not_passing">Finalga faqat birinchi o‘rin chiqadi</string>
+    <string name="ranking_in_top">Hozir mamlakatingiz top-5 da</string>
+    <string name="ranking_not_in_top">Top-5 uchun hozircha ball yetmayapti</string>
+    <string name="ranking_alone">Hozircha o‘yinda bitta mamlakat bor. Boshqalar qo‘shilganda dunyodagi o‘rin paydo bo‘ladi.</string>
+    <string name="ranking_champion">Mamlakat nomidan o‘ynaydi: %1$s</string>
+    <string name="ranking_no_champion">Bu oy mamlakat nomidan hech kim o‘ynamaydi: shaharlarda ball bo‘lmagan.</string>
+    <string name="ranking_final_none">Final noldan boshlandi, hozircha ball yo‘q.</string>
+    <string name="ranking_counted">Eng faol %1$d kishining balli hisoblanadi, shuning uchun katta va kichik shaharlar teng o‘ynaydi.</string>
+    <string name="ranking_path">Oy qanday o‘tadi</string>
+    <string name="ranking_top_countries">Top-5 mamlakat</string>
+    <string name="ranking_top_countries_about">Eng yaxshi besh mamlakat va sizning o‘rningiz. Keyin hamma yana noldan boshlaydi</string>
+    <string name="ranking_secret_cities">Boshqa shaharlarning ballari bosqich tugaguncha yashirin. Ular ham siznikini ko‘rmaydi.</string>
+    <string name="ranking_secret_final">Boshqa mamlakatlarning ballari oy tugaguncha yashirin. Ular ham siznikini ko‘rmaydi.</string>
+    <string name="ranking_results_cities">Mamlakat chempioni</string>
+    <string name="ranking_results_final">Top-5 mamlakat · %1$s</string>
+    <string name="ranking_results_mine">Shahringiz: %2$d tadan %1$d-o‘rin</string>
+    <string name="ranking_results_country">%1$s: dunyoda %2$d-o‘rin</string>
+    <string name="ranking_quarter">%2$d-yil, %1$d-chorak</string>
+    <string name="ranking_quarter_about">Mamlakatning barcha aholisi ballari qo‘shiladi. 1-iyulda ikki chorak yil yarim finalini, 31-dekabrda to‘rt chorak yil yakunini beradi.</string>
+    <string name="ranking_results_country_place">Hozir %2$d tadan %1$d-o‘rin</string>
+    <string name="ranking_quarter_results">Yakunlar: %2$d-yil, %1$d-chorak</string>
+    <string name="ranking_half_results">%1$d-yil yarim finali</string>
+    <string name="ranking_year_results">%1$d-yil yakunlari</string>
 </resources>

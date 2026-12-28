@@ -13,41 +13,34 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.BeastArt
 import uz.mahalla.beast.core.designsystem.art.BeastCard
-import uz.mahalla.beast.core.designsystem.art.MBIcon
-import uz.mahalla.beast.core.designsystem.art.MBIconImage
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBEmptyState
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
-import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
 import uz.mahalla.beast.core.designsystem.components.MBPanel
+import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.components.MBStat
@@ -102,7 +95,6 @@ private val LocationLevel.title: Int
         LocationLevel.COUNTRY -> R.string.onb_location_title
         LocationLevel.REGION -> R.string.onb_region_title
         LocationLevel.CITY -> R.string.onb_city_title
-        LocationLevel.DISTRICT -> R.string.onb_mahalla_title
     }
 
 private fun LazyListScope.placesOfLevel(state: OnboardingUiState, actions: OnboardingActions) {
@@ -119,27 +111,14 @@ private fun LazyListScope.placesOfLevel(state: OnboardingUiState, actions: Onboa
             )
         }
         state.locationLevel == LocationLevel.COUNTRY -> places(state.countries, actions.retry, { it.id }) { country ->
-            PlaceCard(MBIcon.GLOBE, country.names.forLanguage(language), null) { actions.country(country) }
+            PlaceCard(MBIllustration.GLOBE, country.names.forLanguage(language), null) { actions.country(country) }
         }
         state.locationLevel == LocationLevel.REGION -> places(state.regions, actions.retry, { it.id }) { region ->
-            PlaceCard(MBIcon.MAP_PIN, region.names.forLanguage(language), null) { actions.region(region) }
+            PlaceCard(MBIllustration.PIN, region.names.forLanguage(language), null) { actions.region(region) }
         }
-        state.locationLevel == LocationLevel.CITY -> places(state.cities, actions.retry, { it.id }) { city ->
-            val icon = if (city.kind == CityKind.CITY) MBIcon.CITY else MBIcon.TREE
-            PlaceCard(icon, city.names.forLanguage(language), null) { actions.city(city) }
-        }
-        state.districts.isEmpty() && state.newMahalla == null -> message {
-            MBEmptyState(
-                title = stringResource(R.string.onb_city_empty_title),
-                message = stringResource(R.string.onb_city_empty_message),
-                picture = MBIllustration.SEEDLING,
-                actionText = stringResource(R.string.onb_add_button),
-                onAction = actions.newMahalla.start,
-            )
-        }
-        else -> {
-            items(state.districts, key = { it.id }) { DistrictCard(it, language, actions.district) }
-            addMahalla(state.newMahalla, actions.newMahalla)
+        else -> places(state.cities, actions.retry, { it.id }) { city ->
+            val picture = if (city.kind == CityKind.CITY) MBIllustration.CITY else MBIllustration.TREE
+            PlaceCard(picture, city.names.forLanguage(language), null) { actions.city(city) }
         }
     }
 }
@@ -147,7 +126,6 @@ private fun LazyListScope.placesOfLevel(state: OnboardingUiState, actions: Onboa
 /** Looks through the whole country, so that a person who knows the name need not go through the regions. */
 private fun LazyListScope.searchResults(state: OnboardingUiState, actions: OnboardingActions) {
     val error = state.error
-    val canAdd = state.locationLevel == LocationLevel.DISTRICT
     when {
         error != null -> item(key = "search-error") {
             MBNotice(error.userMessage(LocalContext.current), tone = MBNoticeTone.ERROR)
@@ -156,59 +134,10 @@ private fun LazyListScope.searchResults(state: OnboardingUiState, actions: Onboa
         else -> {
             if (state.searchResults.isEmpty()) {
                 item(key = "search-empty") {
-                    MBNotice(stringResource(if (canAdd) R.string.onb_search_empty else R.string.onb_search_empty_pick_city))
+                    MBNotice(stringResource(R.string.onb_search_empty))
                 }
             }
-            items(state.searchResults, key = { it.id }) { DistrictCard(it, state.language, actions.district, withPlace = true) }
-            if (canAdd) addMahalla(state.newMahalla, actions.newMahalla)
-        }
-    }
-}
-
-/** The card opens into a form in its place. */
-private fun LazyListScope.addMahalla(form: NewMahalla?, actions: NewMahallaActions) {
-    item(key = "add") {
-        if (form != null) {
-            NewMahallaForm(form, actions)
-        } else {
-            PlaceCard(
-                icon = MBIcon.PLUS,
-                title = stringResource(R.string.onb_add_card_title),
-                caption = stringResource(R.string.onb_add_card_message),
-                onClick = actions.start,
-            )
-        }
-    }
-}
-
-@Composable
-private fun NewMahallaForm(form: NewMahalla, actions: NewMahallaActions) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    MBPanel(modifier = Modifier.fillMaxWidth()) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-            MBIconRow(MBIcon.PLUS, Modifier.fillMaxWidth()) {
-                MBCardTitle(stringResource(R.string.onb_add_title))
-                MBCaption(stringResource(R.string.onb_add_card_message))
-            }
-            MBTextField(
-                value = form.name,
-                onValueChange = actions.name,
-                label = stringResource(R.string.onb_add_name_label),
-                modifier = Modifier.focusRequester(focus),
-                placeholder = stringResource(R.string.onb_add_name_placeholder),
-                enabled = !form.saving,
-                errorText = form.errorRes?.let { stringResource(it) },
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (form.name.isNotBlank()) actions.save() }),
-            )
-            MBPrimaryButton(
-                text = stringResource(R.string.onb_add_button),
-                onClick = actions.save,
-                enabled = form.name.isNotBlank(),
-                loading = form.saving,
-            )
-            MBTextButton(text = stringResource(R.string.onb_add_cancel), onClick = actions.cancel, enabled = !form.saving)
+            items(state.searchResults, key = { it.id }) { DistrictCard(it, state.language, actions.district) }
         }
     }
 }
@@ -244,34 +173,31 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
         value = query,
         onValueChange = onChange,
         label = stringResource(R.string.onb_search_placeholder),
-        leadingIcon = MBIcon.SEARCH,
+        leadingPicture = MBIllustration.SEARCH,
         supportingText = if (query.trim().length < MIN_QUERY) stringResource(R.string.onb_search_hint) else null,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
     )
 }
 
 @Composable
-private fun DistrictCard(district: District, language: Language, onSelect: (District) -> Unit, withPlace: Boolean = false) {
-    val place = listOfNotNull(district.regionName, district.cityName)
-        .distinct()
-        .joinToString(", ") { it.forLanguage(language) }
-        .takeIf { withPlace && it.isNotBlank() }
+private fun DistrictCard(district: District, language: Language, onSelect: (District) -> Unit) {
+    val place = district.regionName?.forLanguage(language)?.takeIf { it.isNotBlank() }
     val members = district.membersCount?.let { pluralStringResource(R.plurals.onb_district_members, it, it) }
     // The first level says only that nobody has done anything yet.
     val level = district.level.takeIf { it > 1 }?.let { stringResource(R.string.onb_district_level, it) }
     val caption = listOfNotNull(place, members, level).joinToString(" · ").ifBlank { null }
-    PlaceCard(MBIcon.HOUSE, district.names.forLanguage(language), caption) { onSelect(district) }
+    PlaceCard(MBIllustration.PIN, district.names.forLanguage(language), caption) { onSelect(district) }
 }
 
 @Composable
-private fun PlaceCard(icon: MBIcon, title: String, caption: String?, onClick: () -> Unit) {
+private fun PlaceCard(picture: MBIllustration, title: String, caption: String?, onClick: () -> Unit) {
     MBPanel(modifier = Modifier.fillMaxWidth().clip(MBShape.card).clickable(role = Role.Button, onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            MBIconRow(icon, Modifier.weight(1f)) {
+            MBPictureRow(picture, Modifier.weight(1f)) {
                 MBCardTitle(title)
                 if (caption != null) MBCaption(caption)
             }
-            MBIconImage(MBIcon.CHEVRON, size = MBSize.iconSmall, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            MBPicture(MBIllustration.CHEVRON, size = MBSize.iconSmall)
         }
     }
 }

@@ -10,20 +10,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.flow.map
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardBody
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
-import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBPanel
+import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.components.MBSmallButton
 import uz.mahalla.beast.core.designsystem.components.MBStatus
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.ui.RewardFooter
-import uz.mahalla.beast.core.ui.color
-import uz.mahalla.beast.core.ui.icon
+import uz.mahalla.beast.core.ui.picture
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.Task
 import uz.mahalla.beast.domain.model.TaskCategory
@@ -51,7 +50,7 @@ internal fun TaskCard(
                 }
             },
         ) {
-            MBIconRow(task.category.icon, tint = task.category.color) {
+            MBPictureRow(task.category.picture) {
                 MBCardTitle(task.title.forLanguage(language))
                 MBCaption(taskKind(task))
             }
@@ -81,8 +80,8 @@ private fun taskKind(task: Task): String {
 private fun TaskAction(status: TaskPeriodStatus, submitting: Boolean, enabled: Boolean, onSubmit: () -> Unit) {
     val extended = MBTheme.extended
     when (status) {
-        TaskPeriodStatus.PENDING_REVIEW -> MBStatus(MBIcon.CLOCK, stringResource(R.string.tasks_status_pending), extended.warning)
-        TaskPeriodStatus.APPROVED -> MBStatus(MBIcon.CHECK_CIRCLE, stringResource(R.string.tasks_status_approved), extended.success)
+        TaskPeriodStatus.PENDING_REVIEW -> MBStatus(MBIllustration.CLOCK, stringResource(R.string.tasks_status_pending), extended.warning)
+        TaskPeriodStatus.APPROVED -> MBStatus(MBIllustration.CHECK, stringResource(R.string.tasks_status_approved), extended.success)
         TaskPeriodStatus.AVAILABLE, TaskPeriodStatus.REJECTED -> MBSmallButton(
             text = stringResource(if (status == TaskPeriodStatus.REJECTED) R.string.tasks_action_retry else R.string.tasks_action_do),
             onClick = onSubmit,

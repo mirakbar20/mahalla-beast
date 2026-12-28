@@ -30,7 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import uz.mahalla.beast.core.designsystem.art.MBIconImage
+import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
@@ -107,11 +107,11 @@ private fun Tab(tab: MainTab, selected: Boolean, onClick: () -> Unit, modifier: 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MBSpacing.xxs, Alignment.CenterVertically),
     ) {
-        MBIconImage(
-            icon = if (selected) tab.selectedIcon else tab.icon,
-            size = 25.dp,
-            tint = color,
+        MBPicture(
+            illustration = tab.picture,
+            size = 30.dp,
             modifier = Modifier.graphicsLayer {
+                alpha = 0.7f + 0.3f * lift.coerceIn(0f, 1f)
                 scaleX = 1f + 0.08f * lift
                 scaleY = 1f + 0.08f * lift
             },

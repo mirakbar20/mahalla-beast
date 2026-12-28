@@ -31,12 +31,12 @@
     <string name="tasks_result_queued_title">Saved and will be sent later</string>
     <string name="tasks_result_queued_message">No network. The task will be sent automatically when you are back online, and rewards are credited by the server after verification.</string>
     <string name="tasks_result_done_title">Task completed!</string>
-    <string name="tasks_result_done_message">Rewards have been added to your beast and mahalla.</string>
+    <string name="tasks_result_done_message">Rewards have been added to your beast and city.</string>
     <string name="tasks_result_review_title">Sent for review</string>
     <string name="tasks_result_review_message">Rewards arrive after confirmation.</string>
     <string name="tasks_result_level_up">The beast reached level %1$d!</string>
     <string name="tasks_result_stage_up">The beast entered a new stage of growth!</string>
-    <string name="tasks_result_collective_done">The mahalla collective goal is complete!</string>
+    <string name="tasks_result_collective_done">The city collective goal is complete!</string>
     <string name="tasks_result_dismiss">Got it</string>
     <string name="tasks_health_unavailable">Health Connect is not available on this device. Install Health Connect from Google Play.</string>
     <string name="tasks_health_update_required">Update Health Connect to submit step tasks.</string>

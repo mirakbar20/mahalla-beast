@@ -58,7 +58,7 @@ class ShopContentTest : ScreenTest() {
     fun `items show their price and only affordable ones can be bought`() {
         show(state, "items")
         compose.onNodeWithContentDescription("Купить «Полосатый платок» за 120 монет").performClick()
-        compose.onNodeWithContentDescription("Купить «Венец махалли» за 45 кристаллов").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Купить «Венец района» за 45 кристаллов").assertIsNotEnabled()
         compose.onNodeWithText("Куплено").assertIsDisplayed()
         assertEquals(listOf("buy acc_scarf"), done)
     }
@@ -114,7 +114,7 @@ class ShopContentTest : ScreenTest() {
 
     private val packs = listOf(CrystalPack("p50", 50), CrystalPack("p120", 120))
 
-    private val crown = item("acc_crown", "Венец махалли", ItemCategory.ACCESSORY, "legendary", 45, Currency.CRYSTALS)
+    private val crown = item("acc_crown", "Венец района", ItemCategory.ACCESSORY, "legendary", 45, Currency.CRYSTALS)
     private val lantern = item("decor_lantern", "Фонарь у ворот", ItemCategory.DECORATION, "common", 100)
     private val sparkle = item("effect_sparkle", "Искры радости", ItemCategory.EFFECT, "epic", 25, Currency.CRYSTALS)
 

@@ -108,7 +108,7 @@ class BeastContentTest : ScreenTest() {
 
     private fun grown(mood: BeastMood) = BeastUiState(
         loading = false,
-        districtName = text("Махалля Гулистан"),
+        districtName = text("Гулистанский район"),
         beastDetail = BeastDetail(
             Beast(
                 id = "b",
@@ -133,7 +133,7 @@ class BeastContentTest : ScreenTest() {
 
     private fun voting() = BeastUiState(
         loading = false,
-        districtName = text("Махалля Гулистан"),
+        districtName = text("Гулистанский район"),
         egg = DistrictEgg("d", 31, 50),
         voting = VotingState(
             districtId = "d",

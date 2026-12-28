@@ -33,7 +33,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.common.userMessage
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBAvatar
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBFace
@@ -91,7 +91,7 @@ private fun EditorFields(userId: String, editor: ProfileEditor, actions: EditorA
             value = editor.name,
             onValueChange = actions.name,
             label = stringResource(R.string.profile_edit_name),
-            leadingIcon = MBIcon.PERSON,
+            leadingPicture = MBIllustration.PERSON,
             enabled = !editor.saving,
             errorText = editor.nameError?.let { stringResource(it) },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
@@ -100,7 +100,7 @@ private fun EditorFields(userId: String, editor: ProfileEditor, actions: EditorA
             value = editor.username,
             onValueChange = actions.username,
             label = stringResource(R.string.profile_edit_username),
-            leadingIcon = MBIcon.AT,
+            leadingPicture = MBIllustration.AT,
             supportingText = stringResource(R.string.profile_edit_username_hint),
             enabled = !editor.saving,
             errorText = editor.usernameError?.let { stringResource(it) },

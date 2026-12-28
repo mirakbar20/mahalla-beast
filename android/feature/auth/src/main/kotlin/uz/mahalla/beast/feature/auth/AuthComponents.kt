@@ -29,7 +29,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.userMessage
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBAccountButton
 import uz.mahalla.beast.core.designsystem.components.MBAccountProvider
 import uz.mahalla.beast.core.designsystem.components.MBCaption
@@ -106,7 +106,7 @@ internal fun EmailField(
         onValueChange = onChange,
         label = stringResource(R.string.auth_email_label),
         placeholder = stringResource(R.string.auth_email_placeholder),
-        leadingIcon = MBIcon.MAIL,
+        leadingPicture = MBIllustration.MAIL,
         errorText = state.fieldErrors[AuthViewModel.EMAIL_FIELD]?.let { stringResource(it) },
         enabled = !state.loading,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = imeAction),
@@ -129,7 +129,7 @@ internal fun PasswordField(
         value = value,
         onValueChange = onChange,
         label = stringResource(label),
-        leadingIcon = MBIcon.LOCK,
+        leadingPicture = MBIllustration.LOCK,
         isPassword = true,
         supportingText = hint?.let { stringResource(it) },
         errorText = error?.let { stringResource(it) },

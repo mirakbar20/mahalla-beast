@@ -61,6 +61,7 @@ class GuestContentTest : ScreenTest() {
         show(GuestDistrictUiState(loading = false, guest = grown), "beast")
         compose.onNodeWithText("Зумрад").assertIsDisplayed()
         compose.onNodeWithContentDescription("Уровень 7").assertIsDisplayed()
+        compose.onNodeWithText("Опыт города").assertDoesNotExist()
         compose.onNodeWithText("Участвовать").performClick()
         compose.onNodeWithContentDescription("Назад").performClick()
         assertEquals(listOf("join e", "back"), done)
@@ -71,6 +72,7 @@ class GuestContentTest : ScreenTest() {
         val guest = GuestDistrict(district = district, egg = DistrictEgg("d", 31, 50), viewerIsMember = true)
         show(GuestDistrictUiState(loading = false, guest = guest), "egg")
         compose.onNodeWithText("31 из 50 жителей").assertIsDisplayed()
+        compose.onNodeWithText("Опыт города").assertExists()
         compose.onNodeWithText("Сейчас нет событий, открытых для гостей.").assertIsDisplayed()
     }
 
@@ -97,7 +99,7 @@ class GuestContentTest : ScreenTest() {
         id = "d",
         cityId = "c",
         slug = "gulistan",
-        names = text("Махалля Гулистан"),
+        names = text("Гулистанский район"),
         cityName = text("Ташкент"),
         membersCount = 128,
         level = 7,
@@ -118,7 +120,7 @@ class GuestContentTest : ScreenTest() {
             mood = BeastMood.PROUD,
         ),
         achievements = listOf(
-            Achievement("a1", "a1", text("Первые соседи"), text("В махалле собралось 10 жителей."), unlockedAt = Instant.parse("2026-12-20T09:00:00Z")),
+            Achievement("a1", "a1", text("Первые соседи"), text("В районе собралось 10 жителей."), unlockedAt = Instant.parse("2026-12-20T09:00:00Z")),
             Achievement("a2", "a2", text("Зелёный двор"), text("Посадить 20 деревьев.")),
         ),
         recentDiary = listOf(

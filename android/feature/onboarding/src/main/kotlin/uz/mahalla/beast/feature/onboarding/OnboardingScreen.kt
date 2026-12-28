@@ -31,7 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.R as CommonR
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
@@ -69,12 +69,6 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
             district = viewModel::selectDistrict,
             search = viewModel::onSearchQueryChange,
             retry = viewModel::retryLocations,
-            newMahalla = NewMahallaActions(
-                start = viewModel::startNewMahalla,
-                name = viewModel::onNewMahallaNameChange,
-                save = viewModel::saveNewMahalla,
-                cancel = viewModel::cancelNewMahalla,
-            ),
             join = viewModel::joinSelectedDistrict,
             changeDistrict = viewModel::backToLocationList,
         ),
@@ -94,16 +88,8 @@ internal class OnboardingActions(
     val district: (District) -> Unit,
     val search: (String) -> Unit,
     val retry: () -> Unit,
-    val newMahalla: NewMahallaActions,
     val join: () -> Unit,
     val changeDistrict: () -> Unit,
-)
-
-internal class NewMahallaActions(
-    val start: () -> Unit,
-    val name: (String) -> Unit,
-    val save: () -> Unit,
-    val cancel: () -> Unit,
 )
 
 @Composable
@@ -136,7 +122,7 @@ private fun StepBar(step: OnboardingStep, onBack: () -> Unit) {
     ) {
         if (step != OnboardingStep.LANGUAGE) {
             MBIconCircleButton(
-                icon = MBIcon.BACK,
+                picture = MBIllustration.BACK,
                 contentDescription = stringResource(CommonR.string.core_back),
                 onClick = onBack,
             )

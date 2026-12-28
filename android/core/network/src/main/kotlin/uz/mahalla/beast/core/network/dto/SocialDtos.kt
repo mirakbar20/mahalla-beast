@@ -12,12 +12,10 @@ data class RankingEntryDto(
     val level: Int? = null,
     val avatarUrl: String? = null,
     /** Only in a league: up, stay or down. */
-    val zone: String? = null,
 )
 
 @Serializable
 data class RankingBoardDto(
-    val scope: String = "districts",
     val period: String = "weekly",
     val entries: List<RankingEntryDto> = emptyList(),
     val total: Int = 0,
@@ -25,22 +23,77 @@ data class RankingBoardDto(
 )
 
 @Serializable
-data class LeagueBoardDto(
-    val league: Int = 1,
-    val myLeague: Int? = null,
+data class TournamentDto(
+    val season: Int = 1,
+    val stage: String = "cities",
     val endsAt: String? = null,
-    val entries: List<RankingEntryDto> = emptyList(),
-    val total: Int = 0,
-    val myEntry: RankingEntryDto? = null,
-    val lastWeek: LeagueResultDto? = null,
+    val plan: List<StagePlanDto> = emptyList(),
+    val countedResidents: Int = 0,
+    val countries: Int = 1,
+    val countryNames: LocalizedTextDto? = null,
+    val mine: TournamentPlaceDto? = null,
+    val results: List<StageResultDto> = emptyList(),
+    val quarter: CountryQuarterDto? = null,
 )
 
 @Serializable
-data class LeagueResultDto(
-    val league: Int = 1,
+data class CountryQuarterDto(
+    val year: Int = 0,
+    val quarter: Int = 1,
+    val endsAt: String? = null,
+    val mine: TournamentPlaceDto? = null,
+    val results: List<CountryResultDto> = emptyList(),
+)
+
+@Serializable
+data class CountryResultDto(
+    val year: Int = 0,
+    val quarter: Int? = null,
+    val half: Boolean = false,
+    val mine: TournamentPlaceDto? = null,
+    val winners: List<CountryPlaceDto> = emptyList(),
+)
+
+@Serializable
+data class CountryPlaceDto(
+    val id: String,
+    val place: Int = 0,
+    val names: LocalizedTextDto = LocalizedTextDto(),
+    val score: Long = 0,
+)
+
+@Serializable
+data class StagePlanDto(val stage: String = "cities", val startsAt: String? = null, val endsAt: String? = null)
+
+@Serializable
+data class TournamentPlaceDto(
     val place: Int = 0,
     val participants: Int = 0,
-    val outcome: String = "stay",
+    val score: Long = 0,
+    val people: Int = 0,
+    /** While a stage goes on. */
+    val passing: Boolean = false,
+    /** When it is over. */
+    val passed: Boolean = false,
+    val names: LocalizedTextDto? = null,
+)
+
+@Serializable
+data class StageResultDto(
+    val season: Int = 1,
+    val stage: String = "cities",
+    val endsAt: String? = null,
+    val mine: TournamentPlaceDto? = null,
+    val winners: List<TournamentWinnerDto> = emptyList(),
+)
+
+@Serializable
+data class TournamentWinnerDto(
+    val place: Int = 0,
+    val id: String,
+    val names: LocalizedTextDto = LocalizedTextDto(),
+    val countryNames: LocalizedTextDto? = null,
+    val score: Long = 0,
 )
 
 @Serializable

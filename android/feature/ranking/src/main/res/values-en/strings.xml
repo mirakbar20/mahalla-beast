@@ -2,11 +2,10 @@
 <resources>
     <string name="ranking_title">Ranking</string>
     <string name="ranking_refresh">Refresh</string>
-    <string name="ranking_scope_districts">Mahallas</string>
-    <string name="ranking_scope_users">Top 100</string>
+    <string name="ranking_tab_users">Top 100</string>
     <string name="ranking_period_daily">Today</string>
     <string name="ranking_period_weekly">Week</string>
-    <string name="ranking_period_seasonal">Season</string>
+    <string name="ranking_period_seasonal">Month</string>
     <string name="ranking_period_all_time">All time</string>
     <string name="ranking_loading">Calculating ranking…</string>
     <string name="ranking_error_title">Could not load the ranking</string>
@@ -21,29 +20,9 @@
         <item quantity="one">%1$d member</item>
         <item quantity="other">%1$d members</item>
     </plurals>
-    <string name="ranking_scope_league">League</string>
     <string name="ranking_metric_xp">Experience</string>
     <string name="ranking_metric_activity">Activity</string>
     <string name="ranking_metric_tasks">Tasks</string>
-    <string name="ranking_league_bronze">Bronze</string>
-    <string name="ranking_league_silver">Silver</string>
-    <string name="ranking_league_gold">Gold</string>
-    <string name="ranking_league_platinum">Platinum</string>
-    <string name="ranking_league_diamond">Diamond</string>
-    <string name="ranking_league_bronze_full">Bronze league</string>
-    <string name="ranking_league_silver_full">Silver league</string>
-    <string name="ranking_league_gold_full">Gold league</string>
-    <string name="ranking_league_platinum_full">Platinum league</string>
-    <string name="ranking_league_diamond_full">Diamond league</string>
-    <string name="ranking_league_mine">Your mahalla plays here</string>
-    <string name="ranking_league_up">Moving up</string>
-    <string name="ranking_league_stay">Staying</string>
-    <string name="ranking_league_down">May move down</string>
-    <string name="ranking_league_last_up">Last week: place %1$d of %2$d. Your mahalla moved up.</string>
-    <string name="ranking_league_last_stay">Last week: place %1$d of %2$d.</string>
-    <string name="ranking_league_last_down">Last week: place %1$d of %2$d. A new week is a new chance.</string>
-    <string name="ranking_league_empty">There is nobody in this league yet.</string>
-    <string name="ranking_league_rules">A week starts on Monday. The best fifth of the mahallas moves up, the last fifth moves down.</string>
     <plurals name="ranking_score_days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
@@ -52,17 +31,54 @@
         <item quantity="one">%1$d task</item>
         <item quantity="other">%1$d tasks</item>
     </plurals>
-    <plurals name="ranking_league_size">
-        <item quantity="one">%1$d mahalla</item>
-        <item quantity="other">%1$d mahallas</item>
-    </plurals>
-    <plurals name="ranking_league_days_left">
+    <plurals name="ranking_days_left">
         <item quantity="one">%1$d day left</item>
         <item quantity="other">%1$d days left</item>
     </plurals>
-    <plurals name="ranking_league_hours_left">
+    <plurals name="ranking_hours_left">
         <item quantity="one">%1$d hour left</item>
         <item quantity="other">%1$d hours left</item>
     </plurals>
     <string name="ranking_report_hint">Tap a neighbour whose name is offensive or who plays unfairly.</string>
+    <string name="ranking_tab_tournament">Tournament</string>
+    <string name="ranking_place">Place %1$d</string>
+    <string name="ranking_place_of">of %1$d</string>
+    <string name="ranking_place_none">No points yet. Complete a task and your city gets a place.</string>
+    <plurals name="ranking_people_helped">
+        <item quantity="one">%1$d resident has brought points.</item>
+        <item quantity="other">%1$d residents have brought points.</item>
+    </plurals>
+    <string name="ranking_no_city">Choose your city to play in the tournament.</string>
+    <string name="ranking_dates">%1$s — %2$s</string>
+    <string name="ranking_stage_over">Over</string>
+    <string name="ranking_stage_now">On now</string>
+    <string name="ranking_results_none">Nobody earned points at this stage.</string>
+    <string name="ranking_stage_cities">Tournament of cities</string>
+    <string name="ranking_stage_final">Final of countries</string>
+    <string name="ranking_stage_cities_about">All cities of the country compete for one place in the final</string>
+    <string name="ranking_stage_final_about">The best city of every country plays for it until the end of the month</string>
+    <string name="ranking_passing">Right now you are first and go to the final</string>
+    <string name="ranking_not_passing">Only the first place goes to the final</string>
+    <string name="ranking_in_top">Right now your country is in the top 5</string>
+    <string name="ranking_not_in_top">Not enough points for the top 5 yet</string>
+    <string name="ranking_alone">Only one country is in the game so far. Your place in the world appears when others join.</string>
+    <string name="ranking_champion">%1$s plays for the country</string>
+    <string name="ranking_no_champion">Nobody plays for the country this month: its cities had no points.</string>
+    <string name="ranking_final_none">The final has started from zero, no points yet.</string>
+    <string name="ranking_counted">The %1$d most active residents count, so big and small cities play on equal terms.</string>
+    <string name="ranking_path">How the month goes</string>
+    <string name="ranking_top_countries">Top 5 countries</string>
+    <string name="ranking_top_countries_about">The five best countries and the place of yours. Then everybody starts from zero again</string>
+    <string name="ranking_secret_cities">The points of other cities are hidden until the stage ends. They cannot see yours either.</string>
+    <string name="ranking_secret_final">The points of other countries are hidden until the month ends. They cannot see yours either.</string>
+    <string name="ranking_results_cities">Champion of the country</string>
+    <string name="ranking_results_final">Top 5 countries · %1$s</string>
+    <string name="ranking_results_mine">Your city: place %1$d of %2$d</string>
+    <string name="ranking_results_country">%1$s: place %2$d in the world</string>
+    <string name="ranking_quarter">Quarter %1$d of %2$d</string>
+    <string name="ranking_quarter_about">The points of all residents of the country are added up. On July 1 two quarters give the semifinal of the year, on December 31 four give the result.</string>
+    <string name="ranking_results_country_place">Right now place %1$d of %2$d</string>
+    <string name="ranking_quarter_results">Results: quarter %1$d of %2$d</string>
+    <string name="ranking_half_results">Semifinal of %1$d</string>
+    <string name="ranking_year_results">Results of %1$d</string>
 </resources>

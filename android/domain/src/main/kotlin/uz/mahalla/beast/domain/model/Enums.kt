@@ -165,8 +165,6 @@ enum class Currency(val wire: String) {
     }
 }
 
-enum class RankingScope { DISTRICTS, USERS }
-
 enum class RankingPeriod(val wire: String, val titleKey: String) {
     DAILY("daily", "daily"),
     WEEKLY("weekly", "weekly"),
@@ -187,23 +185,12 @@ enum class RankingMetric(val wire: String) {
     TASKS("tasks"),
 }
 
-enum class League {
-    BRONZE, SILVER, GOLD, PLATINUM, DIAMOND;
-
-    /** The server counts leagues from one. */
-    val number: Int get() = ordinal + 1
+/** A month: first the cities of a country play against each other, then the best ones play for their countries. */
+enum class TournamentStage {
+    CITIES, FINAL;
 
     companion object {
-        fun fromNumber(number: Int): League = entries[(number - 1).coerceIn(entries.indices)]
-    }
-}
-
-/** Where a mahalla goes when the week is over. */
-enum class LeagueMove {
-    UP, STAY, DOWN;
-
-    companion object {
-        fun fromWire(value: String?): LeagueMove = entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: STAY
+        fun fromWire(value: String?): TournamentStage = entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: CITIES
     }
 }
 

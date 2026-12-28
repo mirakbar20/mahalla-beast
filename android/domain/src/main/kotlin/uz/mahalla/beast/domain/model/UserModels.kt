@@ -53,7 +53,23 @@ data class ProfileStats(
     val currentStreakDays: Int = 0,
     val achievements: List<Achievement> = emptyList(),
     val activity: List<ActivityDay> = emptyList(),
+    val trophies: List<Trophy> = emptyList(),
 )
+
+/** A victory this person had a part in. It stays with the names of that time, wherever the person lives now. */
+data class Trophy(
+    val id: String,
+    val kind: Kind,
+    val year: Int,
+    /** The month or the quarter; zero for a year and its half. */
+    val number: Int,
+    val place: Int,
+    val xp: Int,
+    val cityNames: LocalizedText,
+    val countryNames: LocalizedText,
+) {
+    enum class Kind { CITY, WORLD, QUARTER, HALF, YEAR }
+}
 
 data class MyContext(
     val profile: UserProfile,

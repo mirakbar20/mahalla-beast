@@ -4,9 +4,9 @@
     <string name="beast_error_title">Maxluqni ochib bo‘lmadi</string>
     <string name="beast_retry">Qayta urinish</string>
     <string name="beast_refresh">Yangilash</string>
-    <string name="beast_egg_title">Mahalla tuxumi</string>
+    <string name="beast_egg_title">Shahar tuxumi</string>
     <string name="beast_egg_progress">%2$d aholidan %1$d-si</string>
-    <string name="beast_egg_hint">Mahallada %1$d aholi yig‘ilganda tuxum ochiladi. Ovoz berish avtomatik boshlanadi.</string>
+    <string name="beast_egg_hint">Shaharda %1$d aholi yig‘ilganda tuxum ochiladi. Ovoz berish avtomatik boshlanadi.</string>
     <string name="beast_voting_title">Kim tug‘iladi?</string>
     <string name="beast_voting_subtitle">Maxluq turini tanlang. Ovozni ovoz berish tugaguncha o‘zgartirish mumkin.</string>
     <string name="beast_voting_ends">Tugashiga: %1$s</string>
@@ -15,7 +15,7 @@
     <string name="beast_vote_button">Ovoz berish</string>
     <string name="beast_voted_button">Sizning ovozingiz</string>
     <string name="beast_vote_cast">Ovoz hisobga olindi</string>
-    <string name="beast_name_fallback">Mahalla maxluqi</string>
+    <string name="beast_name_fallback">Shahar maxluqi</string>
     <string name="beast_level">%1$d-daraja</string>
     <string name="beast_stage_egg">Tuxum</string>
     <string name="beast_stage_baby">Chaqaloq</string>

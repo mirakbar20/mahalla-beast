@@ -130,9 +130,9 @@ Deno.serve(async (req) => {
             en: "Event results",
           },
           body: {
-            ru: rank ? `Ваша махалля заняла ${rank} место.` : "Событие завершилось — загляните в раздел событий.",
-            uz: rank ? `Mahallangiz ${rank}-o‘rinni egalladi.` : "Tadbir tugadi — tadbirlar bo‘limiga kiring.",
-            en: rank ? `Your mahalla finished in place ${rank}.` : "The event has ended — check the events section.",
+            ru: rank ? `Ваш город занял ${rank} место.` : "Событие завершилось — загляните в раздел событий.",
+            uz: rank ? `Shahringiz ${rank}-o‘rinni egalladi.` : "Tadbir tugadi — tadbirlar bo‘limiga kiring.",
+            en: rank ? `Your city finished in place ${rank}.` : "The event has ended — check the events section.",
           },
           payload: {
             event_id: event.id,

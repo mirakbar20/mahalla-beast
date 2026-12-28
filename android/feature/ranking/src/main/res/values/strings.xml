@@ -2,11 +2,10 @@
 <resources>
     <string name="ranking_title">Рейтинг</string>
     <string name="ranking_refresh">Обновить</string>
-    <string name="ranking_scope_districts">Махалли</string>
-    <string name="ranking_scope_users">Топ-100</string>
+    <string name="ranking_tab_users">Топ-100</string>
     <string name="ranking_period_daily">Сегодня</string>
     <string name="ranking_period_weekly">Неделя</string>
-    <string name="ranking_period_seasonal">Сезон</string>
+    <string name="ranking_period_seasonal">Месяц</string>
     <string name="ranking_period_all_time">Всё время</string>
     <string name="ranking_loading">Считаем рейтинг…</string>
     <string name="ranking_error_title">Не удалось загрузить рейтинг</string>
@@ -23,29 +22,9 @@
         <item quantity="many">%1$d участников</item>
         <item quantity="other">%1$d участника</item>
     </plurals>
-    <string name="ranking_scope_league">Лига</string>
     <string name="ranking_metric_xp">По опыту</string>
     <string name="ranking_metric_activity">По активности</string>
     <string name="ranking_metric_tasks">По заданиям</string>
-    <string name="ranking_league_bronze">Бронза</string>
-    <string name="ranking_league_silver">Серебро</string>
-    <string name="ranking_league_gold">Золото</string>
-    <string name="ranking_league_platinum">Платина</string>
-    <string name="ranking_league_diamond">Алмаз</string>
-    <string name="ranking_league_bronze_full">Бронзовая лига</string>
-    <string name="ranking_league_silver_full">Серебряная лига</string>
-    <string name="ranking_league_gold_full">Золотая лига</string>
-    <string name="ranking_league_platinum_full">Платиновая лига</string>
-    <string name="ranking_league_diamond_full">Алмазная лига</string>
-    <string name="ranking_league_mine">Ваша махалля играет здесь</string>
-    <string name="ranking_league_up">Поднимаются выше</string>
-    <string name="ranking_league_stay">Остаются в лиге</string>
-    <string name="ranking_league_down">Могут опуститься</string>
-    <string name="ranking_league_last_up">На прошлой неделе %1$d-е место из %2$d: махалля поднялась.</string>
-    <string name="ranking_league_last_stay">На прошлой неделе %1$d-е место из %2$d.</string>
-    <string name="ranking_league_last_down">На прошлой неделе %1$d-е место из %2$d. Новая неделя, новый шанс.</string>
-    <string name="ranking_league_empty">В этой лиге пока никого нет.</string>
-    <string name="ranking_league_rules">Неделя идёт с понедельника. Пятая часть лучших махаллей поднимается, пятая часть последних опускается.</string>
     <plurals name="ranking_score_days">
         <item quantity="one">%1$d день</item>
         <item quantity="few">%1$d дня</item>
@@ -58,23 +37,60 @@
         <item quantity="many">%1$d заданий</item>
         <item quantity="other">%1$d задания</item>
     </plurals>
-    <plurals name="ranking_league_size">
-        <item quantity="one">%1$d махалля</item>
-        <item quantity="few">%1$d махалли</item>
-        <item quantity="many">%1$d махаллей</item>
-        <item quantity="other">%1$d махалли</item>
-    </plurals>
-    <plurals name="ranking_league_days_left">
+    <plurals name="ranking_days_left">
         <item quantity="one">остался %1$d день</item>
         <item quantity="few">осталось %1$d дня</item>
         <item quantity="many">осталось %1$d дней</item>
         <item quantity="other">осталось %1$d дня</item>
     </plurals>
-    <plurals name="ranking_league_hours_left">
+    <plurals name="ranking_hours_left">
         <item quantity="one">остался %1$d час</item>
         <item quantity="few">осталось %1$d часа</item>
         <item quantity="many">осталось %1$d часов</item>
         <item quantity="other">осталось %1$d часа</item>
     </plurals>
     <string name="ranking_report_hint">Нажмите на соседа, если его имя оскорбительно или он играет нечестно.</string>
+    <string name="ranking_tab_tournament">Турнир</string>
+    <string name="ranking_place">%1$d-е место</string>
+    <string name="ranking_place_of">из %1$d</string>
+    <string name="ranking_place_none">Очков пока нет. Выполните задание, и ваш город получит место.</string>
+    <plurals name="ranking_people_helped">
+        <item quantity="one">Очки принёс %1$d житель.</item>
+        <item quantity="few">Очки принесли %1$d жителя.</item>
+        <item quantity="many">Очки принесли %1$d жителей.</item>
+        <item quantity="other">Очки принесли %1$d жителя.</item>
+    </plurals>
+    <string name="ranking_no_city">Выберите свой город, чтобы играть в турнире.</string>
+    <string name="ranking_dates">%1$s — %2$s</string>
+    <string name="ranking_stage_over">Завершён</string>
+    <string name="ranking_stage_now">Идёт сейчас</string>
+    <string name="ranking_results_none">На этом этапе никто не набрал очков.</string>
+    <string name="ranking_stage_cities">Турнир городов</string>
+    <string name="ranking_stage_final">Финал стран</string>
+    <string name="ranking_stage_cities_about">Все города страны борются за одно место в финале</string>
+    <string name="ranking_stage_final_about">Лучший город каждой страны играет за неё до конца месяца</string>
+    <string name="ranking_passing">Сейчас вы первые и проходите в финал</string>
+    <string name="ranking_not_passing">В финал проходит только первое место</string>
+    <string name="ranking_in_top">Сейчас ваша страна в топ-5</string>
+    <string name="ranking_not_in_top">До топ-5 стран пока не хватает очков</string>
+    <string name="ranking_alone">Пока в игре одна страна. Место в мире появится, когда подключатся другие.</string>
+    <string name="ranking_champion">За страну играет %1$s</string>
+    <string name="ranking_no_champion">В этом месяце никто не играет за страну: у городов не было очков.</string>
+    <string name="ranking_final_none">Финал начался с нуля, очков пока нет.</string>
+    <string name="ranking_counted">В счёт идут %1$d самых активных, поэтому большие и маленькие города играют на равных.</string>
+    <string name="ranking_path">Как идёт месяц</string>
+    <string name="ranking_top_countries">Топ-5 стран</string>
+    <string name="ranking_top_countries_about">Пять лучших стран и место вашей. Потом все снова начинают с нуля</string>
+    <string name="ranking_secret_cities">Очки других городов скрыты до конца этапа. Они тоже не видят ваши.</string>
+    <string name="ranking_secret_final">Очки других стран скрыты до конца месяца. Они тоже не видят ваши.</string>
+    <string name="ranking_results_cities">Чемпион страны</string>
+    <string name="ranking_results_final">Топ-5 стран · %1$s</string>
+    <string name="ranking_results_mine">Ваш город: %1$d-е место из %2$d</string>
+    <string name="ranking_results_country">%1$s: %2$d-е место в мире</string>
+    <string name="ranking_quarter">%1$d-й квартал %2$d</string>
+    <string name="ranking_quarter_about">Складываются очки всех жителей страны. 1 июля два квартала дадут полуфинал года, 31 декабря четыре дадут итог.</string>
+    <string name="ranking_results_country_place">Сейчас %1$d-е место из %2$d</string>
+    <string name="ranking_quarter_results">Итоги: %1$d-й квартал %2$d</string>
+    <string name="ranking_half_results">Полуфинал %1$d года</string>
+    <string name="ranking_year_results">Итоги %1$d года</string>
 </resources>

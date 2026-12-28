@@ -275,6 +275,19 @@ data class ProfileStatsDto(
     val currentStreakDays: Int = 0,
     val achievements: List<AchievementDto> = emptyList(),
     val activity: List<ActivityDayDto> = emptyList(),
+    val trophies: List<TrophyDto> = emptyList(),
+)
+
+@Serializable
+data class TrophyDto(
+    val id: String,
+    val kind: String = "city",
+    val year: Int = 0,
+    val number: Int = 0,
+    val place: Int = 1,
+    val xp: Int = 0,
+    val cityNames: LocalizedTextDto = LocalizedTextDto(),
+    val countryNames: LocalizedTextDto = LocalizedTextDto(),
 )
 
 @Serializable

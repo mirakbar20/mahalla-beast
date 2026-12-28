@@ -71,7 +71,7 @@ export function SuspiciousPanel() {
               <div className="mod-body">
                 <div className="row-title">{row.name || "Житель"}</div>
                 <div className="row-sub">
-                  {row.mahalla || "Без махалли"} · {formatDateTime(row.last_at)}
+                  {row.mahalla || "Без города"} · {formatDateTime(row.last_at)}
                 </div>
                 <div className="chip-row">
                   {row.signals.map((signal) => (

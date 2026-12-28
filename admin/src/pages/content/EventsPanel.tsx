@@ -319,7 +319,7 @@ export function EventsPanel() {
                 checked={form.guest_allowed}
                 onChange={(event) => setForm({ ...form, guest_allowed: event.target.checked })}
               />
-              Доступно гостям из других махаллей
+              Доступно гостям из других городов
             </label>
           </form>
         </Modal>

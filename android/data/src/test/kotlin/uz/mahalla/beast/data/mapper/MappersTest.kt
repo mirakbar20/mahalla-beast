@@ -1,5 +1,8 @@
 package uz.mahalla.beast.data.mapper
 
+import java.time.Instant
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNamingStrategy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -33,6 +36,8 @@ import uz.mahalla.beast.core.network.dto.TaskDto
 import uz.mahalla.beast.core.network.dto.TaskSubmissionDto
 import uz.mahalla.beast.core.network.dto.TaskSubmitResultDto
 import uz.mahalla.beast.core.network.dto.TopContributorDto
+import uz.mahalla.beast.core.network.dto.TournamentDto
+import uz.mahalla.beast.core.network.dto.TrophyDto
 import uz.mahalla.beast.core.network.dto.UserTaskStateDto
 import uz.mahalla.beast.core.network.dto.WalletDto
 import uz.mahalla.beast.domain.model.BeastMood
@@ -40,14 +45,18 @@ import uz.mahalla.beast.domain.model.BeastStage
 import uz.mahalla.beast.domain.model.GraphicsMode
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.LevelMath
+import uz.mahalla.beast.domain.model.CountryResult
+import uz.mahalla.beast.domain.model.LocalizedText
 import uz.mahalla.beast.domain.model.MembershipRole
 import uz.mahalla.beast.domain.model.RankingPeriod
-import uz.mahalla.beast.domain.model.RankingScope
 import uz.mahalla.beast.domain.model.SubmissionStatus
 import uz.mahalla.beast.domain.model.TaskCategory
 import uz.mahalla.beast.domain.model.TaskPeriodStatus
 import uz.mahalla.beast.domain.model.TaskScope
 import uz.mahalla.beast.domain.model.ThemeMode
+import uz.mahalla.beast.domain.model.TournamentPlace
+import uz.mahalla.beast.domain.model.TournamentStage
+import uz.mahalla.beast.domain.model.Trophy
 import uz.mahalla.beast.domain.model.UserRole
 import uz.mahalla.beast.domain.model.VerificationType
 
@@ -181,7 +190,7 @@ class MappersTest {
             code = "group_steps",
             category = "collective",
             scope = "group",
-            title = LocalizedTextDto(ru = "Шаги махалли"),
+            title = LocalizedTextDto(ru = "Шаги района"),
             verificationType = "auto",
             targetValue = 500,
             unit = "contributions",
@@ -249,7 +258,7 @@ class MappersTest {
                     id = "a1",
                     code = "ten_members",
                     title = LocalizedTextDto(ru = "Десять соседей"),
-                    description = LocalizedTextDto(ru = "В махалле десять жителей"),
+                    description = LocalizedTextDto(ru = "В районе десять жителей"),
                     unlockedAt = "2026-12-10T10:00:00Z",
                 ),
                 AchievementDto(id = "a2", code = "first_hatch", title = LocalizedTextDto(ru = "Первое дыхание")),
@@ -295,9 +304,8 @@ class MappersTest {
     }
 
     @Test
-    fun `ranking board mapping parses scope and period`() {
+    fun `ranking board mapping parses the period`() {
         val dto = RankingBoardDto(
-            scope = "users",
             period = "daily",
             entries = listOf(RankingEntryDto(rank = 1, id = "u1", title = "Азиз", subtitle = "@aziz_01", score = 120, level = 3)),
             total = 1,
@@ -305,12 +313,35 @@ class MappersTest {
         )
 
         val board = dto.toDomain()
-        assertEquals(RankingScope.USERS, board.scope)
         assertEquals(RankingPeriod.DAILY, board.period)
         assertEquals(1, board.total)
         assertEquals("Азиз", board.entries.first().title)
         assertEquals(120L, board.myEntry?.score)
         assertEquals("u1", board.myEntry?.id)
+    }
+
+    @Test
+    fun `tournament mapping reads what the server sends`() {
+        val answer = """{"season":2,"stage":"final","ends_at":"2027-02-01T00:00:00+00:00","countries":7,"counted_residents":50,"quarter":{"year":2027,"quarter":1,"ends_at":"2027-04-01T00:00:00+00:00","mine":{"place":2,"participants":7,"score":900,"people":4},"results":[{"year":2027,"quarter":null,"half":true,"mine":null,"winners":[]},{"year":2026,"quarter":null,"half":false,"mine":null,"winners":[{"place":1,"id":"c1","names":{"ru":"Казахстан"},"score":70}]}]},"country_names":{"ru":"Узбекистан"},
+            "plan":[{"stage":"cities","starts_at":"2027-01-01T00:00:00+00:00","ends_at":"2027-01-22T00:00:00+00:00"},
+                    {"stage":"final","starts_at":"2027-01-22T00:00:00+00:00","ends_at":"2027-02-01T00:00:00+00:00"}],
+            "mine":{"id":"d1","names":{"ru":"Самарканд"},"place":1,"participants":7,"score":420,"people":3,"passing":true},
+            "results":[{"season":2,"stage":"cities","ends_at":"2027-01-22T00:00:00+00:00","mine":{"place":4,"participants":178,"score":900,"passed":false},
+                        "winners":[{"place":1,"id":"d1","names":{"ru":"Самарканд"},"country_names":{"ru":"Узбекистан"},"score":900}]}]}"""
+        val json = Json { ignoreUnknownKeys = true; namingStrategy = JsonNamingStrategy.SnakeCase }
+
+        val tournament = json.decodeFromString<TournamentDto>(answer).toDomain()
+        assertEquals(TournamentStage.FINAL, tournament.stage)
+        assertEquals("Узбекистан", tournament.countryNames.ru)
+        assertEquals(TournamentPlace(1, 7, 420, 3, passes = true, names = LocalizedText(ru = "Самарканд")), tournament.mine)
+        assertEquals(tournament.plan.last().startsAt, tournament.plan.first().endsAt)
+        assertEquals(2, tournament.quarter?.mine?.place)
+        assertEquals(listOf(CountryResult.Period.HALF, CountryResult.Period.YEAR), tournament.quarter!!.results.map { it.period })
+        assertEquals("Казахстан", tournament.quarter!!.results.last().winners.single().names.ru)
+        val result = tournament.results.single()
+        assertEquals("Самарканд", result.winners.single().names.ru)
+        assertEquals(4, result.mine?.place)
+        assertEquals(Instant.parse("2027-01-22T00:00:00Z"), result.endsAt)
     }
 
     @Test
@@ -323,10 +354,12 @@ class MappersTest {
                 AchievementDto(id = "a1", code = "first_hatch", title = LocalizedTextDto(ru = "Первое дыхание"), description = LocalizedTextDto(ru = "Зверь"), unlockedAt = "2026-12-20T10:00:00+00:00"),
             ),
             activity = listOf(ActivityDayDto(date = "2026-12-24", xp = 120, tasksCompleted = 2)),
+            trophies = listOf(TrophyDto("t1", "quarter", 2027, 2, 1, 90, LocalizedTextDto(ru = "Самарканд")), TrophyDto("t2", "galaxy")),
         )
 
         val stats = profileStatsFrom(dto)
         assertEquals(200, stats.totalXp)
+        assertEquals(Trophy.Kind.QUARTER, stats.trophies.single().kind)
         assertEquals(4, stats.tasksCompleted)
         assertEquals(2, stats.currentStreakDays)
         assertNotNull(stats.achievements.first().unlockedAt)

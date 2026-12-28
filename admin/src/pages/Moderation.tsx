@@ -19,7 +19,7 @@ interface PendingItem {
 interface ReportItem {
   report: ReportRow;
   reporterName: string;
-  /** Null when it is not a person or a mahalla, or when it is gone. */
+  /** Null when it is not a person or a district, or when it is gone. */
   targetName: string | null;
 }
 
@@ -139,12 +139,12 @@ export function Moderation() {
           reporterMap.set(profile.id, profile.display_name || profile.username || "Житель");
         }
       }
-      const mahallaIds = [...new Set(targetsOf("district"))];
-      const mahallaMap = new Map<string, string>();
-      if (mahallaIds.length > 0) {
-        const { data } = await supabase.from("districts").select("id, names").in("id", mahallaIds);
-        for (const mahalla of (data ?? []) as Array<Pick<DistrictRow, "id" | "names">>) {
-          mahallaMap.set(mahalla.id, loc(mahalla.names));
+      const districtIds = [...new Set(targetsOf("district"))];
+      const districtMap = new Map<string, string>();
+      if (districtIds.length > 0) {
+        const { data } = await supabase.from("districts").select("id, names").in("id", districtIds);
+        for (const district of (data ?? []) as Array<Pick<DistrictRow, "id" | "names">>) {
+          districtMap.set(district.id, loc(district.names));
         }
       }
       setReports(
@@ -152,7 +152,7 @@ export function Moderation() {
           report,
           reporterName: reporterMap.get(report.reporter_id) || "Житель",
           targetName:
-            (report.target_type === "profile" ? reporterMap.get(report.target_id) : mahallaMap.get(report.target_id)) ?? null,
+            (report.target_type === "profile" ? reporterMap.get(report.target_id) : districtMap.get(report.target_id)) ?? null,
         })),
       );
     } catch (loadError) {

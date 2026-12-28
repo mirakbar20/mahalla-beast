@@ -2,18 +2,17 @@
 
 | Asset | Where | Source | Licence |
 | --- | --- | --- | --- |
-| Line icons (`ic_*.xml`) | `android/core/designsystem/src/main/res/drawable` | [Phosphor Icons](https://github.com/phosphor-icons/core) | MIT, © Phosphor Icons |
 | Inter (`inter_*.ttf`, only the letters the app needs) | `android/core/designsystem/src/main/res/font` | [Inter](https://github.com/rsms/inter) | SIL Open Font License 1.1, © The Inter Project Authors |
 | Regions, cities, districts and rural mahallas of Uzbekistan | `supabase/migrations/20261227000300_places_of_uzbekistan.sql` | see `supabase/licenses/open-data.txt` | MIT |
 
 ## Photographs
 
-The animals, the faces of residents, the launcher icon, the moon and the tree are photographs from [Wikimedia Commons](https://commons.wikimedia.org). Every photo was cut out of its background, cropped and adjusted in light and colour. `ic_launcher_*` uses the photo of `beast_zumrad_calm`; `wear_*` puts our own renders of clothes on the `*_happy` photos.
+The animals, the faces of residents, the launcher icon, the moon, the tree and the Earth on the globe are photographs from [Wikimedia Commons](https://commons.wikimedia.org). Every photo was cut out of its background, cropped and adjusted in light and colour. `ic_launcher_*` uses the photo of `beast_zumrad_calm`; `wear_*` puts our own renders of clothes on the `*_happy` photos.
 
 | Picture | Photo | Author | Licence |
 | --- | --- | --- | --- |
 | `beast_zumrad_happy`, `face_zumrad` | [Gloomy snow leopard cub](https://commons.wikimedia.org/wiki/File:Gloomy_snow_leopard_cub.jpg) | OpenCage | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) |
-| `beast_zumrad_calm` | [Junger Schneeleopard (40400047312)](https://commons.wikimedia.org/wiki/File:Junger_Schneeleopard_%2840400047312%29.jpg) | Rolf Dietrich Brecher | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `beast_zumrad_calm`, `illo_irbis` | [Junger Schneeleopard (40400047312)](https://commons.wikimedia.org/wiki/File:Junger_Schneeleopard_%2840400047312%29.jpg) | Rolf Dietrich Brecher | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | `beast_zumrad_proud`, `face_irbis` | [Curious Snow leopard](https://commons.wikimedia.org/wiki/File:Curious_Snow_leopard.jpg) | Raik Thorstad | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `beast_zumrad_excited` | [Snow Leopard close-up](https://commons.wikimedia.org/wiki/File:Snow_Leopard_close-up.jpg) | Pseudopanax | Public domain |
 | `beast_zumrad_sleepy` | [Snow Leopard (6233529527)](https://commons.wikimedia.org/wiki/File:Snow_Leopard_%286233529527%29.jpg) | Andrew Napier | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
@@ -49,5 +48,6 @@ The animals, the faces of residents, the launcher icon, the moon and the tree ar
 | `face_mint` | [Hedgehog cyprus hg (cropped)](https://commons.wikimedia.org/wiki/File:Hedgehog_cyprus_hg_%28cropped%29.jpg) | Hannes Grobe/AWI | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `illo_moon` | [Moon - April 6 2022 (51988299950)](https://commons.wikimedia.org/wiki/File:Moon_-_April_6_2022_%2851988299950%29.jpg) | Kevin M. Gill | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | `illo_tree` | [Lonely tree (21464459422)](https://commons.wikimedia.org/wiki/File:Lonely_tree_%2821464459422%29.jpg) | StockyPics | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `illo_globe` (the map on it) | [Land ocean ice 2048](https://commons.wikimedia.org/wiki/File:Land_ocean_ice_2048.jpg) | NASA Goddard Space Flight Center | Public domain |
 
 The other pictures (the egg, the clothes, the coin, the medals and the rest of `illo_*.webp`) are original renders made for this app.

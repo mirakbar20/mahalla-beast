@@ -30,7 +30,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import uz.mahalla.beast.core.common.userMessage
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBCardRow
 import uz.mahalla.beast.core.designsystem.components.MBChip
 import uz.mahalla.beast.core.designsystem.components.MBEmptyState
@@ -44,7 +44,7 @@ import uz.mahalla.beast.core.designsystem.theme.MBReadablePane
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.ui.RefreshOnReturn
-import uz.mahalla.beast.core.ui.icon
+import uz.mahalla.beast.core.ui.picture
 import uz.mahalla.beast.domain.model.Task
 import uz.mahalla.beast.domain.model.TaskCategory
 import uz.mahalla.beast.domain.model.VerificationType
@@ -131,7 +131,7 @@ internal fun TasksContent(state: TasksUiState, actions: TasksActions) {
                 item(key = "title") {
                     MBScreenTitle(stringResource(R.string.tasks_title), Modifier.padding(horizontal = side)) {
                         MBIconCircleButton(
-                            icon = MBIcon.REFRESH,
+                            picture = MBIllustration.REFRESH,
                             contentDescription = stringResource(R.string.tasks_refresh),
                             onClick = actions.refresh,
                         )
@@ -196,7 +196,7 @@ private fun CategoryChips(selected: TaskCategory?, onSelect: (TaskCategory?) -> 
                 text = stringResource(category.label),
                 selected = category == selected,
                 onClick = { onSelect(category) },
-                icon = category.icon,
+                picture = category.picture,
             )
         }
     }

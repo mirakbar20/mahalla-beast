@@ -27,11 +27,6 @@ data class MBExtendedColors(
     val rarityRare: Color,
     val rarityEpic: Color,
     val rarityLegendary: Color,
-    val categoryPhysical: Color,
-    val categoryIntellectual: Color,
-    val categoryCreative: Color,
-    val categorySocial: Color,
-    val categoryCollective: Color,
     val success: Color,
     val warning: Color,
 )
@@ -55,11 +50,6 @@ internal val MBColors = MBExtendedColors(
     rarityRare = Color(0xFF7CC4FF),
     rarityEpic = Color(0xFFD59BFF),
     rarityLegendary = Color(0xFFFFC94D),
-    categoryPhysical = Color(0xFFFF9F73),
-    categoryIntellectual = Color(0xFF7CC4FF),
-    categoryCreative = Color(0xFFFF8FD0),
-    categorySocial = Color(0xFF6FE3C4),
-    categoryCollective = Color(0xFFFFC94D),
     success = Color(0xFF6FE3B0),
     warning = Color(0xFFFFC94D),
 )

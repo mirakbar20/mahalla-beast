@@ -6,13 +6,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBCounter
-import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBListPanel
 import uz.mahalla.beast.core.designsystem.components.MBPanel
+import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.domain.model.BeastDiaryEntry
 import uz.mahalla.beast.domain.model.Language
@@ -21,7 +21,7 @@ import uz.mahalla.beast.domain.model.Language
 fun DiaryList(entries: List<BeastDiaryEntry>, language: Language, emptyText: String, modifier: Modifier = Modifier) {
     if (entries.isEmpty()) {
         MBPanel(modifier = modifier.fillMaxWidth()) {
-            MBIconRow(MBIcon.NOTEBOOK) { MBCaption(emptyText) }
+            MBPictureRow(MBIllustration.SCROLL) { MBCaption(emptyText) }
         }
         return
     }
