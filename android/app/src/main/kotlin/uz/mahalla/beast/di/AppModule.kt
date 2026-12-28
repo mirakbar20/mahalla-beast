@@ -18,6 +18,7 @@ object AppModule {
         url = BuildConfig.SUPABASE_URL,
         anonKey = BuildConfig.SUPABASE_ANON_KEY,
         googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
+        isAppleSignInConfigured = BuildConfig.APPLE_SIGN_IN,
         redirectScheme = BuildConfig.AUTH_REDIRECT_SCHEME,
         redirectHost = BuildConfig.AUTH_REDIRECT_HOST,
     )

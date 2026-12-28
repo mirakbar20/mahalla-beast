@@ -11,6 +11,9 @@ SUPABASE_ANON_KEY=<legacy-anon-key>
 # Google OAuth Web Client ID (Google Cloud Console, used for ID token sign-in)
 GOOGLE_WEB_CLIENT_ID=<web-client-id>.apps.googleusercontent.com
 
+# "true" shows "Continue with Apple". Turn the provider on in Supabase first (needs a paid Apple Developer account).
+APPLE_SIGN_IN=false
+
 # Optional release signing (without these keys assembleRelease builds an unsigned APK)
 # RELEASE_STORE_FILE=D\:\\keys\\mahalla-beast.jks
 # RELEASE_STORE_PASSWORD=

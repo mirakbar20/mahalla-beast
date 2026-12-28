@@ -16,3 +16,8 @@
 -dontwarn io.ktor.**
 -dontwarn org.slf4j.**
 -dontwarn com.google.firebase.**
+
+# Credential Manager finds its Play services provider by name (sign-in with Google).
+# https://developer.android.com/identity/sign-in/credential-manager#proguard
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }

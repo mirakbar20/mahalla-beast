@@ -1,7 +1,9 @@
 package uz.mahalla.beast.core.designsystem.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,10 +29,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import uz.mahalla.beast.core.designsystem.R
 import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.art.MBIconImage
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
@@ -86,8 +90,15 @@ fun MBSmallButton(
     )
 }
 
+/** Accounts somebody can come in with instead of a password. The marks are drawn as their owners ask for. */
+enum class MBAccountProvider(@DrawableRes internal val logo: Int) {
+    GOOGLE(R.drawable.logo_google),
+    APPLE(R.drawable.logo_apple),
+}
+
 @Composable
-fun MBGoogleButton(
+fun MBAccountButton(
+    provider: MBAccountProvider,
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -97,15 +108,11 @@ fun MBGoogleButton(
     Pill(
         text = text,
         onClick = onClick,
-        look = secondaryLook(),
+        look = PillLook(face = Color.White, content = Color(0xFF1F1F1F)),
         modifier = modifier.fillMaxWidth(),
         enabled = enabled,
         loading = loading,
-        leading = {
-            Box(Modifier.size(26.dp).background(Color.White, MBShape.pill), contentAlignment = Alignment.Center) {
-                Text(text = "G", style = MaterialTheme.typography.titleMedium, color = Color(0xFF4285F4))
-            }
-        },
+        leading = { Image(painterResource(provider.logo), contentDescription = null, modifier = Modifier.size(22.dp)) },
     )
 }
 

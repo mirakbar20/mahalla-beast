@@ -30,6 +30,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.components.MBAccountButton
+import uz.mahalla.beast.core.designsystem.components.MBAccountProvider
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
@@ -163,4 +165,27 @@ internal fun NewPasswordFields(
         enabled = !state.loading,
         onDone = onDone,
     )
+}
+
+/** Ways in without a password. Draws nothing while none of them is set up. */
+@Composable
+internal fun AccountButtons(state: AuthFormState, onGoogle: () -> Unit, onApple: () -> Unit) {
+    if (!state.backendConfigured) return
+    if (state.googleConfigured) {
+        MBAccountButton(
+            provider = MBAccountProvider.GOOGLE,
+            text = stringResource(R.string.auth_continue_google),
+            onClick = onGoogle,
+            enabled = !state.loading,
+            loading = state.outsideLoading,
+        )
+    }
+    if (state.appleConfigured) {
+        MBAccountButton(
+            provider = MBAccountProvider.APPLE,
+            text = stringResource(R.string.auth_continue_apple),
+            onClick = onApple,
+            enabled = !state.loading && !state.outsideLoading,
+        )
+    }
 }

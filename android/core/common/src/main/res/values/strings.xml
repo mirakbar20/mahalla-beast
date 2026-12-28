@@ -12,6 +12,7 @@
     <string name="core_error_validation">Проверьте введённые данные.</string>
     <string name="core_error_rate_limited">Слишком много действий подряд. Немного подождите.</string>
     <string name="core_error_email_limit">Новое письмо пока не отправить. Проверьте «Входящие» и «Спам»: возможно, прошлое уже пришло. Если его нет, попробуйте через час.</string>
+    <string name="core_error_google">Не получилось войти через Google. Проверьте, что в телефоне добавлен аккаунт Google, или войдите по email.</string>
     <string name="core_error_cooldown">Сменить махаллю можно раз в 30 дней.</string>
     <string name="core_error_not_member">Вы не состоите в этой махалле.</string>
     <string name="core_error_already_completed">Задание уже выполнено.</string>

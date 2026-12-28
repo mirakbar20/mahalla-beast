@@ -6,7 +6,7 @@
 >
 > Уже выполнено: 8 миграций + `seed.sql` (37 таблиц, 79 функций, 48 публичных RPC, 1 страна / 8 городов / 14 районов / 6 видов / 21 задание / 3 события / 12 товаров / 8 достижений), приватный бакет `task-proofs`, история миграций в `supabase_migrations.schema_migrations`, 4 Edge Functions (`ACTIVE`: `finalize-voting`, `process-events`, `send-push-notifications`, `verify-play-purchase`), секрет `CRON_SECRET`, 3 cron-задачи (`cron.job` + `net.http_post`, проверено ответом 200), Auth Redirect URLs (`mahallabeast://auth-callback`), `android/local.properties` и `admin/.env` заполнены URL и legacy anon-ключом. `scripts/live-acceptance.mjs`: **LIVE ACCEPTANCE PASSED (22 checks)**, тестовые данные удалены (0 пользователей, 14 районов).
 >
-> Осталось (нужны ваши внешние аккаунты/ключи): Google OAuth provider + `GOOGLE_WEB_CLIENT_ID`; товары и сервисный аккаунт Google Play + секреты `GOOGLE_PLAY_PACKAGE_NAME` / `GOOGLE_SERVICE_ACCOUNT_EMAIL` / `GOOGLE_PRIVATE_KEY`; `android/app/google-services.json` + секреты `FCM_PROJECT_ID` / `FCM_SERVICE_ACCOUNT_EMAIL` / `FCM_PRIVATE_KEY`; первый пользователь с `role = 'admin'`; кастомный SMTP для production-писем; релизный keystore и AAB в Play Console.
+> Осталось (нужны ваши внешние аккаунты/ключи): товары и сервисный аккаунт Google Play + секреты `GOOGLE_PLAY_PACKAGE_NAME` / `GOOGLE_SERVICE_ACCOUNT_EMAIL` / `GOOGLE_PRIVATE_KEY`; `android/app/google-services.json` + секреты `FCM_PROJECT_ID` / `FCM_SERVICE_ACCOUNT_EMAIL` / `FCM_PRIVATE_KEY`; первый пользователь с `role = 'admin'`; кастомный SMTP для production-писем; релизный keystore и AAB в Play Console.
 
 Пошаговая инструкция, как поднять проект «под ключ»: Supabase, Edge Functions, cron, OAuth, Firebase, Play Billing, Android-сборка, админ-панель и живая приёмка.
 
@@ -60,7 +60,7 @@ Migration `20261224000100_proof_storage_and_validation.sql` сама созда�
 
 1. Authentication → URL Configuration: Site URL и Redirect URLs — `mahallabeast://auth-callback`.
 2. Authentication → Providers → Email: включить; при желании подтверждение email (`enable_confirmations`). Шаблон письма по умолчанию подходит: Supabase добавит `#access_token=...&type=recovery|signup` к `redirect_to`, приложение обработает через `AuthDeepLinkHandler`.
-3. Authentication → Providers → Google: включить и указать Web Client ID.
+3. Authentication → Providers → Google: включить и указать Web Client ID (Client Secret не нужен). Apple: см. `HANDOFF.md`, 4.2.1, затем `APPLE_SIGN_IN=true`.
 4. Google Cloud → Credentials: создать Android OAuth 2.0 Client ID для package `uz.mahalla.beast` и SHA-1 релизного/дебажного ключа; Web Client ID продублировать в `android/local.properties` (`GOOGLE_WEB_CLIENT_ID`).
 
 ### Первый администратор

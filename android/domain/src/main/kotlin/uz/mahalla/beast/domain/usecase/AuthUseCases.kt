@@ -29,7 +29,13 @@ class SignUpUseCase @Inject constructor(
 class SignInWithGoogleUseCase @Inject constructor(
     private val repository: AuthRepository,
 ) {
-    suspend operator fun invoke(idToken: String): Result<Unit> = repository.signInWithGoogleIdToken(idToken)
+    suspend operator fun invoke(idToken: String, nonce: String): Result<Unit> = repository.signInWithGoogleIdToken(idToken, nonce)
+}
+
+class OpenAppleSignInUseCase @Inject constructor(
+    private val repository: AuthRepository,
+) {
+    suspend operator fun invoke(): Result<Unit> = repository.openAppleSignIn()
 }
 
 class ResetPasswordUseCase @Inject constructor(

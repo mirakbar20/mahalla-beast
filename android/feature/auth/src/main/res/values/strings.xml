@@ -5,6 +5,7 @@
     <string name="auth_welcome_subtitle">Жители махалли вместе растят общего зверя, выполняют задания и превращают её в место, которым гордятся.</string>
     <string name="auth_create_account">Создать аккаунт</string>
     <string name="auth_continue_google">Продолжить с Google</string>
+    <string name="auth_continue_apple">Продолжить с Apple</string>
     <string name="auth_have_account">Уже есть аккаунт?</string>
     <string name="auth_sign_in">Войти</string>
     <string name="auth_login_title">С возвращением</string>

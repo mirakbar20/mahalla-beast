@@ -12,6 +12,7 @@
     <string name="core_error_validation">Please check the information you entered.</string>
     <string name="core_error_rate_limited">Too many actions in a row. Please wait a moment.</string>
     <string name="core_error_email_limit">A new letter cannot be sent yet. Check your inbox and Spam: the last one may have arrived. If not, try again in an hour.</string>
+    <string name="core_error_google">Could not sign in with Google. Check that a Google account is added to the phone, or use your email.</string>
     <string name="core_error_cooldown">You can change your mahalla once every 30 days.</string>
     <string name="core_error_not_member">You are not a member of this mahalla.</string>
     <string name="core_error_already_completed">This task is already completed.</string>

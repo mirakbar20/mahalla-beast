@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.robolectric.annotation.Config
 import uz.mahalla.beast.core.common.AppError
@@ -50,6 +51,19 @@ class AuthContentTest : ScreenTest() {
     }
 
     @Test
+    fun `apple is offered only when it is set up`() {
+        show("welcome-apple") { Welcome(ready.copy(appleConfigured = true)) }
+        compose.onNodeWithText("Продолжить с Apple").performScrollTo().performClick()
+        assertEquals(listOf("apple"), done)
+    }
+
+    @Test
+    fun `google gets the hash of the secret and never the secret`() {
+        assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", sha256("abc"))
+        assertNotEquals(newNonce(), newNonce())
+    }
+
+    @Test
     fun `without a server nobody can start`() {
         show("welcome-off") { Welcome(AuthFormState()) }
         compose.onNodeWithText("Создать аккаунт").performScrollTo().assertIsNotEnabled()
@@ -69,7 +83,7 @@ class AuthContentTest : ScreenTest() {
             fieldErrors = mapOf(AuthViewModel.EMAIL_FIELD to R.string.auth_error_email_invalid),
             error = AppError(AppErrorKey.INVALID_CREDENTIALS),
         )
-        val actions = LoginActions({ }, { done += it }, { }, { done += "sign in" }, { done += "forgot" }, { done += "up" })
+        val actions = LoginActions({ }, { done += it }, { }, { done += "sign in" }, { done += "forgot" }, { done += "up" }, { done += "google" }, { })
         show("login") { LoginContent(state, actions) }
         compose.onNodeWithText("Введите корректный email").assertIsDisplayed()
         compose.onNodeWithText("Email").performTextInput("a")
@@ -80,11 +94,12 @@ class AuthContentTest : ScreenTest() {
 
     @Test
     fun `sign up asks for the password twice`() {
-        val actions = SignUpActions({ }, { }, { }, { }, { done += "sign up" }, { done += "in" })
+        val actions = SignUpActions({ }, { }, { }, { }, { done += "sign up" }, { done += "in" }, { done += "google" }, { })
         show("signup") { SignUpContent(ready.copy(email = "malika@example.com"), actions) }
         compose.onNodeWithText("Повторите пароль").assertIsDisplayed()
         compose.onNodeWithText("Создать аккаунт").performClick()
-        assertEquals(listOf("sign up"), done)
+        compose.onNodeWithText("Продолжить с Google").performScrollTo().performClick()
+        assertEquals(listOf("sign up", "google"), done)
     }
 
     @Test
@@ -107,5 +122,5 @@ class AuthContentTest : ScreenTest() {
 
     @Composable
     private fun Welcome(state: AuthFormState) =
-        WelcomeContent(state, onSignIn = { done += "in" }, onSignUp = { done += "up" }, onGoogle = { done += "google" })
+        WelcomeContent(state, onSignIn = { done += "in" }, onSignUp = { done += "up" }, onGoogle = { done += "google" }, onApple = { done += "apple" })
 }

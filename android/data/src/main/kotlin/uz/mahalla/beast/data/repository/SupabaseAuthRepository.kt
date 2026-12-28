@@ -2,6 +2,7 @@ package uz.mahalla.beast.data.repository
 
 import io.github.jan.supabase.gotrue.OtpType
 import io.github.jan.supabase.gotrue.auth
+import io.github.jan.supabase.gotrue.providers.Apple
 import io.github.jan.supabase.gotrue.providers.Google
 import io.github.jan.supabase.gotrue.providers.builtin.Email
 import io.github.jan.supabase.gotrue.providers.builtin.IDToken
@@ -58,6 +59,8 @@ class SupabaseAuthRepository @Inject constructor(
 
     override fun googleServerClientId(): String = gateway.config.googleWebClientId
 
+    override fun isAppleSignInConfigured(): Boolean = gateway.config.isAppleSignInConfigured
+
     override suspend fun signUp(email: String, password: String): Result<SignUpOutcome> = safeSupabaseCall {
         val client = gateway.requireClient()
         val result = client.auth.signUpWith(Email, redirectUrl = gateway.config.redirectUrl) {
@@ -93,15 +96,20 @@ class SupabaseAuthRepository @Inject constructor(
         return true
     }
 
-    override suspend fun signInWithGoogleIdToken(idToken: String): Result<Unit> = safeSupabaseCall {
+    override suspend fun signInWithGoogleIdToken(idToken: String, nonce: String): Result<Unit> = safeSupabaseCall {
         val client = gateway.requireClient()
         client.auth.signInWith(IDToken) {
             this.idToken = idToken
+            this.nonce = nonce
             provider = Google
         }
         Unit
     }.onSuccess {
         analytics.track(AnalyticsEvents.GOOGLE_SIGN_IN_COMPLETED)
+    }
+
+    override suspend fun openAppleSignIn(): Result<Unit> = safeSupabaseCall {
+        gateway.requireClient().auth.signInWith(Apple, redirectUrl = gateway.config.redirectUrl)
     }
 
     override suspend fun resetPassword(email: String): Result<Unit> = safeSupabaseCall {
