@@ -29,7 +29,7 @@ export function UsersPanel() {
     }
     const users = (profilesRes.data ?? []) as UserRow[];
     setRows(users);
-    // Only the mahallas of these people: the whole list is longer than one answer of the server.
+    // Only the districts of these people: the whole list is longer than one answer of the server.
     const ids = [...new Set(users.flatMap((user) => user.district_id ?? []))];
     const districtsRes = await supabase.from("districts").select("id, names").in("id", ids);
     if (!districtsRes.error) {

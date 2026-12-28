@@ -176,10 +176,7 @@ private fun BoxScope.GuestScene(guest: GuestDistrict, language: Language, action
     )
     MBTopBar(
         title = guest.district.names.forLanguage(language).ifBlank { stringResource(R.string.guest_title_fallback) },
-        subtitle = listOfNotNull(guest.district.regionName, guest.district.cityName)
-            .distinct()
-            .joinToString(", ") { it.forLanguage(language) }
-            .ifBlank { null },
+        subtitle = guest.district.regionName?.forLanguage(language)?.ifBlank { null },
         onBack = actions.back,
         subtitleColor = MBTheme.extended.stage.soft,
     ) {

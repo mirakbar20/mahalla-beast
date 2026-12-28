@@ -83,7 +83,7 @@ class RankingContentTest : ScreenTest() {
         }
         show(RankingBoard(RankingScope.USERS, RankingPeriod.WEEKLY, entries, total = 131, myEntry = entries[56]), "top100")
         compose.onNodeWithText("Топ-100 жителей").assertIsDisplayed()
-        compose.onNodeWithText("Махалля Гулистан · 131 участник").assertIsDisplayed()
+        compose.onNodeWithText("Гулистанский район · 131 участник").assertIsDisplayed()
         compose.onNodeWithText("Ваша позиция").assertIsDisplayed()
         compose.onNodeWithText("57").assertIsDisplayed()
         compose.onNode(hasScrollToKeyAction()).performScrollToKey("u99")
@@ -133,7 +133,7 @@ class RankingContentTest : ScreenTest() {
         compose.onNodeWithText("Серебряная лига").assertIsDisplayed()
         compose.onNodeWithText("осталось 3 дня").assertIsDisplayed()
         compose.onNodeWithText("Поднимаются выше").assertIsDisplayed()
-        compose.onNodeWithText("На прошлой неделе 1-е место из 12: махалля поднялась.").assertIsDisplayed()
+        compose.onNodeWithText("На прошлой неделе 1-е место из 12: район поднялся.").assertIsDisplayed()
         compose.onNodeWithText("Золото").performClick()
         compose.onNodeWithText("Чиланзар").performClick()
         compose.onNode(hasScrollToKeyAction()).performScrollToKey("d9")
@@ -167,7 +167,7 @@ class RankingContentTest : ScreenTest() {
         RankingContent(RankingUiState(loading = false, tab = RankingTab.entries.first { it.scope == board.scope }, metric = metric, period = board.period, board = board, district = district), actions)
     }
 
-    private val district = District(id = "d1", cityId = "c", slug = "gulistan", names = LocalizedText(ru = "Махалля Гулистан"))
+    private val district = District(id = "d1", cityId = "c", slug = "gulistan", names = LocalizedText(ru = "Гулистанский район"))
 
     private fun board(scope: RankingScope) = RankingBoard(
         scope = scope,

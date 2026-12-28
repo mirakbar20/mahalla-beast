@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="events_title">События</string>
-    <string name="events_subtitle">Общие вызовы для махалли</string>
+    <string name="events_subtitle">Общие вызовы для района</string>
     <string name="events_refresh">Обновить</string>
     <string name="events_loading">Загружаем события…</string>
     <string name="events_error_title">Не удалось загрузить события</string>
     <string name="events_retry">Повторить</string>
     <string name="events_empty_title">Событий пока нет</string>
-    <string name="events_empty_message">Как только махалля объявит новый вызов, он появится здесь.</string>
+    <string name="events_empty_message">Как только район объявит новый вызов, он появится здесь.</string>
     <string name="events_joined_toast">Вы присоединились к событию</string>
     <string name="events_reward_claimed">Награда зачислена</string>
     <string name="events_dismiss">Скрыть</string>

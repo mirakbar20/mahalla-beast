@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="guest_title_fallback">Махалля</string>
+    <string name="guest_title_fallback">Район</string>
     <string name="guest_refresh">Обновить</string>
-    <string name="guest_loading">Открываем махаллю…</string>
-    <string name="guest_error_title">Не удалось открыть махаллю</string>
+    <string name="guest_loading">Открываем район…</string>
+    <string name="guest_error_title">Не удалось открыть район</string>
     <string name="guest_retry">Повторить</string>
-    <string name="guest_banner_guest">Вы смотрите махаллю как гость. Личные данные жителей скрыты — видны только зверь, достижения и общая история.</string>
+    <string name="guest_banner_guest">Вы смотрите район как гость. Личные данные жителей скрыты — видны только зверь, достижения и общая история.</string>
     <string name="guest_stat_members">Жителей</string>
     <string name="guest_stat_level">Уровень</string>
-    <string name="guest_stat_xp">Опыт махалли</string>
+    <string name="guest_stat_xp">Опыт района</string>
     <string name="guest_beast_level">Уровень %1$d</string>
-    <string name="guest_beast_fallback">Зверь махалли</string>
+    <string name="guest_beast_fallback">Зверь района</string>
     <string name="guest_beast_xp">%1$d / %2$d XP до уровня %3$d</string>
-    <string name="guest_egg_title">Яйцо махалли</string>
+    <string name="guest_egg_title">Яйцо района</string>
     <string name="guest_egg_progress">%1$d из %2$d жителей</string>
-    <string name="guest_achievements_title">Коллекция махалли</string>
-    <string name="guest_achievements_empty">Махалля ещё не открыла ни одного достижения.</string>
+    <string name="guest_achievements_title">Коллекция района</string>
+    <string name="guest_achievements_empty">Район ещё не открыл ни одного достижения.</string>
     <string name="guest_events_title">Гостевые события</string>
     <string name="guest_events_empty">Сейчас нет событий, открытых для гостей.</string>
     <string name="guest_event_joined_toast">Вы присоединились к гостевому событию</string>
@@ -23,5 +23,5 @@
     <string name="guest_diary_title">Дневник зверя</string>
     <string name="guest_diary_empty">Зверь пока не успел ничего рассказать.</string>
     <string name="guest_dismiss">Скрыть</string>
-    <string name="guest_report">Пожаловаться на махаллю</string>
+    <string name="guest_report">Пожаловаться на район</string>
 </resources>

@@ -34,10 +34,6 @@ class SearchDistrictsUseCase @Inject constructor(private val repository: Geograp
     suspend operator fun invoke(query: String): Result<List<District>> = repository.searchDistricts(query)
 }
 
-class AddMahallaUseCase @Inject constructor(private val repository: GeographyRepository) {
-    suspend operator fun invoke(cityId: String, name: String): Result<District> = repository.addMahalla(cityId, name.trim())
-}
-
 class GetCachedContextUseCase @Inject constructor(private val repository: UserRepository) {
     suspend operator fun invoke(): MyContext? = repository.getCachedContext()
 }

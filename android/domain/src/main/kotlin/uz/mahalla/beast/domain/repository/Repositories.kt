@@ -59,7 +59,6 @@ interface GeographyRepository {
     suspend fun searchDistricts(query: String): Result<List<District>>
 
     /** Adds a mahalla that is missing from the list, or returns the one that already has this name in the city. */
-    suspend fun addMahalla(cityId: String, name: String): Result<District>
     suspend fun getDistrict(districtId: String): Result<District>
 }
 

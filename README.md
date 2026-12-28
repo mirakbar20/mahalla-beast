@@ -1,6 +1,6 @@
 # Mahalla Beast
 
-Android-приложение (Kotlin, Jetpack Compose, Clean Architecture) + Supabase backend, где жители одной махалли вместе растят общего зверя: задания, голосования, уровни, коллективные цели, события, рейтинги, косметика и достижения.
+Android-приложение (Kotlin, Jetpack Compose, Clean Architecture) + Supabase backend, где жители одного города или района вместе растят общего зверя: задания, голосования, уровни, коллективные цели, события, рейтинги, косметика и достижения.
 
 Полное ТЗ — `mahalla_best.md`.
 

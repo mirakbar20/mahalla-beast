@@ -2,7 +2,7 @@
 <resources>
     <string name="ranking_title">Рейтинг</string>
     <string name="ranking_refresh">Обновить</string>
-    <string name="ranking_scope_districts">Махалли</string>
+    <string name="ranking_scope_districts">Районы</string>
     <string name="ranking_scope_users">Топ-100</string>
     <string name="ranking_period_daily">Сегодня</string>
     <string name="ranking_period_weekly">Неделя</string>
@@ -37,15 +37,15 @@
     <string name="ranking_league_gold_full">Золотая лига</string>
     <string name="ranking_league_platinum_full">Платиновая лига</string>
     <string name="ranking_league_diamond_full">Алмазная лига</string>
-    <string name="ranking_league_mine">Ваша махалля играет здесь</string>
+    <string name="ranking_league_mine">Ваш район играет здесь</string>
     <string name="ranking_league_up">Поднимаются выше</string>
     <string name="ranking_league_stay">Остаются в лиге</string>
     <string name="ranking_league_down">Могут опуститься</string>
-    <string name="ranking_league_last_up">На прошлой неделе %1$d-е место из %2$d: махалля поднялась.</string>
+    <string name="ranking_league_last_up">На прошлой неделе %1$d-е место из %2$d: район поднялся.</string>
     <string name="ranking_league_last_stay">На прошлой неделе %1$d-е место из %2$d.</string>
     <string name="ranking_league_last_down">На прошлой неделе %1$d-е место из %2$d. Новая неделя, новый шанс.</string>
     <string name="ranking_league_empty">В этой лиге пока никого нет.</string>
-    <string name="ranking_league_rules">Неделя идёт с понедельника. Пятая часть лучших махаллей поднимается, пятая часть последних опускается.</string>
+    <string name="ranking_league_rules">Неделя идёт с понедельника. Пятая часть лучших районов поднимается, пятая часть последних опускается.</string>
     <plurals name="ranking_score_days">
         <item quantity="one">%1$d день</item>
         <item quantity="few">%1$d дня</item>
@@ -59,10 +59,10 @@
         <item quantity="other">%1$d задания</item>
     </plurals>
     <plurals name="ranking_league_size">
-        <item quantity="one">%1$d махалля</item>
-        <item quantity="few">%1$d махалли</item>
-        <item quantity="many">%1$d махаллей</item>
-        <item quantity="other">%1$d махалли</item>
+        <item quantity="one">%1$d район</item>
+        <item quantity="few">%1$d района</item>
+        <item quantity="many">%1$d районов</item>
+        <item quantity="other">%1$d района</item>
     </plurals>
     <plurals name="ranking_league_days_left">
         <item quantity="one">остался %1$d день</item>

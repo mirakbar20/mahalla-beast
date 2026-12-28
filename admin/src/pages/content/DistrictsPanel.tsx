@@ -6,7 +6,7 @@ import { errorMessage, loc } from "../../lib/format";
 import { supabase } from "../../lib/supabase";
 import type { CityRow, DistrictRow, LocalizedText, RegionRow } from "../../lib/types";
 
-/** There are thousands of mahallas, so the server looks for them and only one page is shown. */
+/** One row is the beast of one city or district. The server looks for them and only one page is shown. */
 const PAGE_SIZE = 50;
 
 interface DistrictForm {
@@ -17,15 +17,6 @@ interface DistrictForm {
   egg_threshold: string;
   is_active: boolean;
 }
-
-const emptyForm: DistrictForm = {
-  city_id: "",
-  slug: "",
-  names: { ru: "", uz: "", en: "" },
-  description: { ru: "", uz: "", en: "" },
-  egg_threshold: "20",
-  is_active: true,
-};
 
 function rowToForm(row: DistrictRow): DistrictForm {
   return {
@@ -50,15 +41,14 @@ export function DistrictsPanel() {
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
   const [cityFilter, setCityFilter] = useState("");
-  const [onlyAdded, setOnlyAdded] = useState(false);
+  const [showOff, setShowOff] = useState(false);
   const [regions, setRegions] = useState<RegionRow[]>([]);
   const [cities, setCities] = useState<CityRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
-  const [form, setForm] = useState<DistrictForm>(emptyForm);
+  const [form, setForm] = useState<DistrictForm | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -67,16 +57,16 @@ export function DistrictsPanel() {
     setError(null);
     let query = supabase.from("districts").select("*", { count: "exact" });
     if (cityFilter) query = query.eq("city_id", cityFilter);
-    if (onlyAdded) query = query.not("created_by", "is", null);
+    if (!showOff) query = query.eq("is_active", true);
     const pattern = searchPattern(search);
     if (pattern) query = query.or(["names->>ru", "names->>uz", "slug"].map((column) => `${column}.ilike.${pattern}`).join(","));
     const from = page * PAGE_SIZE;
     const { data, count, error: loadError } = await query
-      .order("created_at", { ascending: false })
+      .order("total_xp", { ascending: false })
       .order("slug")
       .range(from, from + PAGE_SIZE - 1);
     return { data: (data ?? []) as DistrictRow[], count: count ?? 0, loadError };
-  }, [cityFilter, onlyAdded, page, search]);
+  }, [cityFilter, page, search, showOff]);
 
   const show = useCallback((result: Awaited<ReturnType<typeof load>>) => {
     if (result.loadError) setError(errorMessage(result.loadError));
@@ -139,28 +129,21 @@ export function DistrictsPanel() {
     </optgroup>
   ));
 
-  function openCreate() {
-    setForm({ ...emptyForm, city_id: cityFilter });
-    setEditingId(null);
-    setCreating(true);
-    setFormError(null);
-  }
-
   function openEdit(row: DistrictRow) {
     setForm(rowToForm(row));
     setEditingId(row.id);
-    setCreating(false);
     setFormError(null);
   }
 
   function closeModal() {
-    setCreating(false);
+    setForm(null);
     setEditingId(null);
     setFormError(null);
   }
 
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (!form) return;
     setSaving(true);
     setFormError(null);
     const { error: rpcError } = await supabase.rpc("admin_upsert_district", {
@@ -179,7 +162,7 @@ export function DistrictsPanel() {
     }
     setSaving(false);
     closeModal();
-    setNotice(editingId ? "Махалля обновлена." : "Махалля создана.");
+    setNotice("Район обновлён.");
     await reload();
   }
 
@@ -189,21 +172,16 @@ export function DistrictsPanel() {
     return [loc(region?.names), loc(city?.names)].filter(Boolean).join(", ") || "—";
   }
 
-  const modalOpen = creating || editingId !== null;
-
   return (
     <section className="panel">
       <div className="panel-head">
         <div>
-          <h2>Махалли</h2>
+          <h2>Города и районы</h2>
           <p className="muted">Найдено: {total}</p>
         </div>
         <div className="head-actions">
           <button type="button" className="btn btn-secondary" onClick={() => void reload()} disabled={loading}>
             Обновить
-          </button>
-          <button type="button" className="btn btn-primary" onClick={openCreate} disabled={cities.length === 0}>
-            Новая махалля
           </button>
         </div>
       </div>
@@ -213,9 +191,9 @@ export function DistrictsPanel() {
 
       <div className="form-grid">
         <div className="field">
-          <label htmlFor="mahalla-search">Поиск</label>
+          <label htmlFor="district-search">Поиск</label>
           <input
-            id="mahalla-search"
+            id="district-search"
             type="search"
             value={search}
             placeholder="Название или slug"
@@ -226,9 +204,9 @@ export function DistrictsPanel() {
           />
         </div>
         <div className="field">
-          <label htmlFor="mahalla-city">Город или район</label>
+          <label htmlFor="district-city">Город или район</label>
           <select
-            id="mahalla-city"
+            id="district-city"
             value={cityFilter}
             onChange={(event) => {
               setCityFilter(event.target.value);
@@ -242,18 +220,18 @@ export function DistrictsPanel() {
         <label className="check">
           <input
             type="checkbox"
-            checked={onlyAdded}
+            checked={showOff}
             onChange={(event) => {
-              setOnlyAdded(event.target.checked);
+              setShowOff(event.target.checked);
               setPage(0);
             }}
           />
-          Только добавленные жителями
+          Показать выключенные
         </label>
       </div>
 
       {loading && rows.length === 0 ? (
-        <p className="muted">Загружаем махалли…</p>
+        <p className="muted">Загружаем районы…</p>
       ) : (
         <div className="table-wrap">
           <table className="table">
@@ -282,8 +260,7 @@ export function DistrictsPanel() {
                     {row.level} / {row.total_xp} XP
                   </td>
                   <td>
-                    <Badge tone={row.is_active ? "ok" : "neutral"}>{row.is_active ? "активна" : "выключена"}</Badge>
-                    {row.created_by ? <Badge tone="info">добавил житель</Badge> : null}
+                    <Badge tone={row.is_active ? "ok" : "neutral"}>{row.is_active ? "активен" : "выключен"}</Badge>
                   </td>
                   <td className="cell-actions">
                     <button type="button" className="btn btn-ghost btn-small" onClick={() => openEdit(row)}>
@@ -323,9 +300,9 @@ export function DistrictsPanel() {
         </div>
       ) : null}
 
-      {modalOpen ? (
+      {form ? (
         <Modal
-          title={editingId ? "Редактирование махалли" : "Новая махалля"}
+          title="Редактирование района"
           onClose={closeModal}
           footer={
             <>
@@ -384,7 +361,7 @@ export function DistrictsPanel() {
                 checked={form.is_active}
                 onChange={(event) => setForm({ ...form, is_active: event.target.checked })}
               />
-              Активна
+              Активен
             </label>
           </form>
         </Modal>

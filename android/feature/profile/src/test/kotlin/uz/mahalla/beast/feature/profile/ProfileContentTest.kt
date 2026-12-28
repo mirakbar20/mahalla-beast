@@ -81,7 +81,7 @@ class ProfileContentTest : ScreenTest() {
         compose.onNodeWithText("Русский").assertIsSelected()
         compose.onNodeWithText("O‘zbekcha").performClick()
         compose.onNodeWithText("Публичный профиль").assertIsOn().performClick()
-        compose.onNodeWithText("Новости махалли").performClick()
+        compose.onNodeWithText("Новости района").performClick()
         compose.onNodeWithText("Выйти из аккаунта").performClick()
         assertEquals(listOf("UZ", "public false", "district false", "logout"), done)
     }
@@ -165,7 +165,7 @@ class ProfileContentTest : ScreenTest() {
             ),
             settings = UserSettings(),
             wallet = Wallet(coins = 241, crystals = 12),
-            district = District(id = "d", cityId = "c", slug = "gulistan", names = text("Махалля Гулистан")),
+            district = District(id = "d", cityId = "c", slug = "gulistan", names = text("Гулистанский район")),
         ),
         stats = ProfileStats(
             totalXp = 1240,

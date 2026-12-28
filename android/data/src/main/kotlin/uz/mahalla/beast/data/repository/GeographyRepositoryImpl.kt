@@ -75,9 +75,10 @@ class GeographyRepositoryImpl @Inject constructor(
                 eq("is_active", true)
             }
         }
+        // The liveliest one first; a server that has not been updated yet may know several.
         json.decodeFromString<List<DistrictDto>>(raw)
             .map { it.toDomain() }
-            .sortedBy { it.names.ru }
+            .sortedByDescending { it.totalXp }
     }
 
     override suspend fun searchDistricts(query: String): Result<List<District>> = safeSupabaseCall {
@@ -88,17 +89,6 @@ class GeographyRepositoryImpl @Inject constructor(
             buildJsonObject { put("p_query", trimmed) },
         )
         json.decodeFromString<List<DistrictDto>>(raw).map { it.toDomain() }
-    }
-
-    override suspend fun addMahalla(cityId: String, name: String): Result<District> = safeSupabaseCall {
-        val raw = gateway.rpcRaw(
-            "add_mahalla",
-            buildJsonObject {
-                put("p_city_id", cityId)
-                put("p_name", name)
-            },
-        )
-        json.decodeFromString<DistrictDto>(raw).toDomain()
     }
 
     override suspend fun getDistrict(districtId: String): Result<District> = safeSupabaseCall {

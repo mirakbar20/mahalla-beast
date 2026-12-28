@@ -22,7 +22,9 @@ supabase/
 │   ├── 20261227000100_require_confirmed_email.sql # check_request(): no API for an unconfirmed email
 │   ├── 20261227000200_regions.sql                # regions, kinds of cities, search, add_mahalla
 │   ├── 20261227000300_places_of_uzbekistan.sql   # 14 regions, 206 cities and districts, 2348 rural mahallas
-│   └── 20261227000400_say_mahalla.sql            # "mahalla" instead of "district" in what residents read
+│   ├── 20261227000400_say_mahalla.sql            # texts, taken back by 20261228000700
+│   ├── 20261228000100 … 20261228000600           # leagues, news, admin tools, live updates, items
+│   └── 20261228000700_one_beast_per_district.sql # one beast per city or district, no mahallas
 └── functions/
     ├── finalize-voting/index.ts              # cron: closes voting sessions, hatches beasts
     ├── process-events/index.ts               # cron: finalizes event results + notifications
@@ -61,8 +63,8 @@ If the setting of the role is ever lost, bring it back with `alter role authenti
 
 ### Places
 
-Country → region → city or district → mahalla. In the tables a mahalla is a row of `districts` (the old name), and an administrative district is a row of `cities` with `kind = 'district'`.
-Regions, cities, districts and rural mahallas come from open MIT data (`supabase/licenses/open-data.txt`). There is no open list of the mahallas inside cities, so residents add theirs with `add_mahalla`; such rows have `created_by` and are marked in the admin panel. `search_districts` ignores case, apostrophes and hyphens.
+Country → region → city or district. Every active row of `cities` (`kind` = `city` or `district`) has exactly one active row in `districts`: the beast, its level and its residents. The mahallas that used to be below it are switched off (`is_active = false`), not deleted.
+Regions, cities and districts come from open MIT data (`supabase/licenses/open-data.txt`). `search_districts` finds a place by its own name or by the name of its region and ignores case and apostrophes.
 
 ### Function secrets
 

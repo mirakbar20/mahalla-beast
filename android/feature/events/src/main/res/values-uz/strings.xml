@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="events_title">Voqealar</string>
-    <string name="events_subtitle">Mahalla uchun umumiy chaqiriqlar</string>
+    <string name="events_subtitle">Tuman uchun umumiy chaqiriqlar</string>
     <string name="events_refresh">Yangilash</string>
     <string name="events_loading">Voqealar yuklanmoqda…</string>
     <string name="events_error_title">Voqealarni yuklab bo‘lmadi</string>
     <string name="events_retry">Qayta urinish</string>
     <string name="events_empty_title">Hozircha voqealar yo‘q</string>
-    <string name="events_empty_message">Mahalla yangi chaqiriq e’lon qilishi bilan u shu yerda paydo bo‘ladi.</string>
+    <string name="events_empty_message">Tuman yangi chaqiriq e’lon qilishi bilan u shu yerda paydo bo‘ladi.</string>
     <string name="events_joined_toast">Voqeaga qo‘shildingiz</string>
     <string name="events_reward_claimed">Mukofot qo‘shildi</string>
     <string name="events_dismiss">Yashirish</string>

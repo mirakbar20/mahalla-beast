@@ -69,12 +69,6 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
             district = viewModel::selectDistrict,
             search = viewModel::onSearchQueryChange,
             retry = viewModel::retryLocations,
-            newMahalla = NewMahallaActions(
-                start = viewModel::startNewMahalla,
-                name = viewModel::onNewMahallaNameChange,
-                save = viewModel::saveNewMahalla,
-                cancel = viewModel::cancelNewMahalla,
-            ),
             join = viewModel::joinSelectedDistrict,
             changeDistrict = viewModel::backToLocationList,
         ),
@@ -94,16 +88,8 @@ internal class OnboardingActions(
     val district: (District) -> Unit,
     val search: (String) -> Unit,
     val retry: () -> Unit,
-    val newMahalla: NewMahallaActions,
     val join: () -> Unit,
     val changeDistrict: () -> Unit,
-)
-
-internal class NewMahallaActions(
-    val start: () -> Unit,
-    val name: (String) -> Unit,
-    val save: () -> Unit,
-    val cancel: () -> Unit,
 )
 
 @Composable

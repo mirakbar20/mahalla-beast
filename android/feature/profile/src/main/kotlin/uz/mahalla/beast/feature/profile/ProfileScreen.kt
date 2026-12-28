@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -197,7 +198,9 @@ private fun ColumnScope.AccountSettings(account: MyContext, state: ProfileUiStat
         onClick = actions.logout,
         loading = state.loggingOut,
     )
-    MBCaption(stringResource(R.string.profile_version_footer), Modifier.align(Alignment.CenterHorizontally))
+    val context = LocalContext.current
+    val version = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+    MBCaption(stringResource(R.string.profile_version_footer, version), Modifier.align(Alignment.CenterHorizontally))
 }
 
 @Composable

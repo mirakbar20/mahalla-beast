@@ -2,7 +2,7 @@
 <resources>
     <string name="ranking_title">Reyting</string>
     <string name="ranking_refresh">Yangilash</string>
-    <string name="ranking_scope_districts">Mahallalar</string>
+    <string name="ranking_scope_districts">Tumanlar</string>
     <string name="ranking_scope_users">Top-100</string>
     <string name="ranking_period_daily">Bugun</string>
     <string name="ranking_period_weekly">Hafta</string>
@@ -35,15 +35,15 @@
     <string name="ranking_league_gold_full">Oltin liga</string>
     <string name="ranking_league_platinum_full">Platina ligasi</string>
     <string name="ranking_league_diamond_full">Olmos ligasi</string>
-    <string name="ranking_league_mine">Mahallangiz shu yerda</string>
+    <string name="ranking_league_mine">Tumaningiz shu yerda</string>
     <string name="ranking_league_up">Yuqoriga ko‘tariladi</string>
     <string name="ranking_league_stay">Ligada qoladi</string>
     <string name="ranking_league_down">Pastga tushishi mumkin</string>
-    <string name="ranking_league_last_up">O‘tgan hafta: %2$d ta ichida %1$d-o‘rin. Mahalla ko‘tarildi.</string>
+    <string name="ranking_league_last_up">O‘tgan hafta: %2$d ta ichida %1$d-o‘rin. Tuman ko‘tarildi.</string>
     <string name="ranking_league_last_stay">O‘tgan hafta: %2$d ta ichida %1$d-o‘rin.</string>
     <string name="ranking_league_last_down">O‘tgan hafta: %2$d ta ichida %1$d-o‘rin. Yangi hafta, yangi imkoniyat.</string>
     <string name="ranking_league_empty">Bu ligada hozircha hech kim yo‘q.</string>
-    <string name="ranking_league_rules">Hafta dushanbadan boshlanadi. Eng yaxshi mahallalarning beshdan biri ko‘tariladi, oxirgi beshdan biri tushadi.</string>
+    <string name="ranking_league_rules">Hafta dushanbadan boshlanadi. Eng yaxshi tumanlarning beshdan biri ko‘tariladi, oxirgi beshdan biri tushadi.</string>
     <plurals name="ranking_score_days">
         <item quantity="one">%1$d kun</item>
         <item quantity="other">%1$d kun</item>
@@ -53,8 +53,8 @@
         <item quantity="other">%1$d topshiriq</item>
     </plurals>
     <plurals name="ranking_league_size">
-        <item quantity="one">%1$d mahalla</item>
-        <item quantity="other">%1$d mahalla</item>
+        <item quantity="one">%1$d tuman</item>
+        <item quantity="other">%1$d tuman</item>
     </plurals>
     <plurals name="ranking_league_days_left">
         <item quantity="one">%1$d kun qoldi</item>

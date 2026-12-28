@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="shop_title">Магазин</string>
-    <string name="shop_subtitle">Косметика для зверя и махалли</string>
+    <string name="shop_subtitle">Косметика для зверя и района</string>
     <string name="shop_refresh">Обновить</string>
     <string name="shop_loading">Загружаем магазин…</string>
     <string name="shop_error_title">Не удалось открыть магазин</string>

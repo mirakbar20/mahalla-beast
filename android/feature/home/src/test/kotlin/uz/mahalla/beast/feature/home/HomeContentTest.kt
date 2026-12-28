@@ -128,7 +128,7 @@ class HomeContentTest : ScreenTest() {
 
     private fun text(value: String) = LocalizedText(ru = value)
 
-    private fun district() = District(id = "d", cityId = "c", slug = "gulistan", names = text("Махалля Гулистан"))
+    private fun district() = District(id = "d", cityId = "c", slug = "gulistan", names = text("Гулистанский район"))
 
     private fun egg() = HomeDashboard(district = district(), egg = DistrictEgg("d", 31, 50), membersCount = 31)
 

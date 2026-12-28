@@ -31,12 +31,12 @@
     <string name="tasks_result_queued_title">Saqlandi, keyin yuboramiz</string>
     <string name="tasks_result_queued_message">Tarmoq yo‘q. Vazifa internet paydo bo‘lganda avtomatik yuboriladi, mukofotlarni server tekshiruvdan so‘ng beradi.</string>
     <string name="tasks_result_done_title">Vazifa bajarildi!</string>
-    <string name="tasks_result_done_message">Mukofotlar maxluq va mahallaga allaqachon qo‘shildi.</string>
+    <string name="tasks_result_done_message">Mukofotlar maxluq va tumanga allaqachon qo‘shildi.</string>
     <string name="tasks_result_review_title">Tekshiruvga yuborildi</string>
     <string name="tasks_result_review_message">Mukofotlar tasdiqlangach keladi.</string>
     <string name="tasks_result_level_up">Maxluq %1$d-darajaga chiqdi!</string>
     <string name="tasks_result_stage_up">Maxluq rivojlanishning yangi bosqichiga o‘tdi!</string>
-    <string name="tasks_result_collective_done">Mahallaning umumiy maqsadi bajarildi!</string>
+    <string name="tasks_result_collective_done">Tumanning umumiy maqsadi bajarildi!</string>
     <string name="tasks_result_dismiss">Tushunarli</string>
     <string name="tasks_health_unavailable">Bu qurilmada Health Connect mavjud emas. Health Connect ilovasini Play Market’dan o‘rnating.</string>
     <string name="tasks_health_update_required">Qadam vazifalarini yuborish uchun Health Connect’ni yangilang.</string>

@@ -1,7 +1,6 @@
 package uz.mahalla.beast.feature.onboarding
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -40,12 +39,6 @@ class OnboardingContentTest : ScreenTest() {
         district = { done += it.id },
         search = { done += "search $it" },
         retry = { done += "retry" },
-        newMahalla = NewMahallaActions(
-            start = { done += "new" },
-            name = { done += "new name $it" },
-            save = { done += "save" },
-            cancel = { done += "cancel" },
-        ),
         join = { done += "join" },
         changeDistrict = { done += "change" },
     )
@@ -71,14 +64,14 @@ class OnboardingContentTest : ScreenTest() {
         show(state, "profile")
         compose.onNodeWithText("@malika").assertIsDisplayed()
         compose.onNodeWithText("Этот ник уже занят").assertIsDisplayed()
-        compose.onNodeWithText("Выбрать махаллю").performClick()
+        compose.onNodeWithText("Выбрать район").performClick()
         compose.onNodeWithContentDescription("Назад").performClick()
         assertEquals(listOf("profile done", "back"), done)
     }
 
     @Test
     fun `a region is chosen from the list`() {
-        show(location.copy(locationLevel = LocationLevel.REGION, selectedRegion = null, selectedCity = null), "region")
+        show(location.copy(locationLevel = LocationLevel.REGION, selectedRegion = null), "region")
         compose.onNodeWithText("Выберите область").assertIsDisplayed()
         compose.onNodeWithText("Хорезмская область").performClick()
         assertEquals(listOf("khorezm"), done)
@@ -86,59 +79,34 @@ class OnboardingContentTest : ScreenTest() {
 
     @Test
     fun `a city is chosen from the list`() {
-        show(location.copy(locationLevel = LocationLevel.CITY, selectedCity = null), "city")
+        show(location.copy(locationLevel = LocationLevel.CITY), "city")
         compose.onNodeWithText("Ургенчский район").assertIsDisplayed()
         compose.onNodeWithText("Город Ургенч").performClick()
         assertEquals(listOf("urgench"), done)
     }
 
     @Test
-    fun `a district is found or chosen from the list`() {
-        show(location, "districts")
-        compose.onNodeWithText("Узбекистан, Хорезмская область, Город Ургенч").assertIsDisplayed()
-        compose.onNodeWithText("Поиск махалли").performTextInput("Чи")
-        compose.onNodeWithText("Махалля Гулистан").performClick()
-        assertEquals(listOf("search Чи", "gulistan"), done)
+    fun `a search finds a district and says where it is`() {
+        show(location.copy(searchQuery = "Чил", searchResults = listOf(chilanzar)), "search")
+        compose.onNodeWithText("Узбекистан, Хорезмская область").assertIsDisplayed()
+        compose.onNodeWithText("Город Ташкент", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Чиланзарский район").performClick()
+        compose.onNodeWithText("Поиск города или района").performTextInput("а")
+        assertEquals("chilanzar", done.first())
+        assertEquals(2, done.size)
     }
 
     @Test
-    fun `a search says where a mahalla is`() {
-        val found = gulistan.copy(regionName = khorezm.names, cityName = urgench.names, membersCount = null)
-        show(location.copy(searchQuery = "Гул", searchResults = listOf(found)), "search")
-        compose.onNodeWithText("Хорезмская область, Город Ургенч").assertIsDisplayed()
-        compose.onNodeWithText("Нет вашей махалли?").performClick()
-        assertEquals(listOf("new"), done)
-    }
-
-    @Test
-    fun `the first neighbour adds a mahalla to an empty city`() {
-        show(location.copy(districts = emptyList()), "city-empty")
-        compose.onNodeWithText("Добавить").performClick()
-        assertEquals(listOf("new"), done)
-    }
-
-    @Test
-    fun `a new mahalla needs a name`() {
-        show(location.copy(newMahalla = NewMahalla()), "new-mahalla")
-        compose.onNodeWithText("Добавить").assertIsNotEnabled()
-        compose.onNodeWithText("Отмена").performClick()
-        assertEquals(listOf("cancel"), done)
-    }
-
-    @Test
-    fun `a name that does not fit is explained`() {
-        val form = NewMahalla("А", errorRes = R.string.onb_add_error_name)
-        show(location.copy(newMahalla = form), "new-mahalla-error")
-        compose.onNodeWithText("Введите название буквами, от 2 до 40 символов.").assertIsDisplayed()
-        compose.onNodeWithText("Добавить").performClick()
-        assertEquals(listOf("save"), done)
+    fun `nothing is found`() {
+        show(location.copy(searchQuery = "Йцу"), "search-empty")
+        compose.onNodeWithText("Ничего не найдено", substring = true).assertIsDisplayed()
     }
 
     @Test
     @Config(sdk = [34], qualifiers = "ru-w1280dp-h800dp-land-hdpi")
     fun `on a tablet the egg stands next to the button`() {
         show(location.copy(step = OnboardingStep.DISTRICT, selectedDistrict = gulistan), "tablet-district")
-        compose.onNodeWithText("Присоединиться к махалле").assertIsDisplayed()
+        compose.onNodeWithText("Присоединиться").assertIsDisplayed()
     }
 
     @Test
@@ -149,14 +117,14 @@ class OnboardingContentTest : ScreenTest() {
     @Config(sdk = [34], qualifiers = "ru-w844dp-h390dp-land-xhdpi")
     fun `a phone on its side shows the egg and the button`() {
         show(location.copy(step = OnboardingStep.DISTRICT, selectedDistrict = gulistan), "landscape-district")
-        compose.onNodeWithText("Присоединиться к махалле").assertIsDisplayed()
+        compose.onNodeWithText("Присоединиться").assertIsDisplayed()
     }
 
     @Test
     fun `a failed search leaves the field in place`() {
         show(location.copy(searchQuery = "Чил", error = AppError(AppErrorKey.NETWORK)), "search-error")
-        compose.onNodeWithText("Поиск махалли").assertIsDisplayed()
-        compose.onNodeWithText("Махалля Гулистан").assertDoesNotExist()
+        compose.onNodeWithText("Поиск города или района").assertIsDisplayed()
+        compose.onNodeWithText("Город Ургенч").assertDoesNotExist()
     }
 
     @Test
@@ -170,8 +138,8 @@ class OnboardingContentTest : ScreenTest() {
     fun `the district shows its egg before joining`() {
         show(location.copy(step = OnboardingStep.DISTRICT, selectedDistrict = gulistan), "district")
         compose.onNodeWithText("31 из 50 жителей уже здесь").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Присоединиться к махалле").performClick()
-        compose.onNodeWithText("Выбрать другую махаллю").performClick()
+        compose.onNodeWithText("Присоединиться").performClick()
+        compose.onNodeWithText("Выбрать другое место").performClick()
         assertEquals(listOf("join", "change"), done)
     }
 
@@ -179,7 +147,7 @@ class OnboardingContentTest : ScreenTest() {
     @Config(sdk = [34], qualifiers = "uz-w320dp-h640dp-xhdpi", fontScale = 1.3f)
     fun `the button stays in sight on a small phone`() {
         show(location.copy(step = OnboardingStep.DISTRICT, selectedDistrict = gulistan), "narrow")
-        compose.onNodeWithText("Mahallaga qo‘shilish").assertIsDisplayed()
+        compose.onNodeWithText("Qo‘shilish").assertIsDisplayed()
     }
 
     private fun show(state: OnboardingUiState, name: String) =
@@ -201,20 +169,19 @@ class OnboardingContentTest : ScreenTest() {
         val district = gulistan.copy(membersCount = null)
         show(location.copy(step = OnboardingStep.DISTRICT, selectedDistrict = district), "district-unknown")
         compose.onNodeWithText("из 50", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("Присоединиться к махалле").assertIsDisplayed()
+        compose.onNodeWithText("Присоединиться").assertIsDisplayed()
     }
 
-    private val gulistan = District("gulistan", "urgench", "gulistan", text("Махалля Гулистан"), membersCount = 31)
+    private val gulistan = District("gulistan", "urgench", "gulistan", text("Гулистанский район"), membersCount = 31)
+    private val chilanzar = District("chilanzar", "c", "chilanzar", text("Чиланзарский район"), regionName = text("Город Ташкент"), membersCount = 128, level = 7)
     private val khorezm = Region("khorezm", "uz", text("Хорезмская область"))
     private val urgench = City("urgench", "uz", text("Город Ургенч"), regionId = "khorezm")
     private val location = OnboardingUiState(
         step = OnboardingStep.LOCATION,
-        locationLevel = LocationLevel.DISTRICT,
+        locationLevel = LocationLevel.CITY,
         selectedCountry = Country("uz", "UZ", text("Узбекистан")),
         selectedRegion = khorezm,
-        selectedCity = urgench,
         regions = listOf(Region("bukhara", "uz", text("Бухарская область")), khorezm),
         cities = listOf(urgench, City("urgench-rural", "uz", text("Ургенчский район"), regionId = "khorezm", kind = CityKind.DISTRICT)),
-        districts = listOf(gulistan, District("chilanzar", "urgench", "chilanzar", text("Чиланзар-9"), membersCount = 128, level = 7)),
     )
 }
