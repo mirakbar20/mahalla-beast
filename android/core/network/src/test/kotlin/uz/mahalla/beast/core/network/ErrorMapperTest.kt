@@ -59,4 +59,14 @@ class ErrorMapperTest {
         assertEquals(AppErrorKey.UNAUTHORIZED, unauthorized.toAppError().key)
         assertEquals(AppErrorKey.SERVER, unknown.toAppError().key)
     }
+
+    @Test
+    fun `a letter that cannot be sent yet is not mistaken for tapping too fast`() {
+        assertEquals(AppErrorKey.EMAIL_LIMIT, classifyErrorText("email rate limit exceeded"))
+        assertEquals(
+            AppErrorKey.EMAIL_LIMIT,
+            classifyErrorText("For security purposes, you can only request this after 10 seconds."),
+        )
+        assertEquals(AppErrorKey.RATE_LIMITED, classifyErrorText("Request rate limit reached"))
+    }
 }

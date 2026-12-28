@@ -14,6 +14,7 @@ fun AppError.userMessage(context: Context): String {
         AppErrorKey.WEAK_PASSWORD -> R.string.core_error_weak_password
         AppErrorKey.VALIDATION -> R.string.core_error_validation
         AppErrorKey.RATE_LIMITED -> R.string.core_error_rate_limited
+        AppErrorKey.EMAIL_LIMIT -> R.string.core_error_email_limit
         AppErrorKey.COOLDOWN -> R.string.core_error_cooldown
         AppErrorKey.NOT_MEMBER -> R.string.core_error_not_member
         AppErrorKey.ALREADY_COMPLETED -> R.string.core_error_already_completed
