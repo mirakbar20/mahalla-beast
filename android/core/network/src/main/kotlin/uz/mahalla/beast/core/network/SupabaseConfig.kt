@@ -4,6 +4,7 @@ data class SupabaseConfig(
     val url: String = "",
     val anonKey: String = "",
     val googleWebClientId: String = "",
+    val isAppleSignInConfigured: Boolean = false,
     val redirectScheme: String = "mahallabeast",
     val redirectHost: String = "auth-callback",
 ) {

@@ -13,6 +13,7 @@ import uz.mahalla.beast.core.common.AppError
 import uz.mahalla.beast.core.common.AppErrorKey
 import uz.mahalla.beast.core.common.Validators
 import uz.mahalla.beast.domain.model.SignUpOutcome
+import uz.mahalla.beast.domain.usecase.OpenAppleSignInUseCase
 import uz.mahalla.beast.domain.usecase.ResendConfirmationUseCase
 import uz.mahalla.beast.domain.usecase.ResetPasswordUseCase
 import uz.mahalla.beast.domain.usecase.SignInUseCase
@@ -26,7 +27,7 @@ data class AuthFormState(
     val password: String = "",
     val confirmPassword: String = "",
     val loading: Boolean = false,
-    val googleLoading: Boolean = false,
+    val outsideLoading: Boolean = false,
     val error: AppError? = null,
     val fieldErrors: Map<String, Int> = emptyMap(),
     val infoMessageRes: Int? = null,
@@ -34,6 +35,7 @@ data class AuthFormState(
     val passwordUpdated: Boolean = false,
     val needsEmailConfirmation: Boolean = false,
     val googleConfigured: Boolean = false,
+    val appleConfigured: Boolean = false,
     val backendConfigured: Boolean = false,
 )
 
@@ -42,6 +44,7 @@ class AuthViewModel @Inject constructor(
     private val signInUseCase: SignInUseCase,
     private val signUpUseCase: SignUpUseCase,
     private val googleUseCase: SignInWithGoogleUseCase,
+    private val appleUseCase: OpenAppleSignInUseCase,
     private val resetPasswordUseCase: ResetPasswordUseCase,
     private val updatePasswordUseCase: UpdatePasswordUseCase,
     private val resendConfirmationUseCase: ResendConfirmationUseCase,
@@ -52,6 +55,7 @@ class AuthViewModel @Inject constructor(
     private val _state = MutableStateFlow(
         AuthFormState(
             googleConfigured = googleSignInManager.isAvailable(),
+            appleConfigured = authRepository.isAppleSignInConfigured(),
             backendConfigured = authRepository.isConfigured(),
         ),
     )
@@ -115,34 +119,25 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun signInWithGoogle(context: Context) {
-        if (_state.value.googleLoading || _state.value.loading) return
+    fun signInWithGoogle(context: Context) = signInOutside {
+        googleSignInManager.requestIdentity(context).mapCatching { identity ->
+            if (identity != null) googleUseCase(identity.idToken, identity.nonce).getOrThrow()
+        }
+    }
+
+    fun signInWithApple() = signInOutside { appleUseCase() }
+
+    private fun signInOutside(signIn: suspend () -> Result<Unit>) {
+        if (_state.value.outsideLoading || _state.value.loading) return
         viewModelScope.launch {
-            _state.update { it.copy(googleLoading = true, error = null) }
-            val tokenResult = googleSignInManager.requestIdToken(context)
-            tokenResult.fold(
-                onSuccess = { token ->
-                    googleUseCase(token).fold(
-                        onSuccess = { _state.update { it.copy(googleLoading = false) } },
-                        onFailure = { error ->
-                            _state.update {
-                                it.copy(
-                                    googleLoading = false,
-                                    error = error as? AppError ?: AppError(AppErrorKey.UNKNOWN, error.message),
-                                )
-                            }
-                        },
-                    )
-                },
-                onFailure = { error ->
-                    _state.update {
-                        it.copy(
-                            googleLoading = false,
-                            error = error as? AppError ?: AppError(AppErrorKey.UNKNOWN, error.message),
-                        )
-                    }
-                },
-            )
+            _state.update { it.copy(outsideLoading = true, error = null) }
+            val error = signIn().exceptionOrNull()
+            _state.update {
+                it.copy(
+                    outsideLoading = false,
+                    error = error?.let { cause -> cause as? AppError ?: AppError(AppErrorKey.UNKNOWN, cause.message) },
+                )
+            }
         }
     }
 

@@ -5,6 +5,7 @@
     <string name="auth_welcome_subtitle">Mahalla aholisi birgalikda umumiy maxluqni o‘stiradi, vazifalarni bajaradi va mahallasini faxrlanadigan joyga aylantiradi.</string>
     <string name="auth_create_account">Hisob yaratish</string>
     <string name="auth_continue_google">Google bilan davom etish</string>
+    <string name="auth_continue_apple">Apple bilan davom etish</string>
     <string name="auth_have_account">Hisobingiz bormi?</string>
     <string name="auth_sign_in">Kirish</string>
     <string name="auth_login_title">Xush kelibsiz</string>

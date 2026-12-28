@@ -3,6 +3,7 @@ package uz.mahalla.beast.feature.auth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -16,6 +17,7 @@ fun SignUpScreen(
     onVerifyEmail: (String) -> Unit,
     viewModel: AuthViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.needsEmailConfirmation) {
@@ -34,6 +36,8 @@ fun SignUpScreen(
             confirmPassword = viewModel::onConfirmPasswordChange,
             signUp = viewModel::signUp,
             login = onLogin,
+            google = { viewModel.signInWithGoogle(context) },
+            apple = viewModel::signInWithApple,
         ),
     )
 }
@@ -45,6 +49,8 @@ internal class SignUpActions(
     val confirmPassword: (String) -> Unit,
     val signUp: () -> Unit,
     val login: () -> Unit,
+    val google: () -> Unit,
+    val apple: () -> Unit,
 )
 
 @Composable
@@ -58,6 +64,7 @@ internal fun SignUpContent(state: AuthFormState, actions: SignUpActions) {
         NewPasswordFields(state, R.string.auth_password_label, actions.password, actions.confirmPassword, actions.signUp)
         AuthErrorBanner(state.error)
         MBPrimaryButton(text = stringResource(R.string.auth_create_account), onClick = actions.signUp, loading = state.loading)
+        AccountButtons(state, actions.google, actions.apple)
         MBCaption(stringResource(R.string.auth_signup_terms))
         AuthFooterLink(
             prefix = stringResource(R.string.auth_have_account),

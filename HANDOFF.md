@@ -45,7 +45,8 @@ README.md    — обзор, быстрый старт, статус, прове
 | Auth Redirect URLs | ✅ `site_url = mahallabeast://auth-callback`, `uri_allow_list = mahallabeast://auth-callback,mahallabeast://auth-callback*` |
 | Тестовые данные после live-acceptance | ✅ удалены: 0 пользователей в `auth.users`, 14 районов (сид), 0 тестовых заявок/районов |
 | Секреты Google Play / FCM | ❌ не заданы (нужны ваши сервисные аккаунты) |
-| Google OAuth provider | ❌ выключен (нужен Web Client ID + secret) |
+| Google OAuth provider | ✅ включён 28.12.2026: проект Google Cloud `mahalla-beast`, в Supabase указан Web Client ID, Client Secret не задан (для входа по ID token он не нужен) |
+| Apple OAuth provider | ❌ выключен (нужен платный Apple Developer Program) |
 
 **Ключи не лежат в репозитории.** На машине, где делался деплой, они были записаны в `android/local.properties` и `admin/.env` (оба в `.gitignore`). На новой машине возьмите legacy **anon key** (и при необходимости **service_role**) в Dashboard → Project Settings → API Keys (в проекте есть ключи нового формата `sb_publishable_…` / `sb_secret_…` и legacy JWT `anon` / `service_role`; приложение на supabase-kt 2.1.3 использует legacy-ключи).
 
@@ -100,10 +101,17 @@ where id = (select id from auth.users where email = 'ВАШ_EMAIL');
 3. Войдите в админ-панель этим пользователем.
 
 ### 4.2. Google OAuth (нужен Google Cloud)
-1. Google Cloud → Credentials: создать **Web** OAuth Client ID и **Android** OAuth Client ID (package `uz.mahalla.beast`, SHA-1 keystore).
-2. Supabase → Authentication → Providers → Google: включить, вставить Client ID + Client Secret.
-3. `android/local.properties`: `GOOGLE_WEB_CLIENT_ID=<web-client-id>.apps.googleusercontent.com`.
-4. Проверить вход «Продолжить с Google» на устройстве (Credential Manager → ID token → Supabase).
+Настроено 28.12.2026 в проекте Google Cloud `mahalla-beast`: клиент **Web** (его ID знают приложение и Supabase) и клиент **Android** (package `uz.mahalla.beast`, SHA-1 релизного ключа).
+1. `android/local.properties`: `GOOGLE_WEB_CLIENT_ID=362680918971-dgmp0hoollfsmfjsbmgkj5siuc3oa9al.apps.googleusercontent.com` (это не секрет, он есть в каждом APK).
+2. Для сборки с другим ключом (debug, Google Play App Signing) добавить ещё один Android-клиент с SHA-1 этого ключа, иначе Google откажет во входе.
+3. Статус публикации в Google Auth Platform остаётся «Тестирование»: приложения, которые просят только имя, почту и профиль, [это не ограничивает](https://support.google.com/cloud/answer/15549945). Название и логотип на экране Google появятся только после проверки бренда, для неё нужны сайт и политика конфиденциальности.
+4. Проверить вход на реальном телефоне (Credential Manager → ID token с nonce → Supabase).
+
+### 4.2.1. Вход через Apple (нужен Apple Developer Program, 99 USD в год)
+Код готов, кнопка скрыта, пока `APPLE_SIGN_IN` не равно `true`. На Android вход идёт через браузер.
+1. Apple Developer: App ID с Sign in with Apple, Services ID с адресом возврата `https://hzrtyicxloghxkxrsiln.supabase.co/auth/v1/callback`, ключ `.p8`.
+2. Supabase → Authentication → Providers → Apple: Services ID и секрет, который создают из ключа (его надо обновлять каждые 6 месяцев).
+3. `android/local.properties`: `APPLE_SIGN_IN=true`, собрать приложение.
 
 ### 4.3. Google Play Billing
 1. Play Console → товары внутри приложения: `crystals_50`, `crystals_120`, `crystals_300`, `crystals_700` (потребляемые).

@@ -24,7 +24,6 @@ import uz.mahalla.beast.core.designsystem.art.BeastArtMood
 import uz.mahalla.beast.core.designsystem.art.BeastArtSpec
 import uz.mahalla.beast.core.designsystem.art.BeastArtStage
 import uz.mahalla.beast.core.designsystem.art.MBSceneLayout
-import uz.mahalla.beast.core.designsystem.components.MBGoogleButton
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
@@ -33,13 +32,19 @@ import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 fun WelcomeScreen(onSignIn: () -> Unit, onSignUp: () -> Unit, viewModel: AuthViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    WelcomeContent(state, onSignIn, onSignUp, onGoogle = { viewModel.signInWithGoogle(context) })
+    WelcomeContent(state, onSignIn, onSignUp, onGoogle = { viewModel.signInWithGoogle(context) }, onApple = viewModel::signInWithApple)
 }
 
 private val Mascot = BeastArtSpec(primaryHex = "#1F726E", stage = BeastArtStage.YOUNG, horn = "antlers")
 
 @Composable
-internal fun WelcomeContent(state: AuthFormState, onSignIn: () -> Unit, onSignUp: () -> Unit, onGoogle: () -> Unit) {
+internal fun WelcomeContent(
+    state: AuthFormState,
+    onSignIn: () -> Unit,
+    onSignUp: () -> Unit,
+    onGoogle: () -> Unit,
+    onApple: () -> Unit,
+) {
     var reaction by remember { mutableIntStateOf(0) }
     MBSceneLayout(
         header = 52.dp,
@@ -84,13 +89,7 @@ internal fun WelcomeContent(state: AuthFormState, onSignIn: () -> Unit, onSignUp
                 onClick = onSignUp,
                 enabled = state.backendConfigured,
             )
-            if (state.backendConfigured && state.googleConfigured) {
-                MBGoogleButton(
-                    text = stringResource(R.string.auth_continue_google),
-                    onClick = onGoogle,
-                    loading = state.googleLoading,
-                )
-            }
+            AccountButtons(state, onGoogle, onApple)
             AuthFooterLink(
                 prefix = stringResource(R.string.auth_have_account),
                 action = stringResource(R.string.auth_sign_in),

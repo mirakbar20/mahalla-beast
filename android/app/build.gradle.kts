@@ -40,8 +40,8 @@ android {
         applicationId = "uz.mahalla.beast"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.5.1"
+        versionCode = 7
+        versionName = "0.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -51,6 +51,7 @@ android {
         buildConfigField("String", "SUPABASE_URL", quoted(localProperty("SUPABASE_URL")))
         buildConfigField("String", "SUPABASE_ANON_KEY", quoted(localProperty("SUPABASE_ANON_KEY")))
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", quoted(localProperty("GOOGLE_WEB_CLIENT_ID")))
+        buildConfigField("boolean", "APPLE_SIGN_IN", (localProperty("APPLE_SIGN_IN") == "true").toString())
         buildConfigField("String", "AUTH_REDIRECT_SCHEME", quoted("mahallabeast"))
         buildConfigField("String", "AUTH_REDIRECT_HOST", quoted("auth-callback"))
     }

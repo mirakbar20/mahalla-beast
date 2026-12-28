@@ -4,6 +4,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.gotrue.Auth
+import io.github.jan.supabase.gotrue.ExternalAuthAction
 import io.github.jan.supabase.gotrue.SessionStatus
 import io.github.jan.supabase.gotrue.auth
 import io.github.jan.supabase.functions.Functions
@@ -39,6 +40,7 @@ class SupabaseGateway @Inject constructor(
                 install(Auth) {
                     scheme = config.redirectScheme
                     host = config.redirectHost
+                    defaultExternalAuthAction = ExternalAuthAction.CUSTOM_TABS
                     alwaysAutoRefresh = true
                     autoLoadFromStorage = true
                     autoSaveToStorage = true

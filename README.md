@@ -15,7 +15,7 @@ Android-приложение (Kotlin, Jetpack Compose, Clean Architecture) + Sup
 | Мультимодульный Android-проект (21 модуль, Gradle 8.11.1, AGP 8.7.3, Kotlin 2.1.0, Hilt 2.54) | ✅ `:app:assembleDebug` — APK 27.1 МБ; `:app:assembleRelease` (R8) — 4.7 МБ |
 | Дизайн-система (одна тёмно-фиолетовая тема, Inter, иконки Phosphor, компоненты, локализация ru/uz/en) | ✅ |
 | Фотографии шести видов зверей, одежда и яйцо, свет за зверем на Compose Canvas (дыхание, реакция на тап, настроения) | ✅ |
-| Авторизация: Email/пароль, регистрация, сброс/обновление пароля, подтверждение email, Google ID Token (Credential Manager), deep link `mahallabeast://auth-callback` | ✅ |
+| Авторизация: Email/пароль, регистрация, сброс/обновление пароля, подтверждение email, Google ID Token (Credential Manager, nonce), Apple (через браузер, скрыт до `APPLE_SIGN_IN=true`), deep link `mahallabeast://auth-callback` | ✅ |
 | Онбординг: язык, профиль (имя/ник), страна → город → район с поиском, вступление в район, кулдаун 30 дней | ✅ |
 | Экраны: Главная (район, яйцо/зверь, цель района, дневник, активные соседи, быстрые ссылки), Зверь (голосование, питомец, черты, дневник), Задания (категории, отправка авто-заданий, коллективные цели, офлайн-очередь), Рейтинг (районы/соседи, периоды), Профиль (статистика, достижения, настройки языка/графики, приватность, уведомления, выход), События, Магазин/Инвентарь | ✅ |
 | Фото-подтверждения заданий: Photo Picker → EXIF-ориентация → JPEG до 1600px без метаданных → приватный Supabase Storage `task-proofs/<uid>/<uuid>.jpg` → `submit_task` → модерация; сервер проверяет путь и наличие файла | ✅ |
@@ -34,7 +34,7 @@ Android-приложение (Kotlin, Jetpack Compose, Clean Architecture) + Sup
 
 В процессе / следующие этапы (нужны внешние аккаунты и ключи владельца):
 
-- Google OAuth: включить провайдер в Supabase, указать Web Client ID/secret и продублировать Web Client ID в `android/local.properties` (`GOOGLE_WEB_CLIENT_ID`).
+- Google OAuth: включён, Web Client ID и порядок настройки в `HANDOFF.md`, 4.2. Вход через Apple: код готов, нужен Apple Developer Program (`HANDOFF.md`, 4.2.1).
 - Google Play Billing: товары `crystals_50/120/300/700`, сервисный аккаунт и секреты `GOOGLE_PLAY_PACKAGE_NAME`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY` для `verify-play-purchase`.
 - FCM: `google-services.json` в `android/app/`, секреты `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_EMAIL`, `FCM_PRIVATE_KEY` для `send-push-notifications`.
 - Первый администратор (создать пользователя и выдать `role = 'admin'`), кастомный SMTP для production-писем, релизный keystore и подписанный AAB для Play internal testing.
@@ -197,6 +197,6 @@ npm run build          # tsc --noEmit && vite build → dist/
 
 ## Ближайшие шаги
 
-1. Включить внешние интеграции в живом проекте `hzrtyicxloghxkxrsiln`: Google OAuth, секреты Play Billing и FCM, `google-services.json`, создать первого администратора (см. `docs/DEPLOY.md`).
+1. Включить внешние интеграции в живом проекте `hzrtyicxloghxkxrsiln`: секреты Play Billing и FCM, `google-services.json`, создать первого администратора (см. `docs/DEPLOY.md`).
 2. Собрать подписанный AAB и проверить покупки/push/Google-вход в Play internal testing.
 3. Опционально: Firebase Performance Monitoring, инструментальные Compose UI-тесты.
