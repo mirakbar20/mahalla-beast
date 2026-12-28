@@ -80,8 +80,8 @@ class OnboardingContentTest : ScreenTest() {
     @Test
     fun `a city is chosen from the list`() {
         show(location.copy(locationLevel = LocationLevel.CITY), "city")
-        compose.onNodeWithText("Ургенчский район").assertIsDisplayed()
-        compose.onNodeWithText("Город Ургенч").performClick()
+        compose.onNodeWithText("Шаватский район").assertIsDisplayed()
+        compose.onNodeWithText("Ургенч").performClick()
         assertEquals(listOf("urgench"), done)
     }
 
@@ -124,7 +124,7 @@ class OnboardingContentTest : ScreenTest() {
     fun `a failed search leaves the field in place`() {
         show(location.copy(searchQuery = "Чил", error = AppError(AppErrorKey.NETWORK)), "search-error")
         compose.onNodeWithText("Поиск города или района").assertIsDisplayed()
-        compose.onNodeWithText("Город Ургенч").assertDoesNotExist()
+        compose.onNodeWithText("Ургенч").assertDoesNotExist()
     }
 
     @Test
@@ -175,13 +175,13 @@ class OnboardingContentTest : ScreenTest() {
     private val gulistan = District("gulistan", "urgench", "gulistan", text("Гулистанский район"), membersCount = 31)
     private val chilanzar = District("chilanzar", "c", "chilanzar", text("Чиланзарский район"), regionName = text("Город Ташкент"), membersCount = 128, level = 7)
     private val khorezm = Region("khorezm", "uz", text("Хорезмская область"))
-    private val urgench = City("urgench", "uz", text("Город Ургенч"), regionId = "khorezm")
+    private val urgench = City("urgench", "uz", text("Ургенч"), regionId = "khorezm")
     private val location = OnboardingUiState(
         step = OnboardingStep.LOCATION,
         locationLevel = LocationLevel.CITY,
         selectedCountry = Country("uz", "UZ", text("Узбекистан")),
         selectedRegion = khorezm,
         regions = listOf(Region("bukhara", "uz", text("Бухарская область")), khorezm),
-        cities = listOf(urgench, City("urgench-rural", "uz", text("Ургенчский район"), regionId = "khorezm", kind = CityKind.DISTRICT)),
+        cities = listOf(urgench, City("urgench-rural", "uz", text("Шаватский район"), regionId = "khorezm", kind = CityKind.DISTRICT)),
     )
 }

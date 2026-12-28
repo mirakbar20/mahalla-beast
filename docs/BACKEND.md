@@ -63,7 +63,7 @@ If the setting of the role is ever lost, bring it back with `alter role authenti
 
 ### Places
 
-Country → region → city or district. Every active row of `cities` (`kind` = `city` or `district`) has exactly one active row in `districts`: the beast, its level and its residents. The mahallas that used to be below it are switched off (`is_active = false`), not deleted.
+Country → region → city or district. A city is one place: Tashkent with its twelve districts, Urgench with the district of the same name around it (17 such pairs). 178 places in all. Every active row of `cities` (`kind` = `city` or `district`) has exactly one active row in `districts`: the beast, its level and its residents. The mahallas that used to be below it are switched off (`is_active = false`), not deleted.
 Regions, cities and districts come from open MIT data (`supabase/licenses/open-data.txt`). `search_districts` finds a place by its own name or by the name of its region and ignores case and apostrophes.
 
 ### Function secrets

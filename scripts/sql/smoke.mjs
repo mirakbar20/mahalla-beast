@@ -65,7 +65,7 @@ await db.exec(`alter default privileges in schema public grant execute on functi
 for (const f of files) await db.exec(fs.readFileSync(path.join(root, f), "utf8"));
 
 const USER_ID = "aaaaaaaa-0000-4000-8000-000000000001";
-const DISTRICT_ID = "315caa7c-ebcf-518e-92d5-95b3a3eaeb3c";
+const DISTRICT_ID = "11000000-0000-4000-8000-000000000001";
 const SPECIES_QUMTOSH = "30000000-0000-4000-8000-000000000001";
 
 function check(condition, label) {
@@ -288,7 +288,7 @@ const anonJson = JSON.stringify(anonGuest);
 check(!anonJson.includes("aziz_01") && !anonJson.includes("aziz@example.com"), "guest profile exposes no user PII");
 
 const GUEST_ID = "bbbbbbbb-0000-4000-8000-000000000002";
-const OTHER_DISTRICT = "1c0e37d7-ec47-5db8-a0a7-00e53ceee78e";
+const OTHER_DISTRICT = "11000000-0000-4000-8000-000000000002";
 await db.exec(`update districts set egg_threshold = 5 where id = '${OTHER_DISTRICT}';`);
 await db.exec(`insert into auth.users (id, email, raw_user_meta_data) values ('${GUEST_ID}', 'guest@example.com', '{"display_name":"Гость"}'::jsonb);`);
 await db.exec(`select set_config('request.jwt.claim.sub', '${GUEST_ID}', false);`);
@@ -318,26 +318,29 @@ const places = (await db.query(`
          (select count(*)::int from cities where is_active and region_id is null) as lost_cities,
          (select count(*)::int from districts where is_active) as beasts,
          (select c.id from cities c join regions r on r.id = c.region_id
-           where r.slug = 'khorezm' and c.names ->> 'ru' = 'Город Ургенч') as urgench`)).rows[0];
-check(places.regions === 14 && places.cities === 206 && places.lost_cities === 0, "14 regions with 206 cities and districts");
-check(places.beasts === 206 && (await db.query(oneEach)).rows[0].n === 0, "one beast in every city and district");
+           where r.slug = 'khorezm' and c.names ->> 'ru' = 'Ургенч') as urgench`)).rows[0];
+check(places.regions === 14 && places.cities === 178 && places.lost_cities === 0, "14 regions with 178 cities and districts");
+check(places.beasts === 178 && (await db.query(oneEach)).rows[0].n === 0, "one beast in every city and district");
 
 const asGuest = (sql) => asClient("authenticated", GUEST_ID, sql);
 r = await asGuest(`select add_mahalla('${places.urgench}', 'Аль-Хорезми')`);
 check(/does not exist/.test(r.error ?? ""), "nobody adds mahallas any more");
 r = await asClient("authenticated", USER_ID, `select get_admin_overview() as j`);
-check(r.rows?.[0].j.counts.districts === 206, "the dashboard counts districts, not old mahallas");
+check(r.rows?.[0].j.counts.districts === 178, "the dashboard counts districts, not old mahallas");
 
-r = await asGuest(`select search_districts('город УРГЕНЧ') as j`);
+r = await asGuest(`select search_districts('УРГЕНЧ') as j`);
 const found = r.rows?.[0].j ?? [];
-check(found[0]?.names.ru === "Город Ургенч" && found[0].region_name.ru === "Хорезмская область" && found[0].city_name === null, "search finds a city and says where it is");
+check(found.length === 1 && found[0].names.ru === "Ургенч" && found[0].region_name.ru === "Хорезмская область" && found[0].city_name === null, "one Urgench, and the search says where it is");
+r = await db.query(`select count(*)::int as n from cities a join cities b on a.region_id = b.region_id and a.id < b.id and a.is_active and b.is_active
+  where split_part(a.names ->> 'uz', ' tumani', 1) = split_part(b.names ->> 'uz', ' tumani', 1)`);
+check(r.rows[0].n === 0, "no two places of a region share a name");
 r = await asGuest(`select search_districts('хорезм') as j`);
-check(r.rows?.[0].j.length >= 11 && r.rows[0].j.every((d) => d.region_name.ru === "Хорезмская область"), "search by region shows all its places");
+check(r.rows?.[0].j.length === 11 && r.rows[0].j.every((d) => d.region_name.ru === "Хорезмская область"), "search by region shows all its places");
 r = await asGuest(`select search_districts('qoshtepa') as j`);
 check(r.rows?.[0].j.some((d) => /^Qo‘shtepa/.test(d.names.uz)), "search does not need the apostrophe");
 r = await asGuest(`select get_rankings('districts', 'all_time', 100, 0, null) as j`);
 check(r.rows?.[0].j.total === 2, "only districts with residents are ranked");
-check(r.rows[0].j.entries.every((e) => /Ташкент/.test(e.subtitle)), "a district is ranked with its region: " + r.rows[0].j.entries.map((e) => e.subtitle).join());
+check(r.rows[0].j.entries.every((e) => /Ташкент|Самарканд/.test(e.subtitle)), "a district is ranked with its region: " + r.rows[0].j.entries.map((e) => e.subtitle).join());
 
 // --- Rankings by activity and tasks, leagues -----------------------------------
 await db.exec(`select set_config('request.jwt.claim.sub', '${USER_ID}', false);`);
@@ -481,12 +484,18 @@ await db.exec(`
 const urgench = () => db.query(`select d.id, d.names ->> 'ru' as name, d.total_xp, d.is_active,
   (select count(*)::int from district_members m where m.district_id = d.id and m.left_at is null) as members
   from districts d where d.city_id = '${places.urgench}' order by d.is_active desc, d.slug`);
+// The pair of Urgench is still apart there, and one of the mahallas is in the villages around the city.
+const around = (await db.query(`select id from cities where names ->> 'ru' = 'Ургенчский район'`)).rows[0].id;
+await db.exec(`update cities set is_active = true where id = '${around}';
+  update cities set names = '{"ru":"Город Ургенч","uz":"Urganch shahri","en":"Urgench City"}' where id = '${places.urgench}';
+  update districts set city_id = '${around}' where id = '${SMALL}';
+  update profiles set city_id = '${around}' where id = '${GUEST_ID}';`);
 await db.exec(migration);
 const merged = (await urgench()).rows;
-check(merged[0].id === BIG && merged[0].name === "Город Ургенч" && merged[0].total_xp === 290 && merged[0].members === 3, "the liveliest mahalla becomes the city: " + JSON.stringify(merged[0]));
-check(merged.length === 3 && merged.slice(1).every((d) => !d.is_active && d.members === 0), "the others are switched off, not deleted");
-r = await db.query(`select district_id from profiles where id = '${GUEST_ID}'`);
-check(r.rows[0].district_id === BIG, "a resident moves with the profile");
+check(merged[0].id === BIG && merged[0].name === "Ургенч" && merged[0].total_xp === 290 && merged[0].members === 3, "the liveliest mahalla becomes the city: " + JSON.stringify(merged[0]));
+check(merged.length > 2 && merged.slice(1).every((d) => !d.is_active && d.members === 0), "the others are switched off, not deleted");
+r = await db.query(`select district_id, city_id from profiles where id = '${GUEST_ID}'`);
+check(r.rows[0].district_id === BIG && r.rows[0].city_id === places.urgench, "a resident moves with the profile");
 await db.exec(migration);
 check(JSON.stringify((await urgench()).rows) === JSON.stringify(merged), "a second run changes nothing");
 

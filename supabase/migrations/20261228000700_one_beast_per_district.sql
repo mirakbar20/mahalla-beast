@@ -2,7 +2,47 @@
 -- gone: children were lost in one more list of names. A row of `districts` is from now on the beast of one city or district.
 -- Mahallas are switched off, not deleted. The file can be run again: it changes nothing the second time.
 
--- 1. One beast in every city and district.
+-- 1. A city is one team. Tashkent has twelve districts on paper, and Urgench with the villages around it is "Город Ургенч"
+-- and "Ургенчский район". For a child these are one name, so they become one place, called just by its name.
+do $$
+declare
+    pair record;
+begin
+    -- On an older server the row of Tashkent is there, switched off since its districts were listed one by one.
+    insert into public.cities (id, country_id, region_id, kind, names, is_active)
+    select '11000000-0000-4000-8000-000000000001', r.country_id, r.id, 'city', '{"ru":"Ташкент","uz":"Toshkent","en":"Tashkent"}'::jsonb, true
+    from public.regions r where r.slug = 'tashkent_city'
+    on conflict (id) do update set region_id = excluded.region_id, kind = 'city', names = excluded.names, is_active = true;
+
+    for pair in
+        select c.id as city, t.id as around
+        from public.regions r
+        join public.cities t on t.region_id = r.id and t.kind = 'district' and t.is_active
+        join public.cities c on c.id = '11000000-0000-4000-8000-000000000001'
+        where r.slug = 'tashkent_city'
+        union all
+        select c.id as city, t.id as around
+        from public.cities c
+        join public.cities t on t.region_id = c.region_id and t.kind = 'district' and t.is_active
+        where c.kind = 'city' and c.is_active
+          and regexp_replace(c.names ->> 'uz', ' shahri$', '') = regexp_replace(t.names ->> 'uz', ' tumani$', '')
+    loop
+        update public.districts set city_id = pair.city where city_id = pair.around;
+        update public.profiles set city_id = pair.city where city_id = pair.around;
+        update public.cities set is_active = false where id = pair.around;
+    end loop;
+
+    update public.cities c
+    set names = jsonb_build_object(
+        'ru', regexp_replace(c.names ->> 'ru', '^Город ', ''),
+        'uz', regexp_replace(c.names ->> 'uz', ' shahri$', ''),
+        'en', regexp_replace(c.names ->> 'en', ' City$', '')
+    )
+    where c.kind = 'city' and c.region_id is not null and c.names ->> 'ru' like 'Город %';
+end
+$$;
+
+-- 2. One beast in every city and district.
 do $$
 declare
     place record;
@@ -51,10 +91,10 @@ begin
 end
 $$;
 
--- 2. Nobody adds places any more.
+-- 3. Nobody adds places any more.
 drop function if exists public.add_mahalla(uuid, text);
 
--- 3. The city is named only when it is something else than the place itself.
+-- 4. The city is named only when it is something else than the place itself.
 create or replace function public._district_json(p public.districts)
 returns jsonb
 language sql
@@ -81,7 +121,7 @@ as $$
     left join public.regions r on r.id = c.region_id;
 $$;
 
--- 4. A search for a region shows everything in it, after the places that have the word in their own name.
+-- 5. A search for a region shows everything in it, after the places that have the word in their own name.
 create or replace function public.search_districts(p_query text)
 returns jsonb
 language plpgsql
@@ -128,7 +168,7 @@ begin
 end;
 $$;
 
--- 5. Under the name of a district its rating shows the region: the city would be the same name twice.
+-- 6. Under the name of a district its rating shows the region: the city would be the same name twice.
 do $$
 declare
     func regprocedure;
@@ -173,7 +213,7 @@ begin
 end
 $$;
 
--- 6. The word itself. Only a text equal to the old one is replaced: what was edited in the admin panel stays.
+-- 7. The word itself. Only a text equal to the old one is replaced: what was edited in the admin panel stays.
 do $$
 declare
     pair record;

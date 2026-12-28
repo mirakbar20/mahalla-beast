@@ -41,8 +41,8 @@ class OnboardingViewModelTest {
     private val uzbekistan = Country("uz", "UZ", LocalizedText(ru = "Узбекистан"))
     private val khorezm = Region("khorezm", "uz", LocalizedText(ru = "Хорезмская область"))
     private val bukhara = Region("bukhara", "uz", LocalizedText(ru = "Бухарская область"))
-    private val urgench = City("urgench", "uz", LocalizedText(ru = "Город Ургенч"), regionId = "khorezm")
-    private val urgenchDistrict = District("d1", "urgench", "urgench", LocalizedText(ru = "Город Ургенч"))
+    private val urgench = City("urgench", "uz", LocalizedText(ru = "Ургенч"), regionId = "khorezm")
+    private val urgenchDistrict = District("d1", "urgench", "urgench", LocalizedText(ru = "Ургенч"))
     private val places = mockk<GeographyRepository> {
         coEvery { getCountries() } returns Result.success(listOf(uzbekistan))
         coEvery { getRegions("uz") } returns Result.success(listOf(bukhara, khorezm))
