@@ -42,9 +42,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import uz.mahalla.beast.core.designsystem.art.MBIcon
-import uz.mahalla.beast.core.designsystem.art.MBIconImage
-import uz.mahalla.beast.core.designsystem.art.MBIconTile
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.theme.MBShape
@@ -122,17 +119,6 @@ fun MBPictureRow(
     LeadingRow(modifier, { MBPicture(illustration = picture, size = pictureSize) }, content)
 }
 
-/** The same with a line icon in a circle of its own colour. */
-@Composable
-fun MBIconRow(
-    icon: MBIcon,
-    modifier: Modifier = Modifier,
-    tint: Color = MBTheme.extended.lavender,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    LeadingRow(modifier, { MBIconTile(icon, tint = tint) }, content)
-}
-
 @Composable
 private fun LeadingRow(modifier: Modifier, leading: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Row(
@@ -195,7 +181,7 @@ fun MBChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    icon: MBIcon? = null,
+    picture: MBIllustration? = null,
     onGlass: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -212,7 +198,7 @@ fun MBChip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
-        if (icon != null) MBIconImage(icon, size = MBSize.iconSmall, tint = content)
+        if (picture != null) MBPicture(picture, size = MBSize.iconSmall)
         Text(text = text, style = MaterialTheme.typography.titleSmall, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -367,15 +353,15 @@ fun MBAmount(picture: MBIllustration, text: String, modifier: Modifier = Modifie
     }
 }
 
-/** A short state with an icon, such as "On review". */
+/** A short state with a small picture, such as "On review". */
 @Composable
-fun MBStatus(icon: MBIcon, text: String, color: Color, modifier: Modifier = Modifier) {
+fun MBStatus(picture: MBIllustration, text: String, color: Color, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MBSpacing.xxs),
     ) {
-        MBIconImage(icon, size = MBSize.iconSmall, tint = color)
+        MBPicture(picture, size = MBSize.iconSmall)
         Text(text = text, style = MaterialTheme.typography.labelLarge, color = color)
     }
 }

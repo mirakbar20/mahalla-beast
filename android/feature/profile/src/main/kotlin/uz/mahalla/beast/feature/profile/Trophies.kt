@@ -9,8 +9,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import uz.mahalla.beast.core.designsystem.art.MBIcon
-import uz.mahalla.beast.core.designsystem.art.MBIconTile
+import java.time.LocalDate
+import java.time.ZoneId
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.components.MBCaption
@@ -20,8 +20,6 @@ import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.ui.formatMonth
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.Trophy
-import java.time.LocalDate
-import java.time.ZoneId
 
 /** Victories of a person. They name the city and the country of that time, not of today. */
 @Composable
@@ -29,7 +27,7 @@ internal fun Trophies(trophies: List<Trophy>, language: Language) {
     MBPanel(modifier = Modifier.fillMaxWidth()) {
         if (trophies.isEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-                MBIconTile(MBIcon.TROPHY, size = 40.dp)
+                MBPicture(MBIllustration.TROPHY, size = 40.dp)
                 MBCaption(stringResource(R.string.profile_trophies_empty))
             }
             return@MBPanel

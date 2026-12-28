@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.userMessage
-import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBAvatar
 import uz.mahalla.beast.core.designsystem.components.MBCaption
@@ -103,7 +102,7 @@ internal fun RankingContent(state: RankingUiState, actions: RankingActions) {
         ) {
             MBScreenTitle(title = stringResource(R.string.ranking_title)) {
                 MBIconCircleButton(
-                    icon = MBIcon.REFRESH,
+                    picture = MBIllustration.REFRESH,
                     contentDescription = stringResource(R.string.ranking_refresh),
                     onClick = actions.refresh,
                 )

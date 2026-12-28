@@ -6,16 +6,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import java.time.Instant
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardBody
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBCounter
-import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBPanel
+import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.components.MBSmallButton
 import uz.mahalla.beast.core.designsystem.components.MBStatus
@@ -47,17 +46,17 @@ fun EventCard(
                     val extended = MBTheme.extended
                     when {
                         event.rewardClaimed ->
-                            MBStatus(MBIcon.CHECK_CIRCLE, stringResource(R.string.ui_event_reward_received), extended.success)
+                            MBStatus(MBIllustration.CHECK, stringResource(R.string.ui_event_reward_received), extended.success)
                         event.joined && goalReached -> EventButton(R.string.ui_event_claim, busy, enabled, onClaim)
                         ended -> MBCounter(stringResource(R.string.ui_event_ended))
                         event.joined ->
-                            MBStatus(MBIcon.CHECK_CIRCLE, stringResource(R.string.ui_event_joined), extended.success)
+                            MBStatus(MBIllustration.CHECK, stringResource(R.string.ui_event_joined), extended.success)
                         else -> EventButton(R.string.ui_event_join, busy, enabled, onJoin)
                     }
                 }
             },
         ) {
-            MBIconRow(event.type.icon, tint = event.type.color) {
+            MBPictureRow(event.type.picture) {
                 MBCardTitle(event.title.forLanguage(language))
                 MBCaption(dates(event, language))
             }
@@ -91,20 +90,12 @@ private fun dates(event: EventItem, language: Language): String {
     return stringResource(R.string.ui_event_dates, type, formatDate(event.startsAt, language), formatDate(event.endsAt, language))
 }
 
-private val EventType.icon: MBIcon
+private val EventType.picture: MBIllustration
     get() = when (this) {
-        EventType.DAILY -> MBIcon.LIGHTNING
-        EventType.WEEKLY, EventType.MONTHLY -> MBIcon.CALENDAR
-        EventType.SEASONAL -> MBIcon.LEAF
-        EventType.SPECIAL -> MBIcon.SPARKLE
-    }
-
-private val EventType.color: Color
-    @Composable get() = when (this) {
-        EventType.DAILY -> MBTheme.extended.gold
-        EventType.WEEKLY, EventType.MONTHLY -> MBTheme.extended.lavender
-        EventType.SEASONAL -> MBTheme.extended.success
-        EventType.SPECIAL -> MBTheme.extended.accent
+        EventType.DAILY -> MBIllustration.BOLT
+        EventType.WEEKLY, EventType.MONTHLY -> MBIllustration.CALENDAR
+        EventType.SEASONAL -> MBIllustration.SEEDLING
+        EventType.SPECIAL -> MBIllustration.SPARKLES
     }
 
 @get:StringRes

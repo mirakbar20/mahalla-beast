@@ -4,9 +4,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -17,11 +17,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.common.R as CommonR
-import uz.mahalla.beast.core.designsystem.art.MBIcon
-import uz.mahalla.beast.core.designsystem.art.MBIconImage
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 
@@ -32,7 +36,7 @@ fun MBTextField(
     label: String,
     modifier: Modifier = Modifier,
     placeholder: String? = null,
-    leadingIcon: MBIcon? = null,
+    leadingPicture: MBIllustration? = null,
     isPassword: Boolean = false,
     errorText: String? = null,
     enabled: Boolean = true,
@@ -56,18 +60,20 @@ fun MBTextField(
         isError = errorText != null,
         label = { Text(label) },
         placeholder = placeholder?.let { { Text(it, style = MaterialTheme.typography.bodyLarge) } },
-        leadingIcon = leadingIcon?.let {
+        leadingIcon = leadingPicture?.let {
             {
-                MBIconImage(it, tint = if (errorText != null) colors.error else colors.onSurfaceVariant)
+                MBPicture(it, size = 26.dp)
             }
         },
         trailingIcon = if (isPassword) {
             {
-                IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                    MBIconImage(
-                        icon = if (passwordVisible) MBIcon.EYE_OFF else MBIcon.EYE,
-                        tint = colors.onSurfaceVariant,
-                        contentDescription = stringResource(if (passwordVisible) CommonR.string.core_password_hide else CommonR.string.core_password_show),
+                val label = stringResource(if (passwordVisible) CommonR.string.core_password_hide else CommonR.string.core_password_show)
+                TextButton(onClick = { passwordVisible = !passwordVisible }, modifier = Modifier.semantics { contentDescription = label }) {
+                    Text(
+                        text = stringResource(if (passwordVisible) CommonR.string.core_hide else CommonR.string.core_show),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.clearAndSetSemantics {},
                     )
                 }
             }

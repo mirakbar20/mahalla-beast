@@ -39,8 +39,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.designsystem.art.BeastArt
-import uz.mahalla.beast.core.designsystem.art.MBIcon
-import uz.mahalla.beast.core.designsystem.art.MBIconImage
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.art.Outfit
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
@@ -94,7 +94,7 @@ private fun MahallaBar(name: String, onOpenEvents: () -> Unit, onOpenShop: () ->
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MBSpacing.xs),
         ) {
-            MBIconImage(MBIcon.MAP_PIN, size = 18.dp, tint = MaterialTheme.colorScheme.onSurface)
+            MBPicture(MBIllustration.PIN, size = 22.dp)
             Text(
                 text = name,
                 style = MaterialTheme.typography.labelLarge,
@@ -103,8 +103,8 @@ private fun MahallaBar(name: String, onOpenEvents: () -> Unit, onOpenShop: () ->
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        MBIconCircleButton(MBIcon.CALENDAR, stringResource(R.string.home_quick_events), onOpenEvents)
-        MBIconCircleButton(MBIcon.BAG, stringResource(R.string.home_quick_shop), onOpenShop)
+        MBIconCircleButton(MBIllustration.CALENDAR, stringResource(R.string.home_quick_events), onOpenEvents)
+        MBIconCircleButton(MBIllustration.BAG, stringResource(R.string.home_quick_shop), onOpenShop)
     }
 }
 

@@ -24,8 +24,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 import java.time.Instant
-import uz.mahalla.beast.core.designsystem.art.MBIcon
-import uz.mahalla.beast.core.designsystem.art.MBIconTile
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.components.MBCaption
@@ -64,7 +62,7 @@ internal fun TournamentPage(tournament: Tournament, district: District?, languag
             item(key = "now") { StageNow(tournament, language) }
             item(key = "mine") { Ours(tournament, district, language) }
             item(key = "secret") {
-                MBStatus(MBIcon.LOCK, stringResource(tournament.stage.secret), MaterialTheme.colorScheme.onSurfaceVariant)
+                MBStatus(MBIllustration.LOCK, stringResource(tournament.stage.secret), MaterialTheme.colorScheme.onSurfaceVariant)
             }
             item(key = "path") {
                 Column(Modifier.padding(top = MBSpacing.sm), verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
@@ -106,7 +104,7 @@ private fun TimeLeftLine(end: Instant) {
         is TimeLeft.Days -> pluralStringResource(R.plurals.ranking_days_left, left.count, left.count)
         is TimeLeft.Hours -> pluralStringResource(R.plurals.ranking_hours_left, left.count, left.count)
     }
-    MBStatus(icon = MBIcon.CLOCK, text = text, color = MBTheme.extended.warning)
+    MBStatus(picture = MBIllustration.CLOCK, text = text, color = MBTheme.extended.warning)
 }
 
 internal sealed interface TimeLeft {
@@ -164,11 +162,11 @@ private fun Place(mine: TournamentPlace, final: Boolean) {
     val good = MaterialTheme.colorScheme.secondary
     val effort = MBTheme.extended.warning
     when {
-        alone && final -> MBStatus(MBIcon.GLOBE, stringResource(R.string.ranking_alone), effort)
-        final && mine.place <= TOP_COUNTRIES -> MBStatus(MBIcon.CHECK_CIRCLE, stringResource(R.string.ranking_in_top), good)
-        final -> MBStatus(MBIcon.FLAG, stringResource(R.string.ranking_not_in_top), effort)
-        mine.passes -> MBStatus(MBIcon.CHECK_CIRCLE, stringResource(R.string.ranking_passing), good)
-        else -> MBStatus(MBIcon.FLAG, stringResource(R.string.ranking_not_passing), effort)
+        alone && final -> MBStatus(MBIllustration.GLOBE, stringResource(R.string.ranking_alone), effort)
+        final && mine.place <= TOP_COUNTRIES -> MBStatus(MBIllustration.CHECK, stringResource(R.string.ranking_in_top), good)
+        final -> MBStatus(MBIllustration.FLAG, stringResource(R.string.ranking_not_in_top), effort)
+        mine.passes -> MBStatus(MBIllustration.CHECK, stringResource(R.string.ranking_passing), good)
+        else -> MBStatus(MBIllustration.FLAG, stringResource(R.string.ranking_not_passing), effort)
     }
 }
 
@@ -182,7 +180,7 @@ private fun MonthPath(tournament: Tournament, language: Language) {
                 val over = step.stage < tournament.stage
                 val now = step.stage == tournament.stage
                 PathStep(
-                    icon = if (over) MBIcon.CHECK_CIRCLE else if (step.stage == TournamentStage.CITIES) MBIcon.CITY else MBIcon.GLOBE,
+                    picture = if (over) MBIllustration.CHECK else if (step.stage == TournamentStage.CITIES) MBIllustration.CITY else MBIllustration.GLOBE,
                     tint = if (now) accent else colors.onSurfaceVariant,
                     title = stringResource(step.stage.title),
                     dates = step.dates(language),
@@ -191,7 +189,7 @@ private fun MonthPath(tournament: Tournament, language: Language) {
                 )
             }
             PathStep(
-                icon = MBIcon.TROPHY,
+                picture = MBIllustration.TROPHY,
                 tint = colors.onSurfaceVariant,
                 title = stringResource(R.string.ranking_top_countries),
                 dates = formatDate(tournament.plan.lastOrNull()?.endsAt, language),
@@ -203,9 +201,9 @@ private fun MonthPath(tournament: Tournament, language: Language) {
 }
 
 @Composable
-private fun PathStep(icon: MBIcon, tint: Color, title: String, dates: String, text: String, @StringRes state: Int?) {
+private fun PathStep(picture: MBIllustration, tint: Color, title: String, dates: String, text: String, @StringRes state: Int?) {
     Row(horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-        MBIconTile(icon, size = 40.dp, tint = tint)
+        MBPicture(picture, size = 40.dp)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MBSpacing.xxs)) {
             Row(horizontalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
                 MBCardTitle(title, Modifier.weight(1f).alignByBaseline())
@@ -262,7 +260,7 @@ private fun QuarterNow(quarter: CountryQuarter, country: LocalizedText, language
                     MBCounter(RankingMetric.XP.score(mine.score), Modifier.alignByBaseline())
                 }
                 if (mine.score > 0 && !alone) {
-                    MBStatus(MBIcon.GLOBE, stringResource(R.string.ranking_results_country_place, mine.place, mine.participants), MaterialTheme.colorScheme.secondary)
+                    MBStatus(MBIllustration.GLOBE, stringResource(R.string.ranking_results_country_place, mine.place, mine.participants), MaterialTheme.colorScheme.secondary)
                 }
             }
             quarter.endsAt?.let { TimeLeftLine(it) }
@@ -328,7 +326,7 @@ private fun PlaceRow(place: Int?, title: String, subtitle: String?, score: Long)
         when {
             place == null -> MBPicture(MBIllustration.CROWN, size = 40.dp)
             place <= Medals.size -> MBPicture(Medals[place - 1], size = 40.dp)
-            else -> MBIconTile(MBIcon.GLOBE, size = 40.dp)
+            else -> MBPicture(MBIllustration.GLOBE, size = 40.dp)
         }
         Column(modifier = Modifier.weight(1f)) {
             MBCardTitle(title)

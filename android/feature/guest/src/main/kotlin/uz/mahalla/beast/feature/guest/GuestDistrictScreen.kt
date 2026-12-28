@@ -26,17 +26,17 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.BeastArt
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBSceneLayout
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
-import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBLevelRing
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
 import uz.mahalla.beast.core.designsystem.components.MBPanel
+import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.components.MBSectionHeader
 import uz.mahalla.beast.core.designsystem.components.MBStat
@@ -139,7 +139,7 @@ private fun GuestDistrictContent(guest: GuestDistrict, state: GuestDistrictUiSta
             MBSectionHeader(title = stringResource(R.string.guest_events_title))
             if (guest.guestEvents.isEmpty()) {
                 MBPanel(modifier = Modifier.fillMaxWidth()) {
-                    MBIconRow(MBIcon.CALENDAR) { MBCaption(stringResource(R.string.guest_events_empty)) }
+                    MBPictureRow(MBIllustration.CALENDAR) { MBCaption(stringResource(R.string.guest_events_empty)) }
                 }
             }
             guest.guestEvents.forEach { event ->
@@ -182,13 +182,13 @@ private fun BoxScope.GuestScene(guest: GuestDistrict, language: Language, action
         subtitleColor = MBTheme.extended.stage.soft,
     ) {
         MBIconCircleButton(
-            icon = MBIcon.FLAG,
+            picture = MBIllustration.FLAG,
             contentDescription = stringResource(R.string.guest_report),
             onClick = { actions.report(guest.district) },
             modifier = Modifier.padding(end = MBSpacing.xs),
         )
         MBIconCircleButton(
-            icon = MBIcon.REFRESH,
+            picture = MBIllustration.REFRESH,
             contentDescription = stringResource(R.string.guest_refresh),
             onClick = actions.refresh,
         )

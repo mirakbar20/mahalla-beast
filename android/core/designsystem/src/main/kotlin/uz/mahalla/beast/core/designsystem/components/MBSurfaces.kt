@@ -51,7 +51,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.common.R as CommonR
-import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
@@ -78,7 +77,7 @@ fun MBTopBar(
     ) {
         if (onBack != null) {
             MBIconCircleButton(
-                icon = MBIcon.BACK,
+                picture = MBIllustration.BACK,
                 contentDescription = stringResource(CommonR.string.core_back),
                 onClick = onBack,
                 modifier = Modifier.padding(end = MBSpacing.sm),

@@ -16,12 +16,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.designsystem.art.BeastArt
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBCounter
-import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBPanel
+import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.components.MBSecondaryButton
 import uz.mahalla.beast.core.designsystem.components.MBSectionHeader
@@ -56,7 +56,7 @@ internal fun EggVoting(state: BeastUiState, onVote: (String) -> Unit) {
     val voting = state.voting
     val session = voting?.session
     MBPanel(modifier = Modifier.fillMaxWidth()) {
-        MBIconRow(MBIcon.CLOCK) {
+        MBPictureRow(MBIllustration.CLOCK) {
             if (voting != null && session != null) {
                 MBCardTitle(stringResource(R.string.beast_voting_ends, formatDateTime(session.endsAt, state.language)))
                 MBCaption(stringResource(R.string.beast_voting_subtitle))

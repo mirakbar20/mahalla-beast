@@ -28,7 +28,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import uz.mahalla.beast.core.common.userMessage
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBAvatar
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
@@ -158,7 +158,7 @@ private fun AboutPerson(account: MyContext, state: ProfileUiState, actions: Prof
     val stats = state.stats
     MBScreenTitle(title = stringResource(R.string.profile_title)) {
         MBIconCircleButton(
-            icon = MBIcon.REFRESH,
+            picture = MBIllustration.REFRESH,
             contentDescription = stringResource(R.string.profile_refresh),
             onClick = actions.refresh,
         )

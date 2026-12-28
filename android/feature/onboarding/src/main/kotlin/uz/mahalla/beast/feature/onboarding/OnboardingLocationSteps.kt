@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -31,18 +30,17 @@ import androidx.compose.ui.unit.min
 import uz.mahalla.beast.core.common.userMessage
 import uz.mahalla.beast.core.designsystem.art.BeastArt
 import uz.mahalla.beast.core.designsystem.art.BeastCard
-import uz.mahalla.beast.core.designsystem.art.MBIcon
-import uz.mahalla.beast.core.designsystem.art.MBIconImage
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
+import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.components.MBCaption
 import uz.mahalla.beast.core.designsystem.components.MBCardTitle
 import uz.mahalla.beast.core.designsystem.components.MBEmptyState
 import uz.mahalla.beast.core.designsystem.components.MBErrorState
-import uz.mahalla.beast.core.designsystem.components.MBIconRow
 import uz.mahalla.beast.core.designsystem.components.MBLoadingState
 import uz.mahalla.beast.core.designsystem.components.MBNotice
 import uz.mahalla.beast.core.designsystem.components.MBNoticeTone
 import uz.mahalla.beast.core.designsystem.components.MBPanel
+import uz.mahalla.beast.core.designsystem.components.MBPictureRow
 import uz.mahalla.beast.core.designsystem.components.MBPrimaryButton
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.components.MBStat
@@ -113,14 +111,14 @@ private fun LazyListScope.placesOfLevel(state: OnboardingUiState, actions: Onboa
             )
         }
         state.locationLevel == LocationLevel.COUNTRY -> places(state.countries, actions.retry, { it.id }) { country ->
-            PlaceCard(MBIcon.GLOBE, country.names.forLanguage(language), null) { actions.country(country) }
+            PlaceCard(MBIllustration.GLOBE, country.names.forLanguage(language), null) { actions.country(country) }
         }
         state.locationLevel == LocationLevel.REGION -> places(state.regions, actions.retry, { it.id }) { region ->
-            PlaceCard(MBIcon.MAP_PIN, region.names.forLanguage(language), null) { actions.region(region) }
+            PlaceCard(MBIllustration.PIN, region.names.forLanguage(language), null) { actions.region(region) }
         }
         else -> places(state.cities, actions.retry, { it.id }) { city ->
-            val icon = if (city.kind == CityKind.CITY) MBIcon.CITY else MBIcon.TREE
-            PlaceCard(icon, city.names.forLanguage(language), null) { actions.city(city) }
+            val picture = if (city.kind == CityKind.CITY) MBIllustration.CITY else MBIllustration.TREE
+            PlaceCard(picture, city.names.forLanguage(language), null) { actions.city(city) }
         }
     }
 }
@@ -175,7 +173,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
         value = query,
         onValueChange = onChange,
         label = stringResource(R.string.onb_search_placeholder),
-        leadingIcon = MBIcon.SEARCH,
+        leadingPicture = MBIllustration.SEARCH,
         supportingText = if (query.trim().length < MIN_QUERY) stringResource(R.string.onb_search_hint) else null,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
     )
@@ -188,18 +186,18 @@ private fun DistrictCard(district: District, language: Language, onSelect: (Dist
     // The first level says only that nobody has done anything yet.
     val level = district.level.takeIf { it > 1 }?.let { stringResource(R.string.onb_district_level, it) }
     val caption = listOfNotNull(place, members, level).joinToString(" · ").ifBlank { null }
-    PlaceCard(MBIcon.MAP_PIN, district.names.forLanguage(language), caption) { onSelect(district) }
+    PlaceCard(MBIllustration.PIN, district.names.forLanguage(language), caption) { onSelect(district) }
 }
 
 @Composable
-private fun PlaceCard(icon: MBIcon, title: String, caption: String?, onClick: () -> Unit) {
+private fun PlaceCard(picture: MBIllustration, title: String, caption: String?, onClick: () -> Unit) {
     MBPanel(modifier = Modifier.fillMaxWidth().clip(MBShape.card).clickable(role = Role.Button, onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            MBIconRow(icon, Modifier.weight(1f)) {
+            MBPictureRow(picture, Modifier.weight(1f)) {
                 MBCardTitle(title)
                 if (caption != null) MBCaption(caption)
             }
-            MBIconImage(MBIcon.CHEVRON, size = MBSize.iconSmall, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            MBPicture(MBIllustration.CHEVRON, size = MBSize.iconSmall)
         }
     }
 }

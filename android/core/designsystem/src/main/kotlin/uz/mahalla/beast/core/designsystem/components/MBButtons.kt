@@ -35,8 +35,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import uz.mahalla.beast.core.designsystem.R
-import uz.mahalla.beast.core.designsystem.art.MBIcon
-import uz.mahalla.beast.core.designsystem.art.MBIconImage
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.theme.MBShape
@@ -207,7 +205,7 @@ fun MBTextButton(
 
 @Composable
 fun MBIconCircleButton(
-    icon: MBIcon,
+    picture: MBIllustration,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -220,6 +218,6 @@ fun MBIconCircleButton(
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        MBIconImage(icon, tint = MaterialTheme.colorScheme.onSurface, contentDescription = contentDescription)
+        MBPicture(picture, size = 28.dp, contentDescription = contentDescription)
     }
 }

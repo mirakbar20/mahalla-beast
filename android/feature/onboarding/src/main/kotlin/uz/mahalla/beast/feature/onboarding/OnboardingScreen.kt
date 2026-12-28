@@ -31,7 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.R as CommonR
-import uz.mahalla.beast.core.designsystem.art.MBIcon
+import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBIconCircleButton
 import uz.mahalla.beast.core.designsystem.components.MBProgressBar
 import uz.mahalla.beast.core.designsystem.theme.MBScreen
@@ -122,7 +122,7 @@ private fun StepBar(step: OnboardingStep, onBack: () -> Unit) {
     ) {
         if (step != OnboardingStep.LANGUAGE) {
             MBIconCircleButton(
-                icon = MBIcon.BACK,
+                picture = MBIllustration.BACK,
                 contentDescription = stringResource(CommonR.string.core_back),
                 onClick = onBack,
             )

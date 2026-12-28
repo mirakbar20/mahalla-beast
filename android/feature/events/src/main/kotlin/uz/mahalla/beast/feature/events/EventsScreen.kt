@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uz.mahalla.beast.core.common.userMessage
-import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.components.MBCardRow
 import uz.mahalla.beast.core.designsystem.components.MBEmptyState
@@ -69,7 +68,7 @@ internal fun EventsContent(state: EventsUiState, actions: EventsActions) {
             onBack = actions.back,
         ) {
             MBIconCircleButton(
-                icon = MBIcon.REFRESH,
+                picture = MBIllustration.REFRESH,
                 contentDescription = stringResource(R.string.events_refresh),
                 onClick = actions.refresh,
             )

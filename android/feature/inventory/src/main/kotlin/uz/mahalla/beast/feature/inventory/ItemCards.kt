@@ -19,7 +19,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import uz.mahalla.beast.core.designsystem.art.MBIcon
 import uz.mahalla.beast.core.designsystem.art.MBIllustration
 import uz.mahalla.beast.core.designsystem.art.MBPicture
 import uz.mahalla.beast.core.designsystem.components.MBPanel
@@ -49,7 +48,7 @@ internal fun CatalogCard(
 ) {
     ItemCard(item, language, modifier) {
         if (owned) {
-            MBStatus(MBIcon.CHECK_CIRCLE, stringResource(R.string.shop_owned), MBTheme.extended.success)
+            MBStatus(MBIllustration.CHECK, stringResource(R.string.shop_owned), MBTheme.extended.success)
         } else {
             val inCrystals = item.currency == Currency.CRYSTALS
             val price = if (inCrystals) crystals(item.price) else coins(item.price)
