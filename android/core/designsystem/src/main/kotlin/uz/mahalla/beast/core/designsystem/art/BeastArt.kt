@@ -3,6 +3,7 @@ package uz.mahalla.beast.core.designsystem.art
 import android.content.res.Resources
 import android.graphics.BitmapFactory
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -10,6 +11,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -20,9 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -43,20 +43,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 
 /** Where the feet touch the ground in every picture, as a share of its height. */
 private const val GROUND = 0.915f
 private const val FEET_CENTER = 0.49f
-private const val EXCITED_MS = 900L
-private const val BLINK_MS = 110L
-private val EmeraldAura = listOf(Color(0xE65CFFB0), Color(0x665CFFB0), Color(0x005CFFB0))
+private const val POSE_MS = 260
 
 /**
- * The district beast (or its egg): a rendered picture that breathes, blinks and hops when [reactionKey] grows.
+ * The district beast (or its egg): a picture that breathes and hops when [reactionKey] grows.
  * All motion is read in the draw phase, so an idle beast does not recompose the screen.
  */
 @Composable
@@ -74,51 +69,28 @@ fun BeastArt(
     val isEgg = spec.stage == BeastArtStage.EGG
     val side = minOf(width, height)
     val portrait = spec.portrait()
-    val still = rememberPicture(if (isEgg) eggPicture(eggProgress) else portrait.forMood(spec.mood), side)
-
-    val worn = remember(outfit, portrait, isEgg) { if (isEgg) null else outfit.pictures(portrait) }
-    val behind = worn?.behind?.let { rememberPicture(it, side) }
-    val fur = worn?.fur?.let { rememberPicture(if (spec.mood == BeastArtMood.EXCITED) it.excited else it.calm, side) }
-    val front = worn?.front.orEmpty().map { id -> key(id) { rememberPicture(id, side) } }
+    val clothes = outfit.clothes.takeUnless { isEgg }
+    val picture = rememberPicture(
+        id = when {
+            isEgg -> eggPicture(eggProgress)
+            clothes != null -> portrait.dressed()
+            else -> portrait.forMood(spec.mood)
+        },
+        side = side,
+    )
+    val worn = clothes?.let { rememberPicture(portrait.wear.pictureOf(it), side) }
 
     val hop = remember { Animatable(0f) }
-    var excited by remember { mutableStateOf(false) }
     // Only a change while the beast is on screen is a reaction; returning to the screen is not.
     var seenReaction by remember { mutableStateOf(reactionKey) }
     LaunchedEffect(reactionKey) {
         if (reactionKey == seenReaction) return@LaunchedEffect
         seenReaction = reactionKey
-        excited = true
-        if (reduceMotion) {
-            delay(EXCITED_MS)
-        } else {
-            hop.animateTo(1f, tween(durationMillis = 190, easing = FastOutSlowInEasing))
-            hop.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 380f))
-            delay(EXCITED_MS / 3)
-        }
-        excited = false
+        if (reduceMotion) return@LaunchedEffect
+        hop.animateTo(1f, tween(durationMillis = 190, easing = FastOutSlowInEasing))
+        hop.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = 380f))
     }
 
-    val canBlink = !isEgg && !reduceMotion && (spec.mood == BeastArtMood.CALM || spec.mood == BeastArtMood.HAPPY)
-    val blinkPicture = rememberLaterPicture(portrait.sleepy.takeIf { canBlink }, side)
-    val excitedPicture = rememberLaterPicture(portrait.excited.takeIf { !isEgg && onTap != null }, side)
-    val excitedFur = rememberLaterPicture(worn?.fur?.excited.takeIf { onTap != null }, side)
-    var blinking by remember { mutableStateOf(false) }
-    LaunchedEffect(canBlink) {
-        blinking = false
-        while (canBlink) {
-            delay((2_600L..5_200L).random())
-            blinking = true
-            delay(BLINK_MS)
-            blinking = false
-        }
-    }
-
-    val picture = when {
-        excited && excitedPicture != null -> excitedPicture
-        blinking && blinkPicture != null -> blinkPicture
-        else -> still
-    }
     val idle = rememberIdle(enabled = !reduceMotion)
     val stageScale = spec.stage.scale
     val glow = remember(spec.glowHex) { parseHexColor(spec.glowHex, Color(0xFF8BD3A8)) }
@@ -142,12 +114,14 @@ fun BeastArt(
                         val radius = size.width * 0.56f
                         drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), center, radius), radius, center)
                     }
-                    if (outfit.fur == FurPattern.EMERALD && !isEgg) {
+                    outfit.aura?.takeUnless { isEgg }?.let { aura ->
                         val center = Offset(size.width / 2f, size.height * 0.5f)
                         val radius = size.width * 0.54f
-                        drawCircle(Brush.radialGradient(EmeraldAura, center, radius), radius, center)
+                        drawCircle(Brush.radialGradient(aura.colors, center, radius), radius, center)
                     }
-                    val shadowWidth = size.width * stageScale * (if (isEgg) 0.56f else 0.72f) * (1f - 0.28f * max(hop.value, 0f))
+                    // The photographs bring their own shadow.
+                    if (!isEgg) return@drawBehind
+                    val shadowWidth = size.width * stageScale * 0.56f * (1f - 0.28f * max(hop.value, 0f))
                     softShadow(
                         color = shadow,
                         center = Offset(size.width * FEET_CENTER, size.height * GROUND),
@@ -170,10 +144,17 @@ fun BeastArt(
                         rotationZ = if (isEgg) breath * (1f + 3f * eggProgress) else breath * 0.7f
                     },
             ) {
-                behind?.let { Layer(it) }
-                Layer(picture)
-                (if (picture === excitedPicture) excitedFur ?: fur else fur)?.let { Layer(it) }
-                front.forEach { Layer(it) }
+                // Moods are different photographs, so one melts into the next instead of jumping.
+                Crossfade(
+                    targetState = picture to worn,
+                    animationSpec = if (reduceMotion) snap() else tween(POSE_MS),
+                    label = "beast-pose",
+                ) { (beast, clothing) ->
+                    Box(Modifier.fillMaxSize()) {
+                        Layer(beast)
+                        clothing?.let { Layer(it) }
+                    }
+                }
             }
             if (!isEgg) outfit.effect?.let { BeastEffectLayer(it, Modifier.fillMaxSize()) }
         }
@@ -184,6 +165,13 @@ fun BeastArt(
 private fun Layer(picture: ImageBitmap) {
     Image(bitmap = picture, contentDescription = null, modifier = Modifier.fillMaxSize())
 }
+
+private val Aura.colors: List<Color>
+    get() = when (this) {
+        Aura.SAND -> Color(0xFFFFC66B)
+        Aura.EMERALD -> Color(0xFF5CFFB0)
+        Aura.SKY -> Color(0xFF6BC8FF)
+    }.let { listOf(it.copy(alpha = 0.9f), it.copy(alpha = 0.4f), it.copy(alpha = 0f)) }
 
 private val BeastArtStage.scale: Float
     get() = when (this) {
@@ -211,18 +199,6 @@ private fun rememberPicture(@DrawableRes id: Int, side: Dp): ImageBitmap {
     val resources = LocalContext.current.resources
     val sidePx = with(LocalDensity.current) { side.roundToPx() }
     return remember(id, sidePx) { resources.decodeSampled(id, sidePx) }
-}
-
-/** A picture that is not needed for the first frame, decoded off the main thread. */
-@Composable
-private fun rememberLaterPicture(@DrawableRes id: Int?, side: Dp): ImageBitmap? {
-    val resources = LocalContext.current.resources
-    val sidePx = with(LocalDensity.current) { side.roundToPx() }
-    val picture by produceState<ImageBitmap?>(initialValue = null, id, sidePx) {
-        value = null
-        value = id?.let { withContext(Dispatchers.Default) { resources.decodeSampled(it, sidePx) } }
-    }
-    return picture
 }
 
 private fun Resources.decodeSampled(@DrawableRes id: Int, sidePx: Int): ImageBitmap {

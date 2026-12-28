@@ -63,7 +63,7 @@ internal fun BeastDetails(beast: Beast, state: BeastUiState, actions: BeastActio
     MBListPanel(traits(beast)) { _, (label, value) ->
         Row(horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
             MBCaption(label, Modifier.weight(1f).alignByBaseline())
-            MBCardTitle(value, Modifier.alignByBaseline())
+            MBCardTitle(value, Modifier.weight(2f).alignByBaseline())
         }
     }
     Diary(state, actions.loadMoreDiary)
@@ -110,15 +110,13 @@ private fun Meter(icon: MBIcon, label: String, value: Int, color: Color) {
 
 @Composable
 private fun traits(beast: Beast): List<Pair<String, String>> {
-    val dna = beast.dna
-    val species = beast.species?.traits
+    val animal = beast.animal()
     return buildList {
-        add(stringResource(R.string.beast_trait_horn) to hornLabel(dna.hornType.ifBlank { species?.horn ?: "none" }))
-        add(stringResource(R.string.beast_trait_ears) to earLabel(dna.earType.ifBlank { species?.ears ?: "round" }))
-        add(stringResource(R.string.beast_trait_tail) to tailLabel(dna.tailType.ifBlank { species?.tail ?: "short" }))
-        add(stringResource(R.string.beast_trait_pattern) to patternLabel(dna.pattern.ifBlank { species?.pattern ?: "plain" }))
-        if (dna.temperament.isNotBlank()) {
-            add(stringResource(R.string.beast_trait_temperament) to temperamentLabel(dna.temperament))
+        add(stringResource(R.string.beast_trait_animal) to stringResource(animal.title))
+        add(stringResource(R.string.beast_trait_home) to stringResource(animal.home))
+        add(stringResource(R.string.beast_trait_skill) to stringResource(animal.skill))
+        if (beast.dna.temperament.isNotBlank()) {
+            add(stringResource(R.string.beast_trait_temperament) to temperamentLabel(beast.dna.temperament))
         }
     }
 }

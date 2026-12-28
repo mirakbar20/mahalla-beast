@@ -15,8 +15,8 @@ Mahalla Beast — Android-приложение (Kotlin, Jetpack Compose, Clean A
 Структура репозитория:
 
 ```
-android/     — Android-проект (Gradle root, 21 модуль)
-supabase/    — миграции (9), seed.sql, 4 Edge Functions (Deno TS), config.toml
+android/     — Android-проект (Gradle root, 22 модуля)
+supabase/    — миграции, seed.sql, 4 Edge Functions (Deno TS), config.toml
 admin/       — админ-панель (React 18 + Vite 6 + TypeScript 5)
 scripts/     — PGlite-тесты SQL (scripts/sql), live-acceptance.mjs, setup-cron.mjs
 docs/        — BACKEND.md, DEPLOY.md
@@ -60,7 +60,7 @@ SUPABASE_ACCESS_TOKEN=... CRON_SECRET=<new> node scripts/setup-cron.mjs
 ## 3. Что уже сделано
 
 ### Android (21 модуль, Kotlin 2.1.0, Compose, Hilt 2.54, Room, DataStore, WorkManager)
-- **Ядро**: `core:common` (AppError, валидаторы, язык приложения), `core:designsystem` (одна тёмно-фиолетовая тема, Inter, иконки `MBIcon`, компоненты, 3D-картинки зверя `BeastArt` и вещей на нём `Outfit`, свет за зверем `BeastStage`), `core:ui` (карточки, общие для экранов), `core:uitest` (снимки экранов в тестах), `core:navigation` (маршруты, нижнее меню с подписями), `core:network` (Supabase-kt 2.1.3: gotrue/postgrest/storage/functions, DTO, snake_case Json, ErrorMapper, deep links), `core:database` (Room: кэш дашборда/заданий, очередь `pending_submissions`), `core:datastore`, `core:analytics` (Firebase Analytics + Crashlytics с фолбэком в Logcat), `core:notifications` (каналы, FCM-сервис).
+- **Ядро**: `core:common` (AppError, валидаторы, язык приложения), `core:designsystem` (одна тёмно-фиолетовая тема, Inter, иконки `MBIcon`, компоненты, фотографии зверя `BeastArt` и вещей на нём `Outfit`, свет за зверем `BeastStage`), `core:ui` (карточки, общие для экранов), `core:uitest` (снимки экранов в тестах), `core:navigation` (маршруты, нижнее меню с подписями), `core:network` (Supabase-kt 2.1.3: gotrue/postgrest/storage/functions, DTO, snake_case Json, ErrorMapper, deep links), `core:database` (Room: кэш дашборда/заданий, очередь `pending_submissions`), `core:datastore`, `core:analytics` (Firebase Analytics + Crashlytics с фолбэком в Logcat), `core:notifications` (каналы, FCM-сервис).
 - **domain** (чистый Kotlin): модели, `LevelMath`, репозитории-интерфейсы, use cases. **data**: реализации Supabase + Room + DataStore, `PendingSubmissionSyncWorker`, мапперы.
 - **Фичи**: `auth` (Email, Google ID Token через Credential Manager, сброс/обновление пароля, подтверждение email, deep link), `onboarding` (язык → профиль → страна → область → город или район → махалля, поиск по всей стране, «Добавить махаллю» → вступление, кулдаун 30 дней), `home` (район, яйцо/зверь, цель, дневник, активные соседи, ссылки на события/магазин), `beast` (голосование, питомец, черты, дневник), `tasks` (категории, auto/health_connect/фото-подтверждение через приватный Storage с EXIF-коррекцией и сжатием, коллективные цели, офлайн-очередь), `ranking` (районы/соседи, периоды; тап по району открывает гостевой профиль), `profile` (статистика, достижения, активность 30 дней, дата регистрации, приватность, уведомления по категориям, язык/графика, выход), `events` (участие, прогресс, награда), `inventory` (магазин, инвентарь, экипировка, покупка кристаллов через Google Play Billing + `verify-play-purchase`), `guest` (публичный профиль района для гостя: зверь/яйцо, достижения, дневник, гостевые события).
 - **Локализация**: ru (дефолт), uz, en — строки, ошибки, контент БД, письма/push (jsonb `{ru,uz,en}`), язык хранится в настройках, применяет его только `MainActivity`; при первом запуске берётся язык телефона.
@@ -139,14 +139,13 @@ npx supabase secrets set FCM_PROJECT_ID=<project-id> \
 4. Проверить на устройстве: Email/Google вход, онбординг, задания (auto/фото/Health Connect), зверь/голосование, события, магазин/покупка, рейтинг→гостевой район, push, смену языка, офлайн-режим.
 
 ### 4.7. Опциональные доработки / известные ограничения
-- **Лиги** (раздел 13 ТЗ) не реализованы: рейтинги районов/пользователей с периодами и события weekly/seasonal есть.
-- Автоуведомления «новые задания» и «старт события» не enqueue-ятся (есть: уровень/стадия зверя, коллективная цель, вылупление, итоги события, награда события, одобрение/отклонение заявки).
+- Миграция `…0300` сама создаёт задачи pg_cron `mahalla-announce` (новости о заданиях и событиях, 9:00–21:00 по Ташкенту) и `mahalla-leagues` (закрытие недели лиги). Без pg_cron неделя закрывается при первом открытии лиги.
 - Аватар выбирается из 12 мордочек (профиль → «Изменить профиль»), в `profiles.avatar_url` хранится код вида `beast:irbis`; загрузки своего фото в Storage нет.
-- В приложении нет кнопки «Пожаловаться»: RPC `report_content` и раздел жалоб в админке готовы.
-- В админке нет CRUD достижений и `task_rewards` (backend RPC `admin_upsert_achievement` есть; для `task_rewards` отдельного RPC нет).
-- Supabase Realtime не используется (обновление по кнопкам/экранам; плагин установлен).
+- Пожаловаться можно на соседа (тап по строке в Топ-100) и на махаллю (флажок на её странице). Причины приходят в админку кодами `name|cheating|spam|other`.
+- Достижения открываются по полю `condition` (`beast_exists`, `xp`, `members`, `beast_level`, `tasks`), новые заводятся в админке. Подарки за задания хранятся в `task_rewards` и меняются через `admin_set_task_gifts`.
+- Realtime: главная и зверь слушают таблицы `beasts` и `district_eggs` своей махалли, пока экран открыт (`LiveUpdatesRepositoryImpl`). На живом Realtime не проверено.
 - Health Connect закреплён на `1.1.0-alpha10`: стабильная 1.1.0 требует compileSdk 36 + AGP 8.9.1; при обновлении AGP/SDK можно перейти.
-- **Живой проект:** 27.12.2026 применены все миграции до `20261228000100` включительно и новая версия `verify-play-purchase`.
+- **Живой проект:** 28.12.2026 применены все миграции до `20261228000600` включительно и новые версии `process-events` и `send-push-notifications`; `verify-play-purchase` обновлена 27.12.2026.
 - **Проверить в Supabase:** Authentication → Sign In / Providers → Email: «Confirm email» включено, «Allow unverified email sign-ins» выключено.
 - Списка городских махаллей в открытом доступе нет: жители добавляют свою махаллю сами (`add_mahalla`), в админке такие строки отмечены.
 - `process-events` вставляет уведомления один раз (по отсутствию `event_results`), без уникального ограничения по уведомлениям.

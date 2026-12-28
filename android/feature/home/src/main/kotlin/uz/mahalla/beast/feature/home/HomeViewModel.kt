@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uz.mahalla.beast.core.analytics.AnalyticsEvents
@@ -17,6 +18,7 @@ import uz.mahalla.beast.domain.model.HomeDashboard
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.UserProfile
 import uz.mahalla.beast.domain.repository.PreferencesRepository
+import uz.mahalla.beast.domain.usecase.FollowMahallaUseCase
 import uz.mahalla.beast.domain.usecase.GetCachedContextUseCase
 import uz.mahalla.beast.domain.usecase.GetHomeDashboardUseCase
 import uz.mahalla.beast.domain.usecase.GetMyContextUseCase
@@ -49,6 +51,7 @@ class HomeViewModel @Inject constructor(
     private val observeOutfit: ObserveOutfitUseCase,
     private val getShop: GetShopUseCase,
     private val syncPending: SyncPendingSubmissionsUseCase,
+    private val followMahalla: FollowMahallaUseCase,
     private val preferences: PreferencesRepository,
     private val analytics: AnalyticsTracker,
 ) : ViewModel() {
@@ -92,6 +95,9 @@ class HomeViewModel @Inject constructor(
         if (_state.value.refreshing) return
         viewModelScope.launch { fetch() }
     }
+
+    /** While the screen is open: what neighbours do shows up by itself. */
+    suspend fun followNeighbours() = followMahalla(_state.map { it.dashboard?.district?.id }, ::refreshQuietly)
 
     /** The user came back: the news replaces the old numbers without a spinner. */
     fun refreshQuietly() {

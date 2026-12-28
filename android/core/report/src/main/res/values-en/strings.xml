@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">Report: %1$s</string>
+    <string name="report_message">Only a moderator will see it. The neighbours will not know.</string>
+    <string name="report_sending">Sending…</string>
+    <string name="report_sent_title">Thank you, the report is sent</string>
+    <string name="report_sent_message">A moderator will look at it and act if the rules were broken.</string>
+    <string name="report_done">Done</string>
+    <string name="report_reason_name">Offensive name</string>
+    <string name="report_reason_mahalla_name">Wrong or offensive name</string>
+    <string name="report_reason_cheating">Unfair play</string>
+    <string name="report_reason_spam">Spam or advertising</string>
+    <string name="report_reason_other">Something else</string>
+</resources>

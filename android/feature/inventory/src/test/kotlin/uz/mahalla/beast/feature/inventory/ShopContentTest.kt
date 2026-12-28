@@ -124,8 +124,8 @@ class ShopContentTest : ScreenTest() {
             wallet = Wallet(coins = 240, crystals = 12),
             inventory = listOf(InventoryItem("i1", lantern, equipped = true), InventoryItem("i2", sparkle)),
             catalog = listOf(
-                item("skin_sand", "Песчаный узор", ItemCategory.SKIN, "common", 150),
-                item("skin_emerald", "Изумрудная аура", ItemCategory.SKIN, "rare", 320),
+                item("skin_sand", "Песчаное сияние", ItemCategory.SKIN, "common", 150),
+                item("skin_emerald", "Изумрудное сияние", ItemCategory.SKIN, "rare", 320),
                 item("acc_scarf", "Полосатый платок", ItemCategory.ACCESSORY, "common", 120),
                 crown,
                 lantern,

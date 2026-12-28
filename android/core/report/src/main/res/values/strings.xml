@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">Пожаловаться: %1$s</string>
+    <string name="report_message">Жалобу увидит только модератор. Соседи о ней не узнают.</string>
+    <string name="report_sending">Отправляем…</string>
+    <string name="report_sent_title">Спасибо, жалоба отправлена</string>
+    <string name="report_sent_message">Модератор проверит её и примет меры, если правила нарушены.</string>
+    <string name="report_done">Готово</string>
+    <string name="report_reason_name">Оскорбительное имя</string>
+    <string name="report_reason_mahalla_name">Неверное или обидное название</string>
+    <string name="report_reason_cheating">Нечестная игра</string>
+    <string name="report_reason_spam">Спам или реклама</string>
+    <string name="report_reason_other">Другое</string>
+</resources>

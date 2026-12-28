@@ -11,10 +11,12 @@ import uz.mahalla.beast.data.repository.EventRepositoryImpl
 import uz.mahalla.beast.data.repository.GeographyRepositoryImpl
 import uz.mahalla.beast.data.repository.GuestRepositoryImpl
 import uz.mahalla.beast.data.repository.InventoryRepositoryImpl
+import uz.mahalla.beast.data.repository.LiveUpdatesRepositoryImpl
 import uz.mahalla.beast.data.repository.PreferencesRepositoryImpl
 import uz.mahalla.beast.data.repository.ProofUploadRepositoryImpl
 import uz.mahalla.beast.data.repository.PushRepositoryImpl
 import uz.mahalla.beast.data.repository.RankingRepositoryImpl
+import uz.mahalla.beast.data.repository.ReportRepositoryImpl
 import uz.mahalla.beast.data.repository.SupabaseAuthRepository
 import uz.mahalla.beast.data.repository.TaskRepositoryImpl
 import uz.mahalla.beast.data.repository.UserRepositoryImpl
@@ -30,10 +32,12 @@ import uz.mahalla.beast.domain.repository.EventRepository
 import uz.mahalla.beast.domain.repository.GeographyRepository
 import uz.mahalla.beast.domain.repository.GuestRepository
 import uz.mahalla.beast.domain.repository.InventoryRepository
+import uz.mahalla.beast.domain.repository.LiveUpdatesRepository
 import uz.mahalla.beast.domain.repository.PreferencesRepository
 import uz.mahalla.beast.domain.repository.ProofUploadRepository
 import uz.mahalla.beast.domain.repository.PushRepository
 import uz.mahalla.beast.domain.repository.RankingRepository
+import uz.mahalla.beast.domain.repository.ReportRepository
 import uz.mahalla.beast.domain.repository.TaskRepository
 import uz.mahalla.beast.domain.repository.UserRepository
 import javax.inject.Singleton
@@ -97,6 +101,14 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindGuestRepository(impl: GuestRepositoryImpl): GuestRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindReportRepository(impl: ReportRepositoryImpl): ReportRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLiveUpdatesRepository(impl: LiveUpdatesRepositoryImpl): LiveUpdatesRepository
 
     @Binds
     abstract fun bindPendingProofStore(impl: FilePendingProofStore): PendingProofStore

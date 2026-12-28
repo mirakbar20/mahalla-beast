@@ -23,4 +23,5 @@
     <string name="guest_diary_title">Beast diary</string>
     <string name="guest_diary_empty">The beast has nothing to tell yet.</string>
     <string name="guest_dismiss">Dismiss</string>
+    <string name="guest_report">Report this mahalla</string>
 </resources>

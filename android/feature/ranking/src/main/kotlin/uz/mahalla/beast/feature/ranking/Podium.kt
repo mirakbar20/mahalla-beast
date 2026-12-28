@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -31,11 +30,12 @@ import uz.mahalla.beast.core.designsystem.theme.MBShape
 import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.domain.model.RankingEntry
+import uz.mahalla.beast.domain.model.RankingMetric
 import uz.mahalla.beast.domain.model.RankingScope
 
 /** The first three places on steps of different height, the winner in the middle. */
 @Composable
-internal fun Podium(entries: List<RankingEntry>, scope: RankingScope, myId: String?, onOpen: ((String) -> Unit)?) {
+internal fun Podium(entries: List<RankingEntry>, scope: RankingScope, metric: RankingMetric, myId: String?, onOpen: ((String) -> Unit)?) {
     val steps = Steps.withIndex().mapNotNull { (place, step) -> entries.getOrNull(place)?.let { it to step } }
     val order = if (steps.size > 1) listOf(steps[1], steps[0]) + steps.drop(2) else steps
     Row(
@@ -44,13 +44,13 @@ internal fun Podium(entries: List<RankingEntry>, scope: RankingScope, myId: Stri
         horizontalArrangement = Arrangement.spacedBy(MBSpacing.xs),
     ) {
         order.forEach { (entry, step) ->
-            PodiumPlace(entry, scope, step, isMine = entry.id == myId, modifier = Modifier.weight(1f).openable(entry.id, onOpen))
+            PodiumPlace(entry, scope, metric.score(entry.score), step, isMine = entry.id == myId, modifier = Modifier.weight(1f).openable(entry.id, onOpen.takeUnless { scope == RankingScope.USERS && entry.id == myId }))
         }
     }
 }
 
 @Composable
-private fun PodiumPlace(entry: RankingEntry, scope: RankingScope, step: Step, isMine: Boolean, modifier: Modifier) {
+private fun PodiumPlace(entry: RankingEntry, scope: RankingScope, score: String, step: Step, isMine: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(
         // TalkBack reads "1, Gulistan, 4 200 XP", although the number is drawn last.
@@ -71,7 +71,7 @@ private fun PodiumPlace(entry: RankingEntry, scope: RankingScope, step: Step, is
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        MBCounter(stringResource(R.string.ranking_score_xp, entry.score))
+        MBCounter(score)
         Box(
             modifier = Modifier
                 .fillMaxWidth()

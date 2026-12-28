@@ -11,6 +11,8 @@ data class RankingEntryDto(
     val score: Long = 0,
     val level: Int? = null,
     val avatarUrl: String? = null,
+    /** Only in a league: up, stay or down. */
+    val zone: String? = null,
 )
 
 @Serializable
@@ -20,6 +22,25 @@ data class RankingBoardDto(
     val entries: List<RankingEntryDto> = emptyList(),
     val total: Int = 0,
     val myEntry: RankingEntryDto? = null,
+)
+
+@Serializable
+data class LeagueBoardDto(
+    val league: Int = 1,
+    val myLeague: Int? = null,
+    val endsAt: String? = null,
+    val entries: List<RankingEntryDto> = emptyList(),
+    val total: Int = 0,
+    val myEntry: RankingEntryDto? = null,
+    val lastWeek: LeagueResultDto? = null,
+)
+
+@Serializable
+data class LeagueResultDto(
+    val league: Int = 1,
+    val place: Int = 0,
+    val participants: Int = 0,
+    val outcome: String = "stay",
 )
 
 @Serializable

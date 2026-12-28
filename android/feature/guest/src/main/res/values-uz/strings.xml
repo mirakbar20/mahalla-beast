@@ -23,4 +23,5 @@
     <string name="guest_diary_title">Maxluq kundaligi</string>
     <string name="guest_diary_empty">Maxluq hali hech narsa aytib ulgurmadi.</string>
     <string name="guest_dismiss">Yashirish</string>
+    <string name="guest_report">Mahalla haqida shikoyat</string>
 </resources>

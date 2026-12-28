@@ -20,6 +20,11 @@ const files = [
   "migrations/20261227000300_places_of_uzbekistan.sql",
   "migrations/20261227000400_say_mahalla.sql",
   "migrations/20261228000100_ranking_avatars.sql",
+  "migrations/20261228000200_leagues.sql",
+  "migrations/20261228000300_announcements.sql",
+  "migrations/20261228000400_admin_tools.sql",
+  "migrations/20261228000500_live_updates.sql",
+  "migrations/20261228000600_aura_items.sql",
   "seed.sql",
 ];
 
@@ -38,6 +43,8 @@ try {
     language sql stable as $$
       select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
     $$;
+
+    create publication supabase_realtime;
     create schema if not exists storage;
     create table if not exists storage.buckets (
       id text primary key, name text, public boolean default false,

@@ -190,6 +190,8 @@ private fun ColumnScope.AccountSettings(account: MyContext, state: ProfileUiStat
     MBSectionHeader(title = stringResource(R.string.profile_settings_title))
     Settings(account, state, actions.settings)
 
+    PhotoCredits()
+
     MBSecondaryButton(
         text = stringResource(R.string.profile_logout),
         onClick = actions.logout,

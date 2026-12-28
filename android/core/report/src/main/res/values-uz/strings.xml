@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">Shikoyat: %1$s</string>
+    <string name="report_message">Shikoyatni faqat moderator ko‘radi. Qo‘shnilar bilmaydi.</string>
+    <string name="report_sending">Yuborilmoqda…</string>
+    <string name="report_sent_title">Rahmat, shikoyat yuborildi</string>
+    <string name="report_sent_message">Moderator tekshiradi va qoida buzilgan bo‘lsa, chora ko‘radi.</string>
+    <string name="report_done">Tayyor</string>
+    <string name="report_reason_name">Haqoratli ism</string>
+    <string name="report_reason_mahalla_name">Noto‘g‘ri yoki haqoratli nom</string>
+    <string name="report_reason_cheating">Halol bo‘lmagan o‘yin</string>
+    <string name="report_reason_spam">Spam yoki reklama</string>
+    <string name="report_reason_other">Boshqa</string>
+</resources>

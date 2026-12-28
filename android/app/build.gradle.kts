@@ -40,8 +40,8 @@ android {
         applicationId = "uz.mahalla.beast"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -113,6 +113,7 @@ dependencies {
     implementation(project(":core:datastore"))
     implementation(project(":core:analytics"))
     implementation(project(":core:notifications"))
+    implementation(project(":core:report"))
     implementation(project(":domain"))
     implementation(project(":data"))
     implementation(project(":feature:auth"))

@@ -19,6 +19,7 @@ import uz.mahalla.beast.core.network.dto.GuestDistrictDto
 import uz.mahalla.beast.core.network.dto.HomeDashboardDto
 import uz.mahalla.beast.core.network.dto.InventoryItemDto
 import uz.mahalla.beast.core.network.dto.JoinDistrictResultDto
+import uz.mahalla.beast.core.network.dto.LeagueBoardDto
 import uz.mahalla.beast.core.network.dto.LocalizedTextDto
 import uz.mahalla.beast.core.network.dto.MembershipDto
 import uz.mahalla.beast.core.network.dto.MyContextDto
@@ -69,6 +70,11 @@ import uz.mahalla.beast.domain.model.ItemCategory
 import uz.mahalla.beast.domain.model.JoinDistrictResult
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.LevelMath
+import uz.mahalla.beast.domain.model.League
+import uz.mahalla.beast.domain.model.LeagueBoard
+import uz.mahalla.beast.domain.model.LeagueEntry
+import uz.mahalla.beast.domain.model.LeagueMove
+import uz.mahalla.beast.domain.model.LeagueResult
 import uz.mahalla.beast.domain.model.LocalizedText
 import uz.mahalla.beast.domain.model.Membership
 import uz.mahalla.beast.domain.model.MembershipRole
@@ -438,6 +444,18 @@ fun RankingBoardDto.toDomain(): RankingBoard = RankingBoard(
     entries = entries.map { it.toDomain() },
     total = total,
     myEntry = myEntry?.toDomain(),
+)
+
+private fun RankingEntryDto.toLeagueEntry() = LeagueEntry(toDomain(), LeagueMove.fromWire(zone))
+
+fun LeagueBoardDto.toDomain(): LeagueBoard = LeagueBoard(
+    league = League.fromNumber(league),
+    myLeague = myLeague?.let(League::fromNumber),
+    endsAt = endsAt.toInstantOrNull(),
+    entries = entries.map { it.toLeagueEntry() },
+    total = total,
+    myEntry = myEntry?.toLeagueEntry(),
+    lastWeek = lastWeek?.let { LeagueResult(League.fromNumber(it.league), it.place, it.participants, LeagueMove.fromWire(it.outcome)) },
 )
 
 fun EventDto.toDomain(): EventItem = EventItem(

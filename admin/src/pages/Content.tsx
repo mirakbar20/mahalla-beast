@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AchievementsPanel } from "./content/AchievementsPanel";
 import { CatalogPanel } from "./content/CatalogPanel";
 import { DistrictsPanel } from "./content/DistrictsPanel";
 import { EventsPanel } from "./content/EventsPanel";
@@ -6,10 +7,11 @@ import { SpeciesPanel } from "./content/SpeciesPanel";
 import { TasksPanel } from "./content/TasksPanel";
 import { UsersPanel } from "./content/UsersPanel";
 
-type ContentTab = "tasks" | "events" | "catalog" | "districts" | "species" | "users";
+type ContentTab = "tasks" | "achievements" | "events" | "catalog" | "districts" | "species" | "users";
 
 const TABS: Array<{ id: ContentTab; label: string }> = [
   { id: "tasks", label: "Задания" },
+  { id: "achievements", label: "Достижения" },
   { id: "events", label: "События" },
   { id: "catalog", label: "Магазин" },
   { id: "districts", label: "Махалли" },
@@ -46,6 +48,7 @@ export function Content() {
       </div>
 
       {tab === "tasks" ? <TasksPanel /> : null}
+      {tab === "achievements" ? <AchievementsPanel /> : null}
       {tab === "events" ? <EventsPanel /> : null}
       {tab === "catalog" ? <CatalogPanel /> : null}
       {tab === "districts" ? <DistrictsPanel /> : null}

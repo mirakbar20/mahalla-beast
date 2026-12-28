@@ -35,6 +35,7 @@ class GuestContentTest : ScreenTest() {
         refresh = { done += "refresh" },
         retry = { done += "retry" },
         dismissMessages = { done += "dismiss" },
+        report = { done += "report ${it.id}" },
     )
 
     @Test

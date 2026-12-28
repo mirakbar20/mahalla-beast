@@ -20,6 +20,22 @@ data class RankingBoard(
     val myEntry: RankingEntry? = null,
 )
 
+data class LeagueEntry(val place: RankingEntry, val move: LeagueMove = LeagueMove.STAY)
+
+data class LeagueResult(val league: League, val place: Int, val participants: Int, val move: LeagueMove)
+
+/** One league in the current week. */
+data class LeagueBoard(
+    val league: League,
+    /** Null for somebody who has not chosen a mahalla. */
+    val myLeague: League? = null,
+    val endsAt: Instant? = null,
+    val entries: List<LeagueEntry> = emptyList(),
+    val total: Int = 0,
+    val myEntry: LeagueEntry? = null,
+    val lastWeek: LeagueResult? = null,
+)
+
 data class EventItem(
     val id: String,
     val code: String,

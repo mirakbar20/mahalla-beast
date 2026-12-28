@@ -4,7 +4,7 @@ import { LocalizedInputs } from "../../components/LocalizedInputs";
 import { Modal } from "../../components/Modal";
 import { errorMessage, fromLocalInput, loc, toLocalInput } from "../../lib/format";
 import { supabase } from "../../lib/supabase";
-import type { LocalizedText, TaskRow } from "../../lib/types";
+import type { CatalogItemRow, LocalizedText, TaskGiftRow, TaskRow } from "../../lib/types";
 
 interface TaskForm {
   code: string;
@@ -23,7 +23,10 @@ interface TaskForm {
   starts_at: string;
   ends_at: string;
   is_active: boolean;
+  gifts: string[];
 }
+
+type GiftItem = Pick<CatalogItemRow, "id" | "name">;
 
 const emptyForm: TaskForm = {
   code: "",
@@ -42,9 +45,10 @@ const emptyForm: TaskForm = {
   starts_at: "",
   ends_at: "",
   is_active: true,
+  gifts: [],
 };
 
-function rowToForm(row: TaskRow): TaskForm {
+function rowToForm(row: TaskRow, gifts: string[]): TaskForm {
   return {
     code: row.code,
     category: row.category,
@@ -62,11 +66,14 @@ function rowToForm(row: TaskRow): TaskForm {
     starts_at: toLocalInput(row.starts_at),
     ends_at: toLocalInput(row.ends_at),
     is_active: row.is_active,
+    gifts,
   };
 }
 
 export function TasksPanel() {
   const [rows, setRows] = useState<TaskRow[]>([]);
+  const [items, setItems] = useState<GiftItem[]>([]);
+  const [gifts, setGifts] = useState<TaskGiftRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -80,15 +87,26 @@ export function TasksPanel() {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const { data, error: loadError } = await supabase.from("tasks").select("*").order("code");
+    const [tasks, catalog, rewards] = await Promise.all([
+      supabase.from("tasks").select("*").order("code"),
+      supabase.from("catalog_items").select("id, name").order("code"),
+      supabase.from("task_rewards").select("task_id, item_id").eq("kind", "item"),
+    ]);
+    const loadError = tasks.error ?? catalog.error ?? rewards.error;
     if (loadError) setError(errorMessage(loadError));
-    else setRows((data ?? []) as TaskRow[]);
+    setRows((tasks.data ?? []) as TaskRow[]);
+    setItems((catalog.data ?? []) as GiftItem[]);
+    setGifts((rewards.data ?? []) as TaskGiftRow[]);
     setLoading(false);
   }, []);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  function giftsOf(taskId: string): string[] {
+    return gifts.filter((gift) => gift.task_id === taskId).map((gift) => gift.item_id);
+  }
 
   function openCreate() {
     setForm(emptyForm);
@@ -98,7 +116,7 @@ export function TasksPanel() {
   }
 
   function openEdit(row: TaskRow) {
-    setForm(rowToForm(row));
+    setForm(rowToForm(row, giftsOf(row.id)));
     setEditingId(row.id);
     setCreating(false);
     setFormError(null);
@@ -135,11 +153,24 @@ export function TasksPanel() {
       p_starts_at: fromLocalInput(form.starts_at),
       p_ends_at: fromLocalInput(form.ends_at),
     };
-    const { error: rpcError } = await supabase.rpc("admin_upsert_task", params);
+    const { data: saved, error: rpcError } = await supabase.rpc("admin_upsert_task", params);
     if (rpcError) {
       setFormError(errorMessage(rpcError));
       setSaving(false);
       return;
+    }
+    const taskId = (saved as { id: string }).id;
+    if (giftsOf(taskId).sort().join() !== [...form.gifts].sort().join()) {
+      const { error: giftError } = await supabase.rpc("admin_set_task_gifts", { p_task_id: taskId, p_item_ids: form.gifts });
+      if (giftError) {
+        // The task itself is saved: stay on it, so that a second try does not create it again.
+        setEditingId(taskId);
+        setCreating(false);
+        setFormError(`Задание сохранено, но подарок нет: ${errorMessage(giftError)}`);
+        setSaving(false);
+        await load();
+        return;
+      }
     }
     setSaving(false);
     closeModal();
@@ -221,6 +252,7 @@ export function TasksPanel() {
                   </td>
                   <td className="mono">
                     {row.xp_reward} XP / {row.coin_reward} монет
+                    {giftsOf(row.id).length > 0 ? <div className="row-sub">+ подарок ({giftsOf(row.id).length})</div> : null}
                   </td>
                   <td>
                     <Badge tone={row.is_active ? "ok" : "neutral"}>{row.is_active ? "активно" : "выключено"}</Badge>
@@ -364,6 +396,7 @@ export function TasksPanel() {
                 />
               </div>
             </div>
+            <GiftPicker items={items} chosen={form.gifts} onChange={(chosen) => setForm({ ...form, gifts: chosen })} />
             <LocalizedInputs label="Название" value={form.title} onChange={(title) => setForm({ ...form, title })} />
             <LocalizedInputs
               label="Описание"
@@ -389,5 +422,46 @@ export function TasksPanel() {
         </Modal>
       ) : null}
     </section>
+  );
+}
+
+const MAX_GIFTS = 5;
+
+function GiftPicker({ items, chosen, onChange }: { items: GiftItem[]; chosen: string[]; onChange: (chosen: string[]) => void }) {
+  const nameOf = (id: string) => loc(items.find((item) => item.id === id)?.name) || id;
+  return (
+    <div className="field">
+      <label htmlFor="task-gift">Подарки из магазина</label>
+      {chosen.length > 0 ? (
+        <div className="chip-row">
+          {chosen.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="btn btn-ghost btn-small"
+              aria-label={`Убрать: ${nameOf(id)}`}
+              onClick={() => onChange(chosen.filter((other) => other !== id))}
+            >
+              {nameOf(id)} ✕
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <select
+        id="task-gift"
+        value=""
+        disabled={chosen.length >= MAX_GIFTS}
+        onChange={(event) => onChange([...chosen, event.target.value])}
+      >
+        <option value="">{chosen.length >= MAX_GIFTS ? "Больше пяти нельзя" : "Добавить подарок…"}</option>
+        {items
+          .filter((item) => !chosen.includes(item.id))
+          .map((item) => (
+            <option key={item.id} value={item.id}>
+              {loc(item.name)}
+            </option>
+          ))}
+      </select>
+    </div>
   );
 }

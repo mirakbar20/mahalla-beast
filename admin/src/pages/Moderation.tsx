@@ -3,7 +3,8 @@ import { Badge, Banner } from "../components/Badge";
 import { Modal } from "../components/Modal";
 import { errorMessage, formatDateTime, loc } from "../lib/format";
 import { supabase } from "../lib/supabase";
-import type { ProfileLite, ReportRow, SubmissionRow, TaskRow } from "../lib/types";
+import { SuspiciousPanel } from "./SuspiciousPanel";
+import type { DistrictRow, ProfileLite, ReportRow, SubmissionRow, TaskRow } from "../lib/types";
 
 interface PendingItem {
   submission: SubmissionRow;
@@ -18,7 +19,24 @@ interface PendingItem {
 interface ReportItem {
   report: ReportRow;
   reporterName: string;
+  /** Null when it is not a person or a mahalla, or when it is gone. */
+  targetName: string | null;
 }
+
+/** The app sends these words; anything else is shown as it came. */
+const REASONS: Record<string, string> = {
+  name: "Оскорбительное или неверное имя",
+  cheating: "Нечестная игра",
+  spam: "Спам или реклама",
+  other: "Другое",
+};
+
+const TARGETS: Record<string, string> = {
+  profile: "Житель",
+  district: "Махалля",
+  submission: "Заявка",
+  diary_entry: "Запись дневника",
+};
 
 export function Moderation() {
   const [items, setItems] = useState<PendingItem[]>([]);
@@ -109,7 +127,8 @@ export function Moderation() {
         .limit(100);
       if (reportError) throw reportError;
       const rawReports = (reportData ?? []) as ReportRow[];
-      const reporterIds = [...new Set(rawReports.map((report) => report.reporter_id))];
+      const targetsOf = (type: string) => rawReports.filter((report) => report.target_type === type).map((report) => report.target_id);
+      const reporterIds = [...new Set([...rawReports.map((report) => report.reporter_id), ...targetsOf("profile")])];
       const reporterMap = new Map<string, string>();
       if (reporterIds.length > 0) {
         const { data } = await supabase
@@ -120,10 +139,20 @@ export function Moderation() {
           reporterMap.set(profile.id, profile.display_name || profile.username || "Житель");
         }
       }
+      const mahallaIds = [...new Set(targetsOf("district"))];
+      const mahallaMap = new Map<string, string>();
+      if (mahallaIds.length > 0) {
+        const { data } = await supabase.from("districts").select("id, names").in("id", mahallaIds);
+        for (const mahalla of (data ?? []) as Array<Pick<DistrictRow, "id" | "names">>) {
+          mahallaMap.set(mahalla.id, loc(mahalla.names));
+        }
+      }
       setReports(
         rawReports.map((report) => ({
           report,
           reporterName: reporterMap.get(report.reporter_id) || "Житель",
+          targetName:
+            (report.target_type === "profile" ? reporterMap.get(report.target_id) : mahallaMap.get(report.target_id)) ?? null,
         })),
       );
     } catch (loadError) {
@@ -288,11 +317,16 @@ export function Moderation() {
             {reports.map((item) => (
               <article key={item.report.id} className="report-card">
                 <div className="mod-body">
-                  <div className="row-title">{item.report.reason}</div>
-                  <div className="row-sub">
-                    {item.reporterName} · {item.report.target_type} · {formatDateTime(item.report.created_at)}
+                  <div className="row-title">
+                    {TARGETS[item.report.target_type] ?? item.report.target_type}
+                    {item.targetName ? ` «${item.targetName}»` : ""}: {REASONS[item.report.reason] ?? item.report.reason}
                   </div>
-                  {item.report.details ? <p className="report-details">{item.report.details}</p> : null}
+                  <div className="row-sub">
+                    От: {item.reporterName} · {formatDateTime(item.report.created_at)}
+                  </div>
+                  {item.report.details && item.report.details !== item.targetName ? (
+                    <p className="report-details">На момент жалобы: {item.report.details}</p>
+                  ) : null}
                   <div className="proof-path">{item.report.target_id}</div>
                 </div>
                 <div className="mod-actions">
@@ -318,6 +352,8 @@ export function Moderation() {
           </div>
         )}
       </section>
+
+      <SuspiciousPanel />
 
       {rejectTarget ? (
         <Modal

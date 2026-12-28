@@ -37,7 +37,7 @@ class MahallaMessagingService : FirebaseMessagingService() {
         val data = message.data
         val title = message.notification?.title ?: data["title"] ?: getString(R.string.notifications_default_title)
         val body = message.notification?.body ?: data["body"] ?: return
-        val channel = if (data["kind"] == "task") NotificationChannels.CHANNEL_TASKS else NotificationChannels.CHANNEL_DISTRICT
+        val channel = if (data["kind"].orEmpty().startsWith("task")) NotificationChannels.CHANNEL_TASKS else NotificationChannels.CHANNEL_DISTRICT
 
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
