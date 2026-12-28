@@ -33,6 +33,33 @@ data class TournamentDto(
     val countryNames: LocalizedTextDto? = null,
     val mine: TournamentPlaceDto? = null,
     val results: List<StageResultDto> = emptyList(),
+    val quarter: CountryQuarterDto? = null,
+)
+
+@Serializable
+data class CountryQuarterDto(
+    val year: Int = 0,
+    val quarter: Int = 1,
+    val endsAt: String? = null,
+    val mine: TournamentPlaceDto? = null,
+    val results: List<CountryResultDto> = emptyList(),
+)
+
+@Serializable
+data class CountryResultDto(
+    val year: Int = 0,
+    val quarter: Int? = null,
+    val half: Boolean = false,
+    val mine: TournamentPlaceDto? = null,
+    val winners: List<CountryPlaceDto> = emptyList(),
+)
+
+@Serializable
+data class CountryPlaceDto(
+    val id: String,
+    val place: Int = 0,
+    val names: LocalizedTextDto = LocalizedTextDto(),
+    val score: Long = 0,
 )
 
 @Serializable

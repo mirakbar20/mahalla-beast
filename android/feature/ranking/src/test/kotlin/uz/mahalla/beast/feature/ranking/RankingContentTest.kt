@@ -3,13 +3,20 @@ package uz.mahalla.beast.feature.ranking
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToKeyAction
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
+import java.time.Duration
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.robolectric.annotation.Config
 import uz.mahalla.beast.core.uitest.ScreenTest
+import uz.mahalla.beast.domain.model.CountryPlace
+import uz.mahalla.beast.domain.model.CountryQuarter
+import uz.mahalla.beast.domain.model.CountryResult
 import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.LocalizedText
 import uz.mahalla.beast.domain.model.RankingBoard
@@ -22,8 +29,6 @@ import uz.mahalla.beast.domain.model.Tournament
 import uz.mahalla.beast.domain.model.TournamentPlace
 import uz.mahalla.beast.domain.model.TournamentStage
 import uz.mahalla.beast.domain.model.TournamentWinner
-import java.time.Duration
-import java.time.Instant
 
 class RankingContentTest : ScreenTest() {
 
@@ -136,6 +141,23 @@ class RankingContentTest : ScreenTest() {
         compose.onNodeWithText("Ваш город: 4-е место из 178").assertExists()
         compose.onNodeWithText("Самарканд").performClick()
         assertEquals(listOf("w"), done)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "ru-w390dp-h3200dp-xhdpi")
+    fun `a quarter adds up the whole country and a year shows all countries`() {
+        val names = listOf("Казахстан", "Турция", "Узбекистан", "Грузия", "Кыргызстан", "Таджикистан", "Азербайджан")
+        val year = CountryResult(2027, CountryResult.Period.YEAR, TournamentPlace(3, 7, 80200), names.mapIndexed { i, n -> CountryPlace("c$i", i + 1, LocalizedText(ru = n), 99000L - i * 9400) })
+        val half = year.copy(year = 2028, period = CountryResult.Period.HALF, winners = year.winners.take(5))
+        val quarter = CountryQuarter(2028, 3, Instant.now().plus(Duration.ofHours(24 * 40 + 4)), TournamentPlace(2, 7, 18400, 412), listOf(half, year))
+        showTournament(tournament.copy(quarter = quarter), "tournament-year")
+        compose.onNodeWithText("3-й квартал 2028").assertIsDisplayed()
+        compose.onNodeWithText("Сейчас 2-е место из 7").assertIsDisplayed()
+        compose.onNodeWithText("Итоги 2027 года").assertExists()
+        compose.onNodeWithText("Полуфинал 2028 года").assertExists()
+        compose.onAllNodesWithText("Узбекистан: 3-е место в мире").onFirst().assertExists()
+        compose.onNode(hasScrollToKeyAction()).performScrollToKey("2027-YEAR-c6")
+        compose.onNodeWithText("Азербайджан").assertExists()
     }
 
     @Test

@@ -39,6 +39,8 @@ import uz.mahalla.beast.core.designsystem.theme.MBSpacing
 import uz.mahalla.beast.core.designsystem.theme.MBTheme
 import uz.mahalla.beast.core.ui.formatDate
 import uz.mahalla.beast.core.ui.formatMonth
+import uz.mahalla.beast.domain.model.CountryQuarter
+import uz.mahalla.beast.domain.model.CountryResult
 import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.Language
 import uz.mahalla.beast.domain.model.LocalizedText
@@ -70,7 +72,16 @@ internal fun TournamentPage(tournament: Tournament, district: District?, languag
                     MonthPath(tournament, language)
                 }
             }
+            tournament.quarter?.let { quarter ->
+                item(key = "quarter") {
+                    Column(Modifier.padding(top = MBSpacing.sm), verticalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
+                        MBSectionHeader(stringResource(R.string.ranking_quarter, quarter.number, quarter.year))
+                        QuarterNow(quarter, tournament.countryNames, language)
+                    }
+                }
+            }
             tournament.results.forEach { result -> stageResult(result, tournament.countryNames, language, onOpenDistrict) }
+            tournament.quarter?.results?.forEach { result -> countryResult(result, tournament.countryNames, language) }
         }
     }
 }
@@ -238,6 +249,55 @@ private fun LazyListScope.stageResult(result: StageResult, country: LocalizedTex
     }
 }
 
+/** Here the whole country plays together, not one city for it. */
+@Composable
+private fun QuarterNow(quarter: CountryQuarter, country: LocalizedText, language: Language) {
+    MBPanel(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
+            val mine = quarter.mine
+            if (mine != null) {
+                val alone = mine.participants < 2
+                Row(horizontalArrangement = Arrangement.spacedBy(MBSpacing.xs)) {
+                    MBCardTitle(country.forLanguage(language), Modifier.weight(1f).alignByBaseline())
+                    MBCounter(RankingMetric.XP.score(mine.score), Modifier.alignByBaseline())
+                }
+                if (mine.score > 0 && !alone) {
+                    MBStatus(MBIcon.GLOBE, stringResource(R.string.ranking_results_country_place, mine.place, mine.participants), MaterialTheme.colorScheme.secondary)
+                }
+            }
+            quarter.endsAt?.let { TimeLeftLine(it) }
+            MBCaption(stringResource(R.string.ranking_quarter_about))
+        }
+    }
+}
+
+private fun LazyListScope.countryResult(result: CountryResult, country: LocalizedText, language: Language) {
+    val key = "${result.year}-${result.period}"
+    item(key = key) {
+        Column(Modifier.padding(top = MBSpacing.sm), verticalArrangement = Arrangement.spacedBy(MBSpacing.xxs)) {
+            MBSectionHeader(
+                when (result.period) {
+                    CountryResult.Period.YEAR -> stringResource(R.string.ranking_year_results, result.year)
+                    CountryResult.Period.HALF -> stringResource(R.string.ranking_half_results, result.year)
+                    else -> stringResource(R.string.ranking_quarter_results, result.period.ordinal + 1, result.year)
+                },
+            )
+            val mine = result.mine
+            when {
+                result.winners.isEmpty() -> MBCaption(stringResource(R.string.ranking_results_none))
+                mine == null -> Unit
+                mine.participants < 2 -> MBCaption(stringResource(R.string.ranking_alone))
+                else -> MBCardTitle(stringResource(R.string.ranking_results_country, country.forLanguage(language), mine.place))
+            }
+        }
+    }
+    items(result.winners, key = { "$key-${it.countryId}" }) { winner ->
+        MBPanel(modifier = Modifier.fillMaxWidth(), selected = winner.place == result.mine?.place, contentPadding = MBSpacing.sm) {
+            PlaceRow(winner.place, winner.names.forLanguage(language), null, winner.score)
+        }
+    }
+}
+
 /** A country with the city that played for it, or the champion of a country. */
 @Composable
 private fun Winner(winner: TournamentWinner, final: Boolean, isOurs: Boolean, language: Language, onOpen: (String) -> Unit) {
@@ -248,27 +308,33 @@ private fun Winner(winner: TournamentWinner, final: Boolean, isOurs: Boolean, la
         selected = isOurs,
         contentPadding = MBSpacing.sm,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
-            if (final) {
-                Text(
-                    text = winner.place.toString(),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(min = 28.dp),
-                )
-            }
-            when {
-                !final -> MBPicture(MBIllustration.CROWN, size = 40.dp)
-                winner.place <= Medals.size -> MBPicture(Medals[winner.place - 1], size = 40.dp)
-                else -> MBIconTile(MBIcon.GLOBE, size = 40.dp)
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                MBCardTitle(if (final) country else city)
-                (if (final) city else country).takeIf { it.isNotBlank() }?.let { MBCaption(it, maxLines = 1) }
-            }
-            MBCounter(RankingMetric.XP.score(winner.score))
+        if (final) PlaceRow(winner.place, country, city, winner.score) else PlaceRow(null, city, country, winner.score)
+    }
+}
+
+/** Without a place it is a champion with a crown. */
+@Composable
+private fun PlaceRow(place: Int?, title: String, subtitle: String?, score: Long) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MBSpacing.sm)) {
+        if (place != null) {
+            Text(
+                text = place.toString(),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(min = 28.dp),
+            )
         }
+        when {
+            place == null -> MBPicture(MBIllustration.CROWN, size = 40.dp)
+            place <= Medals.size -> MBPicture(Medals[place - 1], size = 40.dp)
+            else -> MBIconTile(MBIcon.GLOBE, size = 40.dp)
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            MBCardTitle(title)
+            subtitle?.takeIf { it.isNotBlank() }?.let { MBCaption(it, maxLines = 1) }
+        }
+        MBCounter(RankingMetric.XP.score(score))
     }
 }
 

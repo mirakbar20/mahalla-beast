@@ -53,4 +53,15 @@
     <string name="profile_edit_error_username">Nickname: 3–20 chars, a-z, 0-9 and _</string>
     <string name="profile_edit_error_username_taken">This nickname is already taken</string>
     <string name="profile_edit_username_hint">3–20 characters: latin letters, digits and _</string>
+    <string name="profile_trophies_title">My victories</string>
+    <string name="profile_trophies_empty">Victories you helped to win stay here for good, even if you change your city or country.</string>
+    <string name="profile_trophies_city">Champion of the country</string>
+    <string name="profile_trophies_world">Place %1$d in the world</string>
+    <string name="profile_trophies_quarter">Country: place %1$d in the quarter</string>
+    <string name="profile_trophies_half">Country: place %1$d in the semifinal of the year</string>
+    <string name="profile_trophies_year">Country: place %1$d in the year</string>
+    <string name="profile_trophies_where">%1$s, %2$s</string>
+    <string name="profile_trophies_period_quarter">Quarter %1$d of %2$d</string>
+    <string name="profile_trophies_period_year">Year %1$d</string>
+    <string name="profile_trophies_xp">Your part: %1$d XP</string>
 </resources>

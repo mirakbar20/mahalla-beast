@@ -53,4 +53,15 @@
     <string name="profile_edit_error_username">Ник: 3–20 символов, a-z, 0-9 и _</string>
     <string name="profile_edit_error_username_taken">Этот ник уже занят</string>
     <string name="profile_edit_username_hint">3–20 символов: латиница, цифры и _</string>
+    <string name="profile_trophies_title">Мои победы</string>
+    <string name="profile_trophies_empty">Здесь навсегда останутся победы, в которых вы помогали, даже если вы смените город или страну.</string>
+    <string name="profile_trophies_city">Чемпион страны</string>
+    <string name="profile_trophies_world">%1$d-е место в мире</string>
+    <string name="profile_trophies_quarter">Страна: %1$d-е место за квартал</string>
+    <string name="profile_trophies_half">Страна: %1$d-е место в полуфинале года</string>
+    <string name="profile_trophies_year">Страна: %1$d-е место за год</string>
+    <string name="profile_trophies_where">%1$s, %2$s</string>
+    <string name="profile_trophies_period_quarter">%1$d-й квартал %2$d</string>
+    <string name="profile_trophies_period_year">%1$d год</string>
+    <string name="profile_trophies_xp">Ваш вклад: %1$d XP</string>
 </resources>

@@ -26,7 +26,9 @@ supabase/
 │   ├── 20261228000100 … 20261228000600           # leagues, news, admin tools, live updates, items
 │   ├── 20261228000700_one_beast_per_district.sql # one beast per city, no mahallas, 178 places
 │   ├── 20261228000800_secret_scores.sql          # the points of other cities do not leave the server
-│   └── 20261228000900_tournament.sql             # the month: cities for three weeks, then the final of countries
+│   ├── 20261228000900_tournament.sql             # the month: cities for three weeks, then the final of countries
+│   ├── 20261228001000_quarters_and_trophies.sql  # quarters, semifinal of the year, the year, lasting victories
+│   └── 20261228001100_one_team_per_region.sql    # a region plays for its main city, 13 teams
 └── functions/
     ├── finalize-voting/index.ts              # cron: closes voting sessions, hatches beasts
     ├── process-events/index.ts               # cron: finalizes event results + notifications
@@ -65,8 +67,8 @@ If the setting of the role is ever lost, bring it back with `alter role authenti
 
 ### Places
 
-Country → region → city or district. A city is one place: Tashkent with its twelve districts, Urgench with the district of the same name around it (17 such pairs). 178 places in all. Every active row of `cities` (`kind` = `city` or `district`) has exactly one active row in `districts`: the beast, its level and its residents. The mahallas that used to be below it are switched off (`is_active = false`), not deleted.
-Regions, cities and districts come from open MIT data (`supabase/licenses/open-data.txt`). `search_districts` finds a place by its own name or by the name of its region and ignores case and apostrophes.
+Country → region → its main city. A region is one team: 13 in all, the Tashkent region plays for Tashkent. The other towns and districts are switched off and point to the main city with `cities.joined_city_id`. Every active row of `cities` has exactly one active row in `districts`: the beast, its level and its residents. The mahallas that used to be below it are switched off (`is_active = false`), not deleted.
+Regions, cities and districts come from open MIT data (`supabase/licenses/open-data.txt`). `search_districts` finds a city by its own name, by its region or by any town or district that plays for it and ignores case and apostrophes.
 
 ### Function secrets
 
@@ -121,9 +123,9 @@ Regions, cities and districts come from open MIT data (`supabase/licenses/open-d
 | `submit_task(p_task_id, p_proof_url, p_metadata, p_idempotency_key)` | see rules below |
 | `get_my_submissions(p_limit, p_offset)` | own submission history |
 | `get_rankings(p_scope, p_period, p_limit, p_offset, p_district_id)` | users of the own city; daily/weekly/seasonal (this month)/all_time. Of cities only the own one is shown |
-| `get_tournament()` | the month: stage, dates, own place and points, results of finished stages, top 5 countries |
+| `get_tournament()` | the month: stage, dates, own place and points, results of finished stages, top 5 countries; `quarter`: the quarter now, finished quarters, the semifinal and the year |
 | `get_city_place(p_city_id)` | the place of a city for the picker, foreign points are zero |
-| `get_profile_stats()` | total xp, tasks completed, streak, achievements, 30-day activity |
+| `get_profile_stats()` | total xp, tasks completed, streak, achievements, 30-day activity, `trophies` |
 | `get_events(p_district_id)`, `join_event(p_event_id)`, `claim_event_reward(p_event_id)` | event list / join / claim reward |
 | `get_inventory()`, `buy_item(p_item_id, p_idempotency_key)` | shop + wallet; atomic purchase |
 | `equip_item(p_inventory_id, p_slot)`, `unequip_item(p_inventory_id)` | cosmetics equip + `beast_items` sync |

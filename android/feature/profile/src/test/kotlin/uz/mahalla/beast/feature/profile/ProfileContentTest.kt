@@ -1,12 +1,17 @@
 package uz.mahalla.beast.feature.profile
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.robolectric.annotation.Config
@@ -19,12 +24,10 @@ import uz.mahalla.beast.domain.model.District
 import uz.mahalla.beast.domain.model.LocalizedText
 import uz.mahalla.beast.domain.model.MyContext
 import uz.mahalla.beast.domain.model.ProfileStats
+import uz.mahalla.beast.domain.model.Trophy
 import uz.mahalla.beast.domain.model.UserProfile
 import uz.mahalla.beast.domain.model.UserSettings
 import uz.mahalla.beast.domain.model.Wallet
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 class ProfileContentTest : ScreenTest() {
 
@@ -74,10 +77,14 @@ class ProfileContentTest : ScreenTest() {
     }
 
     @Test
-    @Config(sdk = [34], qualifiers = "ru-w390dp-h2400dp-xhdpi")
+    @Config(sdk = [34], qualifiers = "ru-w390dp-h2900dp-xhdpi")
     fun `the whole profile is on one page and settings answer`() {
         show(state, "full")
         compose.onNodeWithText("Малика Каримова").assertIsDisplayed()
+        compose.onNodeWithText("Страна: 2-е место в полуфинале года").assertExists()
+        compose.onNodeWithText("Чемпион страны").assertExists()
+        compose.onNodeWithText("Страна: 1-е место за квартал").assertExists()
+        compose.onAllNodesWithText("Январь 2027 · Ваш вклад: 320 XP").assertCountEquals(2)
         compose.onNodeWithText("Русский").assertIsSelected()
         compose.onNodeWithText("O‘zbekcha").performClick()
         compose.onNodeWithText("Публичный профиль").assertIsOn().performClick()
@@ -97,6 +104,7 @@ class ProfileContentTest : ScreenTest() {
     fun `a new person sees what will appear here`() {
         show(state.copy(stats = ProfileStats()), "new")
         compose.onNodeWithText("Достижения появятся, когда вы начнёте выполнять задания.").assertIsDisplayed()
+        compose.onNodeWithText("Здесь навсегда останутся победы", substring = true).assertExists()
     }
 
     @Test
@@ -177,6 +185,13 @@ class ProfileContentTest : ScreenTest() {
             ),
             activity = listOf(0 to 60, 1 to 40, 2 to 90, 4 to 30, 6 to 120, 9 to 20)
                 .map { (back, xp) -> ActivityDay(LocalDate.now(ZoneOffset.UTC).minusDays(back.toLong()).toString(), xp, 1) },
+            trophies = listOf(
+                Trophy("t1", Trophy.Kind.YEAR, 2027, 0, place = 2, xp = 5400, text("Самарканд"), text("Узбекистан")),
+                Trophy("t5", Trophy.Kind.HALF, 2027, 0, place = 2, xp = 2600, text("Самарканд"), text("Узбекистан")),
+                Trophy("t2", Trophy.Kind.QUARTER, 2027, 3, place = 1, xp = 1900, text("Самарканд"), text("Узбекистан")),
+                Trophy("t3", Trophy.Kind.WORLD, 2027, 1, place = 4, xp = 320, text("Самарканд"), text("Узбекистан")),
+                Trophy("t4", Trophy.Kind.CITY, 2027, 1, place = 1, xp = 320, text("Самарканд"), text("Узбекистан")),
+            ),
         ),
     )
 }

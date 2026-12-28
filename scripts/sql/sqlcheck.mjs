@@ -28,6 +28,8 @@ const files = [
   "migrations/20261228000700_one_beast_per_district.sql",
   "migrations/20261228000800_secret_scores.sql",
   "migrations/20261228000900_tournament.sql",
+  "migrations/20261228001000_quarters_and_trophies.sql",
+  "migrations/20261228001100_one_team_per_region.sql",
   "seed.sql",
 ];
 

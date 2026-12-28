@@ -33,7 +33,31 @@ data class Tournament(
     val mine: TournamentPlace? = null,
     /** Finished stages, the latest one first. */
     val results: List<StageResult> = emptyList(),
+    /** Null from a server that does not count quarters yet. */
+    val quarter: CountryQuarter? = null,
 )
+
+/** The quarter that goes on: the points of all residents of a country together. */
+data class CountryQuarter(
+    val year: Int,
+    val number: Int,
+    val endsAt: Instant?,
+    val mine: TournamentPlace? = null,
+    val results: List<CountryResult> = emptyList(),
+)
+
+/** A finished quarter or the semifinal of a year with the five best countries, or a year with all of them. */
+data class CountryResult(
+    val year: Int,
+    val period: Period,
+    val mine: TournamentPlace? = null,
+    val winners: List<CountryPlace> = emptyList(),
+) {
+    /** The half is two quarters added up in the middle of the year. */
+    enum class Period { Q1, Q2, Q3, Q4, HALF, YEAR }
+}
+
+data class CountryPlace(val countryId: String, val place: Int, val names: LocalizedText, val score: Long)
 
 data class StagePlan(val stage: TournamentStage, val startsAt: Instant?, val endsAt: Instant?)
 

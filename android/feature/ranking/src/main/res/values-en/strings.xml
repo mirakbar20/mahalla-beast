@@ -75,4 +75,10 @@
     <string name="ranking_results_final">Top 5 countries · %1$s</string>
     <string name="ranking_results_mine">Your city: place %1$d of %2$d</string>
     <string name="ranking_results_country">%1$s: place %2$d in the world</string>
+    <string name="ranking_quarter">Quarter %1$d of %2$d</string>
+    <string name="ranking_quarter_about">The points of all residents of the country are added up. On July 1 two quarters give the semifinal of the year, on December 31 four give the result.</string>
+    <string name="ranking_results_country_place">Right now place %1$d of %2$d</string>
+    <string name="ranking_quarter_results">Results: quarter %1$d of %2$d</string>
+    <string name="ranking_half_results">Semifinal of %1$d</string>
+    <string name="ranking_year_results">Results of %1$d</string>
 </resources>

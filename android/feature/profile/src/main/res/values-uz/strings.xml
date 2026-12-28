@@ -53,4 +53,15 @@
     <string name="profile_edit_error_username">Nik: 3–20 belgi, a-z, 0-9 va _</string>
     <string name="profile_edit_error_username_taken">Bu nik allaqachon band</string>
     <string name="profile_edit_username_hint">3–20 belgi: lotin harflari, raqamlar va _</string>
+    <string name="profile_trophies_title">Mening g‘alabalarim</string>
+    <string name="profile_trophies_empty">Siz yordam bergan g‘alabalar shu yerda abadiy qoladi, shahar yoki mamlakatni almashtirsangiz ham.</string>
+    <string name="profile_trophies_city">Mamlakat chempioni</string>
+    <string name="profile_trophies_world">Dunyoda %1$d-o‘rin</string>
+    <string name="profile_trophies_quarter">Mamlakat: chorakda %1$d-o‘rin</string>
+    <string name="profile_trophies_half">Mamlakat: yil yarim finalida %1$d-o‘rin</string>
+    <string name="profile_trophies_year">Mamlakat: yilda %1$d-o‘rin</string>
+    <string name="profile_trophies_where">%1$s, %2$s</string>
+    <string name="profile_trophies_period_quarter">%2$d-yil, %1$d-chorak</string>
+    <string name="profile_trophies_period_year">%1$d-yil</string>
+    <string name="profile_trophies_xp">Sizning hissangiz: %1$d XP</string>
 </resources>

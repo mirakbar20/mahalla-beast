@@ -11,6 +11,7 @@ import uz.mahalla.beast.core.network.dto.CatalogItemDto
 import uz.mahalla.beast.core.network.dto.CityDto
 import uz.mahalla.beast.core.network.dto.CollectiveTaskStateDto
 import uz.mahalla.beast.core.network.dto.CountryDto
+import uz.mahalla.beast.core.network.dto.CountryQuarterDto
 import uz.mahalla.beast.core.network.dto.DiaryEntryDto
 import uz.mahalla.beast.core.network.dto.DiaryPageDto
 import uz.mahalla.beast.core.network.dto.DistrictDto
@@ -42,6 +43,7 @@ import uz.mahalla.beast.core.network.dto.TopContributorDto
 import uz.mahalla.beast.core.network.dto.TournamentDto
 import uz.mahalla.beast.core.network.dto.TournamentPlaceDto
 import uz.mahalla.beast.core.network.dto.TournamentWinnerDto
+import uz.mahalla.beast.core.network.dto.TrophyDto
 import uz.mahalla.beast.core.network.dto.UserTaskStateDto
 import uz.mahalla.beast.core.network.dto.VotingCandidateDto
 import uz.mahalla.beast.core.network.dto.VotingSessionDto
@@ -60,6 +62,9 @@ import uz.mahalla.beast.domain.model.City
 import uz.mahalla.beast.domain.model.CityKind
 import uz.mahalla.beast.domain.model.CollectiveTaskState
 import uz.mahalla.beast.domain.model.Country
+import uz.mahalla.beast.domain.model.CountryPlace
+import uz.mahalla.beast.domain.model.CountryQuarter
+import uz.mahalla.beast.domain.model.CountryResult
 import uz.mahalla.beast.domain.model.Currency
 import uz.mahalla.beast.domain.model.DiaryPage
 import uz.mahalla.beast.domain.model.District
@@ -101,6 +106,7 @@ import uz.mahalla.beast.domain.model.Tournament
 import uz.mahalla.beast.domain.model.TournamentPlace
 import uz.mahalla.beast.domain.model.TournamentStage
 import uz.mahalla.beast.domain.model.TournamentWinner
+import uz.mahalla.beast.domain.model.Trophy
 import uz.mahalla.beast.domain.model.UserProfile
 import uz.mahalla.beast.domain.model.UserRole
 import uz.mahalla.beast.domain.model.UserSettings
@@ -339,7 +345,14 @@ fun profileStatsFrom(dto: ProfileStatsDto): ProfileStats = ProfileStats(
     currentStreakDays = dto.currentStreakDays,
     achievements = dto.achievements.map { it.toDomain() },
     activity = dto.activity.map { it.toDomain() },
+    // A newer server may know victories that this version cannot name.
+    trophies = dto.trophies.mapNotNull { it.toDomainOrNull() },
 )
+
+private fun TrophyDto.toDomainOrNull(): Trophy? {
+    val known = Trophy.Kind.entries.firstOrNull { it.name.equals(kind, ignoreCase = true) } ?: return null
+    return Trophy(id, known, year, number, place, xp, cityNames.toDomain(), countryNames.toDomain())
+}
 
 fun AchievementDto.toDomain(): Achievement = Achievement(
     id = id,
@@ -463,6 +476,25 @@ fun TournamentDto.toDomain(): Tournament = Tournament(
             endsAt = result.endsAt.toInstantOrNull(),
             mine = result.mine?.toDomain(),
             winners = result.winners.map { it.toDomain() },
+        )
+    },
+    quarter = quarter?.toDomain(),
+)
+
+private fun CountryQuarterDto.toDomain() = CountryQuarter(
+    year = year,
+    number = quarter,
+    endsAt = endsAt.toInstantOrNull(),
+    mine = mine?.toDomain(),
+    results = results.map { result ->
+        CountryResult(
+            year = result.year,
+            period = when {
+                result.half -> CountryResult.Period.HALF
+                else -> result.quarter?.let { CountryResult.Period.entries.getOrNull(it - 1) } ?: CountryResult.Period.YEAR
+            },
+            mine = result.mine?.toDomain(),
+            winners = result.winners.map { CountryPlace(it.id, it.place, it.names.toDomain(), it.score) },
         )
     },
 )

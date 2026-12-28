@@ -176,7 +176,7 @@ export function DistrictsPanel() {
     <section className="panel">
       <div className="panel-head">
         <div>
-          <h2>Города и районы</h2>
+          <h2>Города</h2>
           <p className="muted">Найдено: {total}</p>
         </div>
         <div className="head-actions">
@@ -204,7 +204,7 @@ export function DistrictsPanel() {
           />
         </div>
         <div className="field">
-          <label htmlFor="district-city">Город или район</label>
+          <label htmlFor="district-city">Город</label>
           <select
             id="district-city"
             value={cityFilter}
@@ -231,7 +231,7 @@ export function DistrictsPanel() {
       </div>
 
       {loading && rows.length === 0 ? (
-        <p className="muted">Загружаем районы…</p>
+        <p className="muted">Загружаем города…</p>
       ) : (
         <div className="table-wrap">
           <table className="table">
@@ -302,7 +302,7 @@ export function DistrictsPanel() {
 
       {form ? (
         <Modal
-          title="Редактирование района"
+          title="Редактирование города"
           onClose={closeModal}
           footer={
             <>
@@ -319,13 +319,13 @@ export function DistrictsPanel() {
             {formError ? <Banner tone="error">{formError}</Banner> : null}
             <div className="form-grid">
               <div className="field">
-                <label>Город или район</label>
+                <label>Город</label>
                 <select
                   value={form.city_id}
                   onChange={(event) => setForm({ ...form, city_id: event.target.value })}
                   required
                 >
-                  <option value="">Выберите город или район</option>
+                  <option value="">Выберите город</option>
                   {cityOptions}
                 </select>
               </div>

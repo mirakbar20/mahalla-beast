@@ -23,7 +23,7 @@
     <string name="onb_error_username_taken">This nickname is already taken</string>
     <string name="onb_profile_continue">Choose city</string>
     <string name="onb_location_title">Where do you live?</string>
-    <string name="onb_location_subtitle">Pick your country, region, and then your city or district. You can change it once every 30 days.</string>
+    <string name="onb_location_subtitle">Pick your country and region. The whole region plays as one team for its main city.</string>
     <string name="onb_search_placeholder">Search city or district</string>
     <string name="onb_search_hint">Type at least 2 letters</string>
     <string name="onb_search_empty">Nothing found. Check the name or pick your region from the list.</string>
@@ -34,7 +34,7 @@
     <string name="onb_district_level">Level %1$d</string>
     <string name="onb_district_ky_desc">It all starts with a mysterious egg. Residents hatch the beast together.</string>
     <string name="onb_district_beast_desc">A beast already lives here. Help the neighbours raise it.</string>
-    <string name="onb_district_cooldown">You can change your city or district once every 30 days.</string>
+    <string name="onb_district_cooldown">You can change your city once every 30 days.</string>
     <string name="onb_join_button">Join</string>
     <string name="onb_change_district">Choose another place</string>
     <string name="onb_district_progress">%1$d of %2$d residents are here</string>
@@ -42,7 +42,7 @@
     <string name="onb_stat_level">Level</string>
     <string name="onb_empty_hint">Try loading the list again.</string>
     <string name="onb_region_title">Choose your region</string>
-    <string name="onb_city_title">Choose your city or district</string>
+    <string name="onb_city_title">Choose your city</string>
     <plurals name="onb_district_members">
         <item quantity="one">%1$d resident</item>
         <item quantity="other">%1$d residents</item>

@@ -178,6 +178,9 @@ private fun AboutPerson(account: MyContext, state: ProfileUiState, actions: Prof
     }
     WalletRow(account.wallet)
     if (stats != null) {
+        MBSectionHeader(title = stringResource(R.string.profile_trophies_title))
+        Trophies(stats.trophies, state.language)
+
         MBSectionHeader(title = stringResource(R.string.profile_achievements_title))
         AchievementList(stats.achievements, state.language, stringResource(R.string.profile_achievements_empty))
 

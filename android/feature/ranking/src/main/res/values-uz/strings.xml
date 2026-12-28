@@ -75,4 +75,10 @@
     <string name="ranking_results_final">Top-5 mamlakat · %1$s</string>
     <string name="ranking_results_mine">Shahringiz: %2$d tadan %1$d-o‘rin</string>
     <string name="ranking_results_country">%1$s: dunyoda %2$d-o‘rin</string>
+    <string name="ranking_quarter">%2$d-yil, %1$d-chorak</string>
+    <string name="ranking_quarter_about">Mamlakatning barcha aholisi ballari qo‘shiladi. 1-iyulda ikki chorak yil yarim finalini, 31-dekabrda to‘rt chorak yil yakunini beradi.</string>
+    <string name="ranking_results_country_place">Hozir %2$d tadan %1$d-o‘rin</string>
+    <string name="ranking_quarter_results">Yakunlar: %2$d-yil, %1$d-chorak</string>
+    <string name="ranking_half_results">%1$d-yil yarim finali</string>
+    <string name="ranking_year_results">%1$d-yil yakunlari</string>
 </resources>

@@ -87,4 +87,10 @@
     <string name="ranking_results_final">Топ-5 стран · %1$s</string>
     <string name="ranking_results_mine">Ваш город: %1$d-е место из %2$d</string>
     <string name="ranking_results_country">%1$s: %2$d-е место в мире</string>
+    <string name="ranking_quarter">%1$d-й квартал %2$d</string>
+    <string name="ranking_quarter_about">Складываются очки всех жителей страны. 1 июля два квартала дадут полуфинал года, 31 декабря четыре дадут итог.</string>
+    <string name="ranking_results_country_place">Сейчас %1$d-е место из %2$d</string>
+    <string name="ranking_quarter_results">Итоги: %1$d-й квартал %2$d</string>
+    <string name="ranking_half_results">Полуфинал %1$d года</string>
+    <string name="ranking_year_results">Итоги %1$d года</string>
 </resources>
