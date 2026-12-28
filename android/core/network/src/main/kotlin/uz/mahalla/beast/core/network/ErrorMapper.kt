@@ -50,6 +50,8 @@ internal fun classifyErrorText(text: String): AppErrorKey? {
         raw.contains("email not confirmed") || raw.contains("email_not_confirmed") -> AppErrorKey.EMAIL_NOT_CONFIRMED
         raw.contains("already registered") || raw.contains("user already exists") || raw.contains("user_already_exists") || raw.contains("username_taken") || raw.contains("username already") -> AppErrorKey.USER_ALREADY_EXISTS
         raw.contains("password should be") || raw.contains("weak password") || raw.contains("weak_password") -> AppErrorKey.WEAK_PASSWORD
+        // Letters have limits of their own: one for the whole project per hour, one per address per minute.
+        raw.contains("email rate limit") || raw.contains("you can only request this after") -> AppErrorKey.EMAIL_LIMIT
         raw.contains("rate limit") || raw.contains("too many requests") || raw.contains("too many") || raw.contains("429") -> AppErrorKey.RATE_LIMITED
         raw.contains("cooldown") || raw.contains("30 days") || raw.contains("30 kun") -> AppErrorKey.COOLDOWN
         raw.contains("not a member") || raw.contains("not_member") -> AppErrorKey.NOT_MEMBER

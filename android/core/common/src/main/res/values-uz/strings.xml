@@ -11,6 +11,7 @@
     <string name="core_error_weak_password">Parol juda oddiy. Kamida 8 belgi, harf va raqam kerak.</string>
     <string name="core_error_validation">Kiritilgan ma’lumotlarni tekshiring.</string>
     <string name="core_error_rate_limited">Ketma-ket juda ko‘p amal bajarildi. Biroz kuting.</string>
+    <string name="core_error_email_limit">Hozircha yangi xat yuborib bo‘lmaydi. «Kiruvchi» va «Spam» papkalarini tekshiring: oldingi xat kelgan bo‘lishi mumkin. Bo‘lmasa, bir soatdan keyin urinib ko‘ring.</string>
     <string name="core_error_cooldown">Mahallani 30 kunda bir marta almashtirish mumkin.</string>
     <string name="core_error_not_member">Siz bu mahallada yashamaysiz.</string>
     <string name="core_error_already_completed">Vazifa allaqachon bajarilgan.</string>

@@ -13,6 +13,7 @@ enum class AppErrorKey {
     WEAK_PASSWORD,
     VALIDATION,
     RATE_LIMITED,
+    EMAIL_LIMIT,
     COOLDOWN,
     NOT_MEMBER,
     ALREADY_COMPLETED,

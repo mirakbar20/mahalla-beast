@@ -117,7 +117,9 @@ class SupabaseAuthRepository @Inject constructor(
 
     override suspend fun resendConfirmation(email: String): Result<Unit> = safeSupabaseCall {
         val client = gateway.requireClient()
-        client.auth.resendEmail(OtpType.Email.EMAIL, email.trim())
+        // The server takes only "signup" here and answers 400 to the EMAIL type the library suggests instead.
+        @Suppress("DEPRECATION")
+        client.auth.resendEmail(OtpType.Email.SIGNUP, email.trim())
     }
 
     override suspend fun signOut(): Result<Unit> = safeSupabaseCall {
