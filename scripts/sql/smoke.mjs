@@ -30,6 +30,7 @@ const files = [
   "migrations/20261228000900_tournament.sql",
   "migrations/20261228001000_quarters_and_trophies.sql",
   "migrations/20261228001100_one_team_per_region.sql",
+  "migrations/20270102000100_neighbour_countries.sql",
   "seed.sql",
 ];
 const db = new PGlite();
@@ -323,14 +324,14 @@ const places = (await db.query(`
          (select count(*)::int from districts where is_active) as beasts,
          (select c.id from cities c join regions r on r.id = c.region_id
            where r.slug = 'khorezm' and c.names ->> 'ru' = 'Ургенч') as urgench`)).rows[0];
-check(places.regions === 14 && places.cities === 13 && places.lost_cities === 0, "13 cities, each with its whole region");
-check(places.beasts === 13 && (await db.query(oneEach)).rows[0].n === 0, "one beast in every city");
+check(places.regions === 47 && places.cities === 46 && places.lost_cities === 0, "46 cities of five countries, each with its whole region");
+check(places.beasts === 46 && (await db.query(oneEach)).rows[0].n === 0, "one beast in every city");
 
 const asGuest = (sql) => asClient("authenticated", GUEST_ID, sql);
 r = await asGuest(`select add_mahalla('${places.urgench}', 'Аль-Хорезми')`);
 check(/does not exist/.test(r.error ?? ""), "nobody adds mahallas any more");
 r = await asClient("authenticated", USER_ID, `select get_admin_overview() as j`);
-check(r.rows?.[0].j.counts.districts === 13, "the dashboard counts teams, not old places");
+check(r.rows?.[0].j.counts.districts === 46, "the dashboard counts teams, not old places");
 
 r = await asGuest(`select search_districts('УРГЕНЧ') as j`);
 const found = r.rows?.[0].j ?? [];
@@ -344,6 +345,16 @@ r = await asGuest(`select search_districts('qoshtepa') as j`);
 check(r.rows?.[0].j.length === 1 && r.rows[0].j[0].names.ru === "Фергана", "search does not need the apostrophe and knows the city of a district");
 r = await asGuest(`select search_districts('Чирчик') as j`);
 check(r.rows?.[0].j.length === 1 && r.rows[0].j[0].names.ru === "Ташкент" && r.rows[0].j[0].region_name.ru === "Ташкент и область", "the Tashkent region plays for Tashkent");
+// Neighbours: the number of teams, and the search by an old name and by a town nearby.
+r = await db.query(`select string_agg(x.code || (select count(*) from cities c where c.country_id = x.id and c.is_active), ',' order by x.code) as t from countries x`);
+check(r.rows[0].t === "kg7,kz17,tj4,tm5,uz13", "every country has its teams: " + r.rows[0].t);
+r = await db.query(`select count(*)::int as n from cities t left join cities m on m.id = t.joined_city_id and m.is_active and m.region_id = t.region_id
+  join countries x on x.id = t.country_id where x.code <> 'uz' and not t.is_active and m.id is null`);
+check(r.rows[0].n === 0, "every town plays for the main city of its own region");
+for (const [query, city] of [["Ош", "Ош"], ["джалал-абад", "Манас"], ["Olmaota", "Алматы"], ["Turkistan", "Шымкент"], ["Куляб", "Бохтар"], ["Аркадаг", "Ашхабад"]]) {
+  r = await asGuest(`select search_districts('${query}') as j`);
+  check(r.rows?.[0].j[0]?.names.ru === city, `the search for ${query} leads to ${city}: ` + JSON.stringify(r.rows?.[0].j.map((x) => x.names.ru) ?? r.error));
+}
 r = await asGuest(`select get_rankings('districts', 'all_time', 100, 0, null) as j`);
 check(r.rows?.[0].j.total === 2, "only districts with residents are ranked");
 check(r.rows[0].j.entries.every((e) => /Ташкент|Самарканд/.test(e.subtitle)), "a district is ranked with its region: " + r.rows[0].j.entries.map((e) => e.subtitle).join());
@@ -400,7 +411,7 @@ const tournament = async () => (await asSpy(`select get_tournament() as j`)).row
 r = await asSpy(`select get_tournament() as j`);
 check(!r.error, "the tournament opens " + (r.error ?? ""));
 let cup = r.rows[0].j;
-check(cup.season === 1 && cup.stage === "cities" && cup.plan.length === 2 && cup.countries === 1, "a season begins with the cities");
+check(cup.season === 1 && cup.stage === "cities" && cup.plan.length === 2 && cup.countries === 5, "a season begins with the cities");
 const day = (at) => at.slice(8, 10);
 check(day(cup.plan[0].ends_at) === "22" && day(cup.plan[1].ends_at) === "01", "cities play three weeks, countries until the end of the month: " + JSON.stringify(cup.plan));
 check(cup.plan[1].starts_at === cup.plan[0].ends_at && new Date(cup.plan[0].starts_at) <= new Date() && new Date(cup.ends_at) > new Date(), "stages follow one another");
@@ -416,7 +427,7 @@ check(/permission denied/.test(r.error ?? ""), "clients cannot see the table");
 // Every other place of the country gets one resident with its number as points.
 await db.exec(`
   create temp table cup as select d.id, c.region_id, row_number() over (order by d.slug)::int as n
-    from districts d join cities c on c.id = d.city_id where d.is_active and d.id not in ('${DISTRICT_ID}', '${OTHER_DISTRICT}');
+    from districts d join cities c on c.id = d.city_id join countries x on x.id = c.country_id and x.code = 'uz' where d.is_active and d.id not in ('${DISTRICT_ID}', '${OTHER_DISTRICT}');
   insert into auth.users (id, email) select gen_random_uuid(), 'cup-' || n || '@example.com' from cup;
   insert into district_members (district_id, user_id) select c.id, u.id from cup c join auth.users u on u.email = 'cup-' || c.n || '@example.com';
   insert into user_contributions (user_id, district_id, contrib_date, xp)
@@ -468,7 +479,7 @@ const abroad = () => db.exec(`insert into user_contributions (user_id, district_
 await play("cities");
 await abroad();
 cup = await finish();
-check(cup.season === 2 && cup.stage === "final" && cup.countries === 7 && cup.mine.participants === 7, "the champions of seven countries meet");
+check(cup.season === 2 && cup.stage === "final" && cup.countries === 11 && cup.mine.participants === 7, "the champions of seven countries meet, countries without residents stay out");
 check(cup.results[0].winners.length === 1 && !cup.results[0].winners[0].names.ru.startsWith("Город "), "every country has its own champion, a foreign one is not shown");
 await play("final");
 await abroad();
@@ -492,6 +503,9 @@ check(r.rows[0].n === 0, "the sixth place gives no trophy");
 // --- Quarters and the year ---------------------------------------------------------
 cup = await tournament();
 check(cup.quarter.quarter >= 1 && new Date(cup.quarter.ends_at) > new Date() && cup.quarter.results.length === 0 && !JSON.stringify(cup.quarter).includes("Страна"), "a quarter goes on and names nobody: " + JSON.stringify(cup.quarter));
+// Four neighbours wait for their first residents, only Uzbekistan and six made-up countries play.
+r = await db.query(`select count(*)::int as n from _country_table('2000-01-01', '2100-01-01') t join countries x on x.id = t.country_id where x.code in ('kz', 'kg', 'tj', 'tm')`);
+check(r.rows[0].n === 0, "a country without residents takes no place");
 // A whole year behind: four quarters with known points.
 await db.exec(`
   update user_contributions set contrib_date = contrib_date - 3000;
@@ -515,7 +529,7 @@ check(r.rows.length === 6 && r.rows.every((x) => x.place === 1) && r.rows[0].kin
 r = await db.query(`select year, quarter from country_periods where closed_at is null`);
 const open = r.rows[0];
 await db.exec(`delete from country_periods where year < ${open.year}; insert into country_periods values (${open.year - 1}, 0, '${open.year - 2}-12-31', '${open.year - 1}-12-31', now());
-  insert into country_results select ${open.year - 1}, 0, x.id, (row_number() over (order by x.code desc))::int, 7, 100, 1 from countries x where x.is_active`);
+  insert into country_results select ${open.year - 1}, 0, x.id, (row_number() over (order by x.code desc))::int, 7, 100, 1 from countries x where x.is_active and (x.code = 'uz' or x.code like 'x_')`);
 cup = await tournament();
 const lastYear = cup.quarter.results.find((x) => x.quarter === null && !x.half);
 check(lastYear.winners.length === 7 && lastYear.mine.participants === 7, "the table of the year has all countries");
@@ -664,6 +678,12 @@ r = await asGuest(`select search_districts('хива') as j`);
 check(r.rows?.[0].j.length === 1 && r.rows[0].j[0].id === BIG, "Khiva in the search leads to Urgench");
 await db.exec(joining);
 check(JSON.stringify((await urgench()).rows) === JSON.stringify(joined), "a second run of joining changes nothing");
+
+// --- Neighbours are added once --------------------------------------------------
+const world = `select (select count(*) from countries) || '/' || (select count(*) from regions) || '/' || (select count(*) from cities) || '/' || (select count(*) from districts) as n`;
+const worldBefore = (await db.query(world)).rows[0].n;
+await db.exec(fs.readFileSync(path.join(root, "migrations/20270102000100_neighbour_countries.sql"), "utf8"));
+check((await db.query(world)).rows[0].n === worldBefore, "a second run of neighbours changes nothing");
 
 // --- Words ---------------------------------------------------------------------
 const oldWord = "махалл|mahalla";

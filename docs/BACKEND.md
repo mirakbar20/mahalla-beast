@@ -28,7 +28,8 @@ supabase/
 │   ├── 20261228000800_secret_scores.sql          # the points of other cities do not leave the server
 │   ├── 20261228000900_tournament.sql             # the month: cities for three weeks, then the final of countries
 │   ├── 20261228001000_quarters_and_trophies.sql  # quarters, semifinal of the year, the year, lasting victories
-│   └── 20261228001100_one_team_per_region.sql    # a region plays for its main city, 13 teams
+│   ├── 20261228001100_one_team_per_region.sql    # a region plays for its main city, 13 teams
+│   └── 20270102000100_neighbour_countries.sql    # Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan: 33 teams
 └── functions/
     ├── finalize-voting/index.ts              # cron: closes voting sessions, hatches beasts
     ├── process-events/index.ts               # cron: finalizes event results + notifications
