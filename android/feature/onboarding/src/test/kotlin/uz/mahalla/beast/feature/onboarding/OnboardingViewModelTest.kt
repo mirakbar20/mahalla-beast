@@ -57,8 +57,10 @@ class OnboardingViewModelTest {
     }
     private val preferences = mockk<PreferencesRepository> { every { language } returns flowOf(Language.RU) }
 
+    private val dispatcher = UnconfinedTestDispatcher()
+
     @Before
-    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+    fun setUp() = Dispatchers.setMain(dispatcher)
 
     @After
     fun tearDown() = Dispatchers.resetMain()
@@ -164,5 +166,20 @@ class OnboardingViewModelTest {
         late.complete(Result.success(emptyList()))
         assertEquals(listOf(urgench, khiva), model.state.value.cities)
         assertNull(model.state.value.error)
+    }
+
+    @Test
+    fun `the search shows only the chosen country, the chosen region first`() {
+        fun team(id: String, region: String) = District(id, id, id, LocalizedText(ru = id), regionName = LocalizedText(ru = region))
+        val almaty = team("almaty", "Алматы и область")
+        val own = team("urgench", "Хорезмская область")
+        val near = team("bukhara", "Бухарская область")
+        coEvery { places.searchDistricts("город") } returns Result.success(listOf(almaty, near, own))
+        val model = viewModel()
+        model.selectCountry(uzbekistan)
+        model.selectRegion(khorezm)
+        model.onSearchQueryChange("город")
+        dispatcher.scheduler.advanceUntilIdle()
+        assertEquals(listOf(own, near), model.state.value.searchResults)
     }
 }

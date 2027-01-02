@@ -258,7 +258,12 @@ class OnboardingViewModel @Inject constructor(
                         val nearest = compareByDescending<District> { found ->
                             found.regionName != null && found.regionName == it.selectedRegion?.names
                         }
-                        it.copy(searching = false, searchResults = results.sortedWith(nearest))
+                        // The server looks through all countries: a city abroad must not be joined by a slip.
+                        val ownRegions = it.regions.map(Region::names)
+                        val here = results.filter { found ->
+                            ownRegions.isEmpty() || found.regionName == null || found.regionName in ownRegions
+                        }
+                        it.copy(searching = false, searchResults = here.sortedWith(nearest))
                     }
                 },
                 onFailure = { error -> _state.update { it.copy(searching = false, error = error.asAppError()) } },

@@ -30,6 +30,7 @@ const files = [
   "migrations/20261228000900_tournament.sql",
   "migrations/20261228001000_quarters_and_trophies.sql",
   "migrations/20261228001100_one_team_per_region.sql",
+  "migrations/20270102000100_neighbour_countries.sql",
   "seed.sql",
 ];
 
